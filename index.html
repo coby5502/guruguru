@@ -440,6 +440,71 @@ table.grid tbody tr:nth-child(even) td{background:var(--paper-2)}
 .play-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 데스크톱 3단: 왼쪽 길잡이 · 가운데 학습 · 오른쪽 참고 ---------- */
+.rail{display:none}
+@media (min-width:1280px){
+  .tri{display:grid;grid-template-columns:270px minmax(0,780px) 270px;gap:28px;justify-content:center;align-items:start}
+  .tri>.lesson,.tri>.narrow,.tri>.ex-run{max-width:none;margin:0;min-width:0}
+  .rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(var(--top) + env(safe-area-inset-top,0px) + 20px);max-height:calc(100vh - var(--top) - 130px);overflow:auto;padding:2px 8px 10px 2px;scrollbar-width:thin}
+  .map-tri .rail,.play-tri .rail{max-height:calc(100vh - var(--top) - 40px)}
+  .desk-hide{display:none!important}
+  .map-tri .lv-jump,.play-tri .snips,.ex-tri .qnav{display:none}
+}
+.rail-box{padding:16px;border-radius:20px;box-shadow:var(--sh-sm);flex:none}
+.rail-box h4{font-family:var(--f-disp);font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.stepnav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.stepnav button{width:100%;display:flex;align-items:center;gap:10px;border:2px solid transparent;background:transparent;border-radius:12px;padding:5px 8px;text-align:left;font-size:14px;line-height:1.3}
+.stepnav button:hover{background:var(--paper-2)}
+.stepnav button.cur{border-color:var(--edge);background:var(--sun-soft);font-weight:600}
+.stepnav .sn{width:26px;height:26px;border-radius:9px;border:2px solid var(--edge);display:grid;place-items:center;font-family:var(--f-disp);font-size:13px;background:var(--paper);flex:none;color:var(--ink)}
+.stepnav .done .sn{background:var(--c);color:var(--on-candy)}
+.stepnav .ty{font-size:11.5px;color:var(--ink-2);margin-left:auto;font-family:var(--f-disp);white-space:nowrap;flex:none}
+.lnav{display:flex;flex-direction:column;gap:2px}
+.lnav a{display:flex;gap:9px;align-items:flex-start;padding:6px 8px;border-radius:10px;text-decoration:none;font-size:13.5px;line-height:1.4}
+.lnav a:hover{background:var(--paper-2)}
+.lnav a.on{background:var(--paper-2);font-weight:600;box-shadow:inset 3px 0 0 var(--c)}
+.lnav .dotx{width:12px;height:12px;border-radius:50%;border:2px solid var(--edge);flex:none;margin-top:4px}
+.lnav .done .dotx{background:var(--c)}
+.term-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip.t{background:var(--paper-2);border:2px solid var(--edge);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500;line-height:1.6}
+.tchip.t:hover,.tchip.t:focus{background:var(--sun)}
+.tipbox{display:flex;gap:12px;align-items:flex-start;background:var(--mint-soft)}
+.tipbox .tm{width:52px;flex:none}
+.tipbox b{font-family:var(--f-disp);font-weight:400;font-size:16px}
+.tipbox p{margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.mlv{display:flex;flex-direction:column;gap:6px}
+.mlv a{display:flex;gap:10px;align-items:center;text-decoration:none;padding:7px;border-radius:14px;border:2px solid transparent}
+.mlv a:hover{border-color:var(--edge);background:var(--paper-2)}
+.mlv .mi{width:38px;height:38px;border-radius:12px;border:2px solid var(--edge);background:var(--c);display:grid;place-items:center;flex:none}
+.mlv .mi svg{width:22px;height:22px;color:var(--on-candy)}
+.mlv .mt{flex:1;min-width:0}
+.mlv .mt b{font-family:var(--f-disp);font-weight:400;font-size:15.5px;display:block;line-height:1.2}
+.mlv .mt>span:not(.bar){font-size:12px;color:var(--ink-2);display:block}
+.mlv .bar{display:block;height:9px;margin-top:5px;border-width:1.5px}
+.nextbox{display:flex;flex-direction:column;gap:4px;background:var(--sun-soft)}
+.nextbox .tm{width:70px;align-self:center;margin-bottom:4px;animation:bob 3s ease-in-out infinite}
+.nextbox b{font-family:var(--f-disp);font-weight:400;font-size:19px;line-height:1.3}
+.nextbox .btn{margin-top:10px}
+.mini-stats{display:flex;gap:8px}
+.mini-stats div{flex:1;background:var(--paper-2);border:2px solid var(--edge);border-radius:12px;padding:6px 4px;text-align:center}
+.mini-stats b{display:block;font-family:var(--f-disp);font-weight:400;font-size:21px;line-height:1.2}
+.mini-stats span{font-size:11.5px;color:var(--ink-2)}
+.snip-list{display:flex;flex-direction:column;gap:6px}
+.snip-list button{text-align:left;border:2px solid var(--edge);background:var(--paper);border-radius:12px;padding:8px 10px;box-shadow:var(--sh-sm)}
+.snip-list button:hover{background:var(--sky-soft)}
+.snip-list b{font-family:var(--f-disp);font-weight:400;font-size:15px;display:block}
+.snip-list span{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.qgrid button{aspect-ratio:1;border:2px solid var(--edge);background:var(--paper);border-radius:10px;font-family:var(--f-disp);font-size:14px}
+.qgrid button.ans{background:var(--sky)} .qgrid button.flag{background:var(--sun)} .qgrid button.r-ok{background:var(--mint)} .qgrid button.r-no{background:var(--pink)}
+.qgrid button.cur{outline:3px solid var(--grape);outline-offset:1px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:11px;height:11px;border:1.5px solid var(--edge);border-radius:4px;margin-right:4px;vertical-align:-1px;background:var(--paper)}
+.rail .sch-t summary{font-size:13px}
+
+.stepnav .lbl{min-width:0;flex:1;display:flex;flex-direction:column}
+.stepnav .lbl small{font-size:11.5px;color:var(--ink-2);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 </head>
@@ -2840,9 +2905,21 @@ if (typeof module !== 'undefined') module.exports = ENG;
   }
 
   /* ---------- 지도 ---------- */
+  function mapLeft() {
+    return '<div class="box rail-box"><h4>' + ic('map').replace('<svg', '<svg width="18" height="18"') + '단계 바로가기</h4><div class="mlv">' + LEVELS.map(function (l) {
+      var p = Math.round(levelProgress(l.id) * 100);
+      return '<a href="#map-' + l.id + '" style="--c:var(--lv-' + l.id + ')"><span class="mi">' + ic(LV_IC[l.id]) + '</span><span class="mt"><b>' + esc(l.name) + '</b><span>' + esc(l.badge) + ' · ' + p + '%</span><span class="bar"><i style="width:' + p + '%"></i></span></span></a>';
+    }).join('') + '</div></div>';
+  }
+  function mapRight(cur) {
+    var p = lessonProgress(cur), done = COURSE.filter(function (c) { return lessonProgress(c).done; }).length;
+    return '<div class="box rail-box nextbox" style="--c:var(--lv-' + cur.lv + ')"><span class="tm">' + mascot('happy') + '</span><span class="sub">다음 차례</span><b>' + esc(cur.title) + '</b><span class="sub">' + esc(LV[cur.lv].name) + ' · ' + esc(cur.sub) + '</span><div class="bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></div><a class="btn pri" href="#learn-' + cur.id + '">' + (p.n ? '계속하기' : '시작하기') + '</a></div>' +
+      '<div class="box rail-box"><h4>' + ic('star').replace('<svg', '<svg width="18" height="18"') + '내 기록</h4><div class="mini-stats"><div><b>' + S.xp + '</b><span>XP</span></div><div><b>' + streak() + '</b><span>연속 일</span></div><div><b>' + done + '</b><span>완료 레슨</span></div></div><p class="sub" style="margin:10px 0 0">등급: ' + esc(rank(S.xp)) + '</p></div>' +
+      '<div class="box rail-box"><h4>' + ic('exam').replace('<svg', '<svg width="18" height="18"') + '실력 점검</h4><p class="sub" style="margin:0 0 10px">단계 하나를 끝냈다면 모의고사로 확인해 봐요.</p><a class="btn sm" href="#exam">모의고사 보기</a></div>';
+  }
   function renderMap(focus) {
     var cur = nextLesson();
-    app.innerHTML = '<section class="view"><div class="narrow"><div class="page-h"><div><h1>학습 지도</h1><p>아무 레슨이나 눌러서 시작할 수 있어요. 노란 동그라미가 다음 차례!</p></div></div>' +
+    app.innerHTML = '<section class="view"><div class="tri map-tri"><aside class="rail">' + mapLeft() + '</aside><div class="narrow"><div class="page-h"><div><h1>학습 지도</h1><p>아무 레슨이나 눌러서 시작할 수 있어요. 노란 동그라미가 다음 차례!</p></div></div>' +
       '<div class="lv-jump">' + LEVELS.map(function (l) { return '<a class="chip" style="--c:var(--lv-' + l.id + ')" href="#map-' + l.id + '">' + esc(l.name) + '</a>'; }).join('') + '</div>' +
       LEVELS.map(function (l) {
         var ls = lessonsOf(l.id), p = Math.round(levelProgress(l.id) * 100);
@@ -2852,15 +2929,15 @@ if (typeof module !== 'undefined') module.exports = ENG;
             var ring = !pr.done && pr.pct > 0 ? '<svg class="ring" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40" stroke="var(--soft)"/><circle cx="44" cy="44" r="40" stroke="var(--c)" stroke-dasharray="' + (pr.pct * C).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' : '';
             return '<a class="node' + (pr.done ? ' done' : '') + (isCur ? ' cur' : '') + '" href="#learn-' + c.id + '"><span class="nd">' + ring + (pr.done ? ic('check').replace('<svg', '<svg class="chk"') : (i + 1)) + '</span><span class="nt"><b>' + esc(c.title) + (isCur ? '<span class="here">여기!</span>' : '') + '</b><span>' + esc(c.sub) + '</span></span></a>';
           }).join('') + '</div></section>';
-      }).join('') + '</div></section>';
+      }).join('') + '</div><aside class="rail">' + mapRight(cur) + '</aside></div></section>';
     if (focus && $('#lv-' + focus)) setTimeout(function () { $('#lv-' + focus).scrollIntoView({ block: 'start' }); }, 30);
   }
 
   /* ---------- 레슨 ---------- */
   var schemaTab = 'main';
-  function schemaHTML() {
+  function schemaHTML(inline) {
     var list = SCHEMA_INFO[schemaTab];
-    return '<div class="sheet-h"><h3>테이블 구조</h3><button class="btn sm ghost x" data-close aria-label="닫기">' + ic('x').replace('<svg', '<svg width="18" height="18"') + '</button></div>' +
+    return (inline ? '<h4>' + ic('table').replace('<svg', '<svg width="18" height="18"') + '테이블 구조</h4>' : '<div class="sheet-h"><h3>테이블 구조</h3><button class="btn sm ghost x" data-close aria-label="닫기">' + ic('x').replace('<svg', '<svg width="18" height="18"') + '</button></div>') +
       '<div class="sch-tabs"><button data-sch="main" class="' + (schemaTab === 'main' ? 'on' : '') + '">SCOTT 예제</button><button data-sch="dict" class="' + (schemaTab === 'dict' ? 'on' : '') + '">딕셔너리 뷰</button></div>' +
       (schemaTab === 'main' ? '<p class="sch-note">Oracle 교재의 전통 예제예요. 사원 14명, 부서 4개(40번은 사원 없음), 급여 등급 5단계.</p>' : '<p class="sch-note">DBA 실습용으로 흉내 낸 V$ / DBA_ 뷰예요. 실제 뷰의 일부 열만 있고, GROUP# 같은 열은 group_no로 바꿨어요.</p>') +
       list.map(function (t, i) {
@@ -2872,17 +2949,37 @@ if (typeof module !== 'undefined') module.exports = ENG;
   function closeSheet() { var d = $('#sheet'); if (d) d.classList.remove('open'); var s = $('.scrim'); if (s) s.remove(); }
   var STEP_NAME = { th: '읽어 보기', terms: '용어 카드', ex: '직접 실행', mc: '객관식 퀴즈', sql: '쿼리 작성', order: '순서 맞추기', fill: '명령어 쓰기' };
   var STEP_C = { th: 'var(--sky)', terms: 'var(--grape)', ex: 'var(--mint)', mc: 'var(--pink)', sql: 'var(--sun)', order: 'var(--tang)', fill: 'var(--tang)' };
+  function leftRail(l, pos) {
+    var ls = lessonsOf(l.lv);
+    return '<div class="box rail-box"><h4>' + ic('flag').replace('<svg', '<svg width="18" height="18"') + '이 레슨의 단계</h4><ol class="stepnav">' + l.steps.map(function (s, i) {
+      var k = stepKey(l, i), done = isQuiz(s) ? S.done[k] : S.seen[k];
+      return '<li><button type="button" data-step="' + i + '" class="' + (i === pos ? 'cur ' : '') + (done ? 'done' : '') + '"><span class="sn">' + (done ? ic('check').replace('<svg', '<svg width="14" height="14"') : (i + 1)) + '</span><span class="lbl">' + STEP_NAME[s.t] + '<small>' + esc(String(s.h || s.q || (s.t === 'terms' ? s.k.slice(0, 3).map(function (k) { return GLOSS[k] ? GLOSS[k][0] : k; }).join(' · ') : '')).replace(/<[^>]+>/g, '').replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1').slice(0, 40)) + '</small></span>' + (isQuiz(s) ? '<span class="ty">퀴즈</span>' : '') + '</button></li>';
+    }).join('') + '</ol></div>' +
+      '<div class="box rail-box"><h4>' + ic(LV_IC[l.lv]).replace('<svg', '<svg width="18" height="18"') + esc(LV[l.lv].name) + ' 레슨</h4><div class="lnav">' + ls.map(function (c) {
+        var p = lessonProgress(c); return '<a href="#learn-' + c.id + '" class="' + (c === l ? 'on ' : '') + (p.done ? 'done' : '') + '"><span class="dotx"></span><span>' + esc(c.title) + '</span></a>';
+      }).join('') + '</div></div>';
+  }
+  function rightRail(l, usesSQL) {
+    var keys = {};
+    l.steps.forEach(function (s) { if (s.t === 'terms') s.k.forEach(function (k) { keys[k] = 1; }); (JSON.stringify(s).match(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g) || []).forEach(function (m) { var mm = m.match(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/); keys[mm[2] || mm[1]] = 1; }); });
+    var tk = Object.keys(keys).filter(function (k) { return GLOSS[k]; });
+    var h = '';
+    if (usesSQL) h += '<div class="box rail-box sch-host">' + schemaHTML(true) + '</div>';
+    if (tk.length) h += '<div class="box rail-box"><h4>' + ic('book').replace('<svg', '<svg width="18" height="18"') + '이 레슨 용어</h4><div class="term-chips">' + tk.map(function (k) { return '<span class="t tchip" tabindex="0" role="button" data-t="' + esc(k) + '">' + esc(GLOSS[k][0]) + '</span>'; }).join('') + '</div><p class="sub" style="margin:10px 0 0">눌러서 뜻을 확인해요.</p></div>';
+    if (!usesSQL) h += '<div class="box rail-box tipbox"><span class="tm">' + mascot('normal') + '</span><div><b>디비의 공부 팁</b><p>읽고 끝내지 말고, 퀴즈에서 틀린 건 해설을 소리 내어 읽어 보세요. 설명할 수 있으면 아는 거예요!</p></div></div>';
+    return h;
+  }
   function renderLesson(l) {
     S.last = l.id; save();
     var pos = Math.min(S.pos[l.id] || 0, l.steps.length - 1);
     var usesSQL = l.steps.some(function (s) { return s.t === 'sql' || s.t === 'ex'; });
     schemaTab = l.steps.some(function (s) { return /v\$|dba_/.test(s.sol || s.start || ''); }) ? 'dict' : 'main';
-    app.innerHTML = '<section class="view"><div class="lesson" style="--c:var(--lv-' + l.lv + ')">' +
+    app.innerHTML = '<section class="view"><div class="tri" style="--c:var(--lv-' + l.lv + ')"><aside class="rail" id="lrail" aria-label="레슨 단계"></aside><div class="lesson">' +
       '<div class="l-top"><a class="btn sm" href="#map" aria-label="지도로">' + ic('back').replace('<svg', '<svg width="18" height="18"') + '<span>지도</span></a><div class="bar" aria-hidden="true"><i id="lbar"></i></div><span class="cnt" id="lcnt"></span></div>' +
       '<div class="l-title"><div class="crumbs"><span class="chip">' + esc(LV[l.lv].badge) + '</span><span class="sub">' + esc(LV[l.lv].name) + ' · 레슨 ' + (lessonsOf(l.lv).indexOf(l) + 1) + '/' + lessonsOf(l.lv).length + '</span></div><h1>' + esc(l.title) + '</h1><p>' + esc(l.sub) + '</p></div>' +
-      '<div id="stepHost"></div></div></section>' +
+      '<div id="stepHost"></div></div><aside class="rail" id="rrail" aria-label="참고 자료">' + rightRail(l, usesSQL) + '</aside></div></section>' +
       '<div class="actbar"><div class="in"><button class="btn" id="prevBtn">' + ic('back').replace('<svg', '<svg width="18" height="18"') + '이전</button><span class="mid" id="midTxt"></span><button class="btn pri" id="nextBtn"></button></div></div>' +
-      (usesSQL ? '<button class="fab" data-sheet>' + ic('table') + '<span>테이블</span></button>' : '') +
+      (usesSQL ? '<button class="fab desk-hide" data-sheet>' + ic('table') + '<span>테이블</span></button>' : '') +
       '<aside class="sheet" id="sheet" aria-label="테이블 구조"></aside>';
     function paint() {
       var n = 0; l.steps.forEach(function (s, i) { var k = stepKey(l, i); if (isQuiz(s) ? S.done[k] : S.seen[k]) n++; });
@@ -2891,6 +2988,7 @@ if (typeof module !== 'undefined') module.exports = ENG;
       $('#midTxt').textContent = STEP_NAME[l.steps[pos].t];
       $('#prevBtn').disabled = pos === 0 && l.idx === 0;
       $('#nextBtn').innerHTML = (pos === l.steps.length - 1 ? '레슨 완료' : '다음') + ic('next').replace('<svg', '<svg width="18" height="18"');
+      $('#lrail').innerHTML = leftRail(l, pos);
     }
     function show(i) {
       pos = i; S.pos[l.id] = i; save();
@@ -2899,6 +2997,7 @@ if (typeof module !== 'undefined') module.exports = ENG;
       renderStep(l, i, $('#stepHost'), paint);
       paint();
     }
+    $('#lrail').addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { show(+b.getAttribute('data-step')); scrollTop(); } });
     $('#prevBtn').onclick = function () { if (pos > 0) { show(pos - 1); scrollTop(); } else if (l.idx > 0) { var p = COURSE[l.idx - 1]; S.pos[p.id] = p.steps.length - 1; location.hash = 'learn-' + p.id; } };
     $('#nextBtn').onclick = function () { if (pos < l.steps.length - 1) { show(pos + 1); scrollTop(); } else renderDone(l); };
     show(pos);
@@ -3079,7 +3178,7 @@ if (typeof module !== 'undefined') module.exports = ENG;
     var t = e.target.closest('.t');
     if (t) { e.preventDefault(); showPop(t); return; }
     if (pop && !e.target.closest('.pop')) hidePop();
-    var sb = e.target.closest('[data-sch]'); if (sb) { schemaTab = sb.getAttribute('data-sch'); var sh = $('#sheet'); if (sh) sh.innerHTML = schemaHTML(); return; }
+    var sb = e.target.closest('[data-sch]'); if (sb) { schemaTab = sb.getAttribute('data-sch'); var sh = $('#sheet'); if (sh && sh.classList.contains('open')) sh.innerHTML = schemaHTML(); $$('.sch-host').forEach(function (n) { n.innerHTML = schemaHTML(true); }); return; }
     if (e.target.closest('[data-sheet]')) { openSheet(); return; }
     if (e.target.closest('[data-close]') || e.target.classList.contains('scrim')) closeSheet();
   });
@@ -3124,9 +3223,9 @@ if (typeof module !== 'undefined') module.exports = ENG;
     ['트랜잭션', "BEGIN;\nUPDATE emp SET sal = sal * 2 WHERE deptno = 10;\nSELECT ename, sal FROM emp WHERE deptno = 10;\nROLLBACK;\nSELECT ename, sal FROM emp WHERE deptno = 10;"]
   ];
   function renderPlay() {
-    app.innerHTML = '<section class="view"><div class="narrow"><div class="page-h"><div><h1>자유 연습장</h1><p>나만의 DB에서 마음껏 실험해요. 망가져도 초기화하면 끝!</p></div></div>' +
-      '<div class="snips">' + SNIPS.map(function (s, i) { return '<button class="chipbtn" data-snip="' + i + '">' + esc(s[0]) + '</button>'; }).join('') + '</div><div id="playEd"></div></div></section>' +
-      '<button class="fab" data-sheet style="bottom:calc(24px + env(safe-area-inset-bottom,0px))">' + ic('table') + '<span>테이블</span></button><aside class="sheet" id="sheet" aria-label="테이블 구조"></aside>';
+    app.innerHTML = '<section class="view"><div class="tri play-tri"><aside class="rail"><div class="box rail-box"><h4>' + ic('play').replace('<svg', '<svg width="18" height="18"') + '예제 쿼리</h4><div class="snip-list">' + SNIPS.map(function (s, i) { return '<button type="button" data-snip="' + i + '"><b>' + esc(s[0]) + '</b><span>' + esc(s[1].split('\n').filter(function (x) { return !/^--/.test(x); })[0].slice(0, 42)) + '…</span></button>'; }).join('') + '</div></div><div class="box rail-box tipbox"><span class="tm">' + mascot('happy') + '</span><div><b>실험 아이디어</b><p>예제를 실행한 뒤 WHERE를 하나 지워 보거나, JOIN을 LEFT JOIN으로 바꿔서 행 수가 어떻게 변하는지 보세요.</p></div></div></aside><div class="narrow"><div class="page-h"><div><h1>자유 연습장</h1><p>나만의 DB에서 마음껏 실험해요. 망가져도 초기화하면 끝!</p></div></div>' +
+      '<div class="snips">' + SNIPS.map(function (s, i) { return '<button class="chipbtn" data-snip="' + i + '">' + esc(s[0]) + '</button>'; }).join('') + '</div><div id="playEd"></div></div><aside class="rail"><div class="box rail-box sch-host">' + schemaHTML(true) + '</div></aside></div></section>' +
+      '<button class="fab desk-hide" data-sheet style="bottom:calc(24px + env(safe-area-inset-bottom,0px))">' + ic('table') + '<span>테이블</span></button><aside class="sheet" id="sheet" aria-label="테이블 구조"></aside>';
     var ed = makeEditor($('#playEd'), { value: playSQL, label: '연습장', id: 'play-sql', buttons: '<button class="btn sm" data-act="resetdb" type="button">DB 초기화</button>', onRun: run,
       onInput: function (v) { try { localStorage.setItem(KEY + ':play', v); } catch (e) {} },
       onAct: function (a) { if (a === 'resetdb') withEngine(ed.res, function () { if (playDB) playDB.close(); playDB = freshDB(); ed.res.innerHTML = '<div class="rs"><div class="msg">✓ DB를 처음 상태로 되돌렸어요.</div></div>'; }); } });
@@ -3165,8 +3264,8 @@ if (typeof module !== 'undefined') module.exports = ENG;
     curExam = st; location.hash = 'exam-run'; setNav('exam'); renderExamRun(st);
   }
   function renderExamRun(st) {
-    app.innerHTML = '<section class="view"><div class="ex-run"><div class="ex-head"><button class="btn sm" id="quitEx">' + ic('x').replace('<svg', '<svg width="16" height="16"') + '그만두기</button><h2 style="font-size:22px;flex:1">' + esc(st.ex.code) + '</h2><span class="timer" id="timer">' + ic('clock') + '<span></span></span></div>' +
-      '<div class="qnav" id="qnav"></div><div id="exTop"></div><div id="exQ"></div></div></section>' +
+    app.innerHTML = '<section class="view"><div class="tri ex-tri"><aside class="rail"><div class="box rail-box"><h4>' + ic('exam').replace('<svg', '<svg width="18" height="18"') + '문항</h4><div class="qgrid" id="qgrid"></div><div class="legend"><span><i style="background:var(--sky)"></i>답함</span><span><i style="background:var(--sun)"></i>나중에</span><span><i></i>안 품</span></div></div></aside><div class="ex-run"><div class="ex-head"><button class="btn sm" id="quitEx">' + ic('x').replace('<svg', '<svg width="16" height="16"') + '그만두기</button><h2 style="font-size:22px;flex:1">' + esc(st.ex.code) + '</h2><span class="timer" id="timer">' + ic('clock') + '<span></span></span></div>' +
+      '<div class="qnav" id="qnav"></div><div id="exTop"></div><div id="exQ"></div></div><aside class="rail"><div class="box rail-box"><h4>' + ic('clock').replace('<svg', '<svg width="18" height="18"') + '진행 상황</h4><div class="mini-stats" id="exStat"></div><p class="sub" style="margin:10px 0 0">' + esc(st.ex.real) + '</p></div><div class="box rail-box tipbox"><span class="tm">' + mascot('normal') + '</span><div><b>시험 요령</b><p>모르는 문제는 \'나중에\'로 표시하고 넘어가요. 복수 정답 문제는 고를 개수를 꼭 확인!</p></div></div></aside></div></section>' +
       '<div class="actbar"><div class="in"><button class="btn" id="exPrev">' + ic('back').replace('<svg', '<svg width="18" height="18"') + '이전</button><span class="mid"><button class="btn sm ghost" id="exFlag"></button></span><button class="btn" id="exNext">다음' + ic('next').replace('<svg', '<svg width="18" height="18"') + '</button><button class="btn pri" id="submitEx">제출</button></div></div>';
     function isRight(i) { var a = st.ans[i], q = st.qs[i]; return a.length === q.a.length && a.every(function (x) { return q.a.indexOf(x) >= 0; }); }
     function paintNav() {
@@ -3174,7 +3273,10 @@ if (typeof module !== 'undefined') module.exports = ENG;
         var cls = st.done ? (isRight(i) ? 'r-ok' : 'r-no') : (st.flag[i] ? 'flag' : st.ans[i].length ? 'ans' : '');
         return '<button class="' + cls + (i === st.cur ? ' cur' : '') + '" data-q="' + i + '">' + (i + 1) + '</button>';
       }).join('');
-      var c = $('#qnav .cur'); if (c) c.scrollIntoView({ block: 'nearest', inline: 'center' });
+      $('#qgrid').innerHTML = $('#qnav').innerHTML;
+      var answered = st.ans.filter(function (a) { return a.length; }).length;
+      $('#exStat').innerHTML = st.done ? '<div><b>' + st.qs.filter(function (_, i) { return isRight(i); }).length + '</b><span>정답</span></div><div><b>' + st.qs.length + '</b><span>문항</span></div>' : '<div><b>' + answered + '</b><span>답함</span></div><div><b>' + (st.qs.length - answered) + '</b><span>남음</span></div><div><b>' + st.flag.filter(Boolean).length + '</b><span>나중에</span></div>';
+      var c = $('#qnav .cur'); if (c && $('#qnav').offsetParent) c.scrollIntoView({ block: 'nearest', inline: 'center' });
       $('#exPrev').disabled = st.cur === 0; $('#exNext').disabled = st.cur === st.qs.length - 1;
       var f = $('#exFlag'); if (st.done) f.classList.add('hide'); else f.innerHTML = ic('flag').replace('<svg', '<svg width="16" height="16"') + (st.flag[st.cur] ? '표시 해제' : '나중에');
     }
@@ -3190,6 +3292,7 @@ if (typeof module !== 'undefined') module.exports = ENG;
     }
     function go(i) { st.cur = i; paintQ(); paintNav(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     $('#qnav').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) go(+b.getAttribute('data-q')); });
+    $('#qgrid').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) go(+b.getAttribute('data-q')); });
     $('#exPrev').onclick = function () { go(st.cur - 1); };
     $('#exNext').onclick = function () { go(st.cur + 1); };
     $('#exFlag').onclick = function () { st.flag[st.cur] = !st.flag[st.cur]; paintNav(); };
