@@ -1,0 +1,10 @@
+const fs=require('fs');const d=__dirname+'/src/';
+const css=fs.readFileSync(d+'style.css','utf8');
+fs.writeFileSync(d+'app.js',fs.readFileSync(d+'head.js','utf8')+fs.readFileSync(d+'tail.js','utf8'));
+const js=['oracle.js','seed.js','glossary.js','c-basic.js','c-deep.js','c-dba.js','c-ocp.js','c-ocm.js','exam.js','engine.js','app.js'].map(f=>fs.readFileSync(d+f,'utf8')).join('\n;\n');
+const body=fs.readFileSync(d+'shell.html','utf8').replace('/*CSS*/',()=>css).replace('/*JS*/',()=>js);
+fs.writeFileSync(__dirname+'/dist-artifact.html',body);
+const head=body.slice(0,body.indexOf('<header'));const rest=body.slice(body.indexOf('<header'));
+const full='<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'+head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','')+'<style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>\n</head>\n<body>\n'+rest+'\n</body>\n</html>\n';
+fs.writeFileSync(__dirname+'/index.html',full);
+console.log('artifact',body.length,'site',full.length);
