@@ -1,7 +1,7 @@
 const fs=require('fs');const d=__dirname+'/src/';
 const css=fs.readFileSync(d+'style.css','utf8');
 fs.writeFileSync(d+'app.js',fs.readFileSync(d+'head.js','utf8')+fs.readFileSync(d+'tail.js','utf8'));
-const js=['oracle.js','seed.js','glossary.js','c-basic.js','c-deep.js','c-dba.js','c-ocp.js','c-ocm.js','exam.js','engine.js','app.js'].map(f=>fs.readFileSync(d+f,'utf8')).join('\n;\n');
+const js=['oracle.js','seed.js','glossary.js','c-basic.js','c-deep.js','c-dba.js','c-ocp.js','c-ocm.js','exam.js','mock.js','engine.js','app.js'].map(f=>fs.readFileSync(d+f,'utf8')).join('\n;\n');
 const body=fs.readFileSync(d+'shell.html','utf8').replace('/*CSS*/',()=>css).replace('/*JS*/',()=>js);
 fs.writeFileSync(__dirname+'/dist-artifact.html',body);
 const head=body.slice(0,body.indexOf('<header'));const rest=body.slice(body.indexOf('<header'));

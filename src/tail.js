@@ -76,13 +76,14 @@
   function route() {
     closeSheet(); hidePop();
     var h = location.hash.replace('#', '');
-    if (h === 'exam-run') { if (curExam) return; location.replace('#exam'); return; }
+    if (h === 'exam-run' || h === 'mock-run') { if (curExam) return; location.replace('#exam'); return; }
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
     curExam = null;
     if (/^learn-/.test(h) && LESSON[h.slice(6)]) { setNav('map'); renderLesson(LESSON[h.slice(6)]); }
     else if (h === 'learn') { var l = S.last && LESSON[S.last] ? LESSON[S.last] : nextLesson(); location.replace('#learn-' + l.id); return; }
     else if (h === 'map' || /^map-/.test(h)) { setNav('map'); renderMap(h.slice(4)); }
     else if (h === 'exam') { setNav('exam'); renderExamHome(); }
+    else if (/^mock-/.test(h) && mockById(h.slice(5))) { setNav('exam'); renderMockIntro(mockById(h.slice(5))); }
     else if (h === 'glossary') { setNav('glossary'); renderGlossary(); }
     else if (h === 'play') { setNav('play'); renderPlay(); }
     else { setNav('home'); renderHome(); }
@@ -468,7 +469,7 @@
     return p;
   }
   function renderExamHome() {
-    app.innerHTML = '<section class="view"><div class="wrap"><div class="page-h"><div><h1>모의고사</h1><p>문제와 보기 순서는 매번 섞여요. 타이머 켜고 실전처럼!</p></div></div><div class="ex-grid">' +
+    app.innerHTML = '<section class="view"><div class="wrap"><div class="page-h"><div><h1>모의고사</h1><p>실전형 세트로 시험 감각을 익히고, 레슨 문제 은행으로 약점을 채워요.</p></div></div>' + mockSection() + '<div class="sec-t" style="margin-top:40px">레슨 문제 은행 모의고사</div><div class="ex-grid">' +
       EXAMS.map(function (ex) {
         var lv = ex.levels[ex.levels.length - 1], pool = poolFor(ex), n = Math.min(ex.n, pool.length), h = S.hist[ex.id] || [];
         var best = h.length ? Math.max.apply(null, h.map(function (x) { return x.pct; })) : null;
@@ -548,6 +549,123 @@
     paintQ(); paintNav(); tick();
     if (timerHandle) clearInterval(timerHandle);
     timerHandle = setInterval(tick, 1000);
+  }
+
+  /* ---------- 실전 모의고사 ---------- */
+  function mockById(id) { return MOCKS.filter(function (m) { return m.id === id; })[0]; }
+  function mockSection() {
+    return '<div class="mock-hero box"><div class="mh-txt"><span class="chip" style="--c:var(--pink)">NEW · 실전형</span><h2>19c 경로 실전 모의고사</h2><p>실제 시험처럼 <b>영어 지문</b>, <b>Choose two/three</b> 복수 정답, 명령어·쿼리 보기로 구성했어요. 문제마다 <b>보기 하나하나가 왜 맞고 왜 틀린지</b> 자세한 해설과 핵심 정리가 붙어 있어요.</p></div><span class="mh-m">' + mascot('happy') + '</span></div>' +
+      '<div class="ex-grid" style="margin-top:18px">' + MOCKS.map(function (m) {
+        var h = S.hist[m.id] || [], best = h.length ? Math.max.apply(null, h.map(function (x) { return x.pct; })) : null;
+        var multi = m.qs.filter(function (q) { return Array.isArray(q.a); }).length;
+        return '<div class="ex-card box mock-card" style="--c:var(--lv-' + m.lv + ')"><div class="ex-top"><span class="ex-ic">' + ic('exam') + '</span><div><span class="chip soft">' + esc(m.code) + ' 유형</span><h3>' + esc(m.title) + '</h3></div></div><div class="meta">' + esc(m.sub) + '</div>' +
+          '<div class="facts"><span class="chip" style="--c:var(--sky-soft)">' + m.qs.length + '문항</span><span class="chip" style="--c:var(--sun-soft)">복수 정답 ' + multi + '</span><span class="chip" style="--c:var(--pink-soft)">' + m.min + '분</span><span class="chip" style="--c:var(--mint-soft)">합격선 ' + m.pass + '%</span></div>' +
+          '<div class="meta">' + (h.length ? '응시 ' + h.length + '회 · 최고 <b>' + best + '%</b> · 최근 ' + h[h.length - 1].pct + '%' : '아직 응시 기록이 없어요') + '</div><div><a class="btn pri" href="#mock-' + m.id + '">' + ic('play').replace('<svg', '<svg width="18" height="18"') + '도전하기</a></div></div>';
+      }).join('') + '</div><p class="sub" style="margin-top:12px">유출 문제(덤프)가 아니라 공개된 출제 범위와 문제 형식을 바탕으로 새로 만든 문항이에요. 실제 시험 문제와 똑같지는 않지만, 같은 개념을 같은 방식으로 묻도록 만들었어요.</p>';
+  }
+  function renderMockIntro(m) {
+    var topics = {}; m.qs.forEach(function (q) { topics[q.t] = (topics[q.t] || 0) + 1; });
+    var opt = S.mockOpt || { mode: 'exam', ko: true, shuffle: true };
+    app.innerHTML = '<section class="view"><div class="narrow"><a class="btn sm" href="#exam">' + ic('back').replace('<svg', '<svg width="16" height="16"') + '모의고사</a>' +
+      '<div class="card" style="margin-top:16px"><div class="card-tag"><span class="chip" style="--c:var(--lv-' + m.lv + ')">' + esc(m.code) + ' 유형</span><span class="chip soft">' + m.qs.length + '문항</span></div><h2>' + esc(m.title) + '</h2><p class="sub">' + esc(m.real) + '</p>' +
+      '<h4>출제 영역</h4><div class="topic-chips">' + Object.keys(topics).map(function (k) { return '<span class="chip soft">' + esc(k) + ' · ' + topics[k] + '</span>'; }).join('') + '</div>' +
+      '<h4>모드 선택</h4><div class="mode-grid"><button type="button" class="mode' + (opt.mode === 'exam' ? ' on' : '') + '" data-mode="exam"><b>' + ic('clock').replace('<svg', '<svg width="22" height="22"') + '실전 모드</b><span>' + m.min + '분 타이머. 다 풀고 제출하면 채점과 해설이 한꺼번에 나와요.</span></button><button type="button" class="mode' + (opt.mode === 'practice' ? ' on' : '') + '" data-mode="practice"><b>' + ic('bulb').replace('<svg', '<svg width="22" height="22"') + '연습 모드</b><span>타이머 없이, 한 문제 풀 때마다 바로 정답과 자세한 해설을 봐요.</span></button></div>' +
+      '<div class="toggles"><label><input type="checkbox" id="optKo"' + (opt.ko ? ' checked' : '') + '> 한국어 번역 함께 보기</label><label><input type="checkbox" id="optSh"' + (opt.shuffle ? ' checked' : '') + '> 문제 순서 섞기</label></div>' +
+      '<div class="honey"><b>실전 팁</b> 실제 시험 화면은 영어(또는 일본어)예요. 처음엔 번역을 켜고, 익숙해지면 꺼서 영어 지문만으로 풀어 보세요. "Choose two"라면 정확히 두 개를 골라야 정답으로 인정돼요(부분 점수 없음).</div>' +
+      '<div class="q-actions"><button class="btn lg pri" id="goMock">' + ic('play').replace('<svg', '<svg width="20" height="20"') + '시작하기</button></div></div></div></section>';
+    $$('[data-mode]').forEach(function (b) { b.onclick = function () { opt.mode = b.getAttribute('data-mode'); $$('[data-mode]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    $('#goMock').onclick = function () {
+      opt.ko = $('#optKo').checked; opt.shuffle = $('#optSh').checked; S.mockOpt = opt; save();
+      var order = m.qs.map(function (_, i) { return i; }); if (opt.shuffle) order = shuffle(order);
+      var st = { m: m, mode: opt.mode, ko: opt.ko, qs: order.map(function (i) { return m.qs[i]; }), ans: m.qs.map(function () { return []; }), checked: m.qs.map(function () { return false; }), flag: m.qs.map(function () { return false; }), cur: 0, end: Date.now() + m.min * 60000, done: false };
+      curExam = st; location.hash = 'mock-run'; renderMockRun(st);
+    };
+  }
+  function ansArr(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function mockExpHTML(q, chosen) {
+    var A = ansArr(q), right = chosen.length === A.length && chosen.every(function (x) { return A.indexOf(x) >= 0; });
+    return '<div class="exp ' + (right ? 'ok' : 'no') + '"><div class="exp-h"><span class="exp-m">' + mascot(right ? 'happy' : 'sad') + '</span><div><b>' + (right ? '정답!' : (chosen.length ? '오답이에요' : '풀지 않은 문제')) + '</b><span>정답 ' + A.map(function (i) { return ABC[i]; }).join(', ') + (chosen.length ? ' · 내 답 ' + chosen.slice().sort().map(function (i) { return ABC[i]; }).join(', ') : '') + '</span></div></div>' +
+      '<ul class="optexp">' + q.o.map(function (o, i) {
+        var isA = A.indexOf(i) >= 0, mine = chosen.indexOf(i) >= 0;
+        return '<li class="' + (isA ? 'is-a' : '') + (mine && !isA ? ' is-mine' : '') + '"><span class="ol">' + ABC[i] + '</span><div><span class="otag">' + (isA ? '정답' : '오답') + (mine ? ' · 내가 고름' : '') + '</span>' + richText(q.ex[i]) + '</div></li>';
+      }).join('') + '</ul><div class="keypt"><b>' + ic('bulb').replace('<svg', '<svg width="18" height="18"') + '핵심 정리</b><p>' + richText(q.key) + '</p>' + (q.from && LESSON[q.from] ? '<a class="btn sm" href="#learn-' + q.from + '">관련 레슨: ' + esc(LESSON[q.from].title) + '</a>' : '') + '</div></div>';
+  }
+  function renderMockRun(st) {
+    var m = st.m, practice = st.mode === 'practice';
+    app.innerHTML = '<section class="view"><div class="tri ex-tri"><aside class="rail"><div class="box rail-box"><h4>' + ic('exam').replace('<svg', '<svg width="18" height="18"') + '문항</h4><div class="qgrid" id="qgrid"></div><div class="legend"><span><i style="background:var(--sky)"></i>답함</span><span><i style="background:var(--sun)"></i>나중에</span>' + (practice ? '<span><i style="background:var(--mint)"></i>맞음</span><span><i style="background:var(--pink)"></i>틀림</span>' : '') + '</div></div></aside>' +
+      '<div class="ex-run"><div class="ex-head"><button class="btn sm" id="quitEx">' + ic('x').replace('<svg', '<svg width="16" height="16"') + '그만두기</button><h2 style="font-size:22px;flex:1">' + esc(m.code) + ' <span class="sub" style="font-family:var(--f-body)">' + (practice ? '연습 모드' : '실전 모드') + '</span></h2><label class="ko-tg"><input type="checkbox" id="koT"' + (st.ko ? ' checked' : '') + '> 번역</label>' + (practice ? '' : '<span class="timer" id="timer">' + ic('clock') + '<span></span></span>') + '</div>' +
+      '<div class="qnav" id="qnav"></div><div id="exTop"></div><div id="exQ"></div></div>' +
+      '<aside class="rail"><div class="box rail-box"><h4>' + ic('clock').replace('<svg', '<svg width="18" height="18"') + '진행 상황</h4><div class="mini-stats" id="exStat"></div><p class="sub" style="margin:10px 0 0">' + esc(m.real) + '</p></div><div class="box rail-box tipbox"><span class="tm">' + mascot('normal') + '</span><div><b>푸는 요령</b><p>지문의 <b>Choose two/three</b>를 먼저 확인하고, 확실히 틀린 보기부터 지워 나가요. 모르는 문제는 \'나중에\'로 표시!</p></div></div></aside></div></section>' +
+      '<div class="actbar"><div class="in"><button class="btn" id="exPrev">' + ic('back').replace('<svg', '<svg width="18" height="18"') + '이전</button><span class="mid"><button class="btn sm ghost" id="exFlag"></button></span><button class="btn" id="exNext">다음' + ic('next').replace('<svg', '<svg width="18" height="18"') + '</button><button class="btn pri" id="submitEx">' + (practice ? '끝내기' : '제출') + '</button></div></div>';
+    function isRight(i) { var a = st.ans[i], A = ansArr(st.qs[i]); return a.length === A.length && a.every(function (x) { return A.indexOf(x) >= 0; }); }
+    function revealed(i) { return st.done || (practice && st.checked[i]); }
+    function paintNav() {
+      var html = st.qs.map(function (q, i) {
+        var cls = revealed(i) ? (isRight(i) ? 'r-ok' : 'r-no') : (st.flag[i] ? 'flag' : st.ans[i].length ? 'ans' : '');
+        return '<button class="' + cls + (i === st.cur ? ' cur' : '') + '" data-q="' + i + '">' + (i + 1) + '</button>';
+      }).join('');
+      $('#qnav').innerHTML = html; $('#qgrid').innerHTML = html;
+      var answered = st.ans.filter(function (a) { return a.length; }).length, ok = st.qs.filter(function (_, i) { return revealed(i) && isRight(i); }).length, seen = st.qs.filter(function (_, i) { return revealed(i); }).length;
+      $('#exStat').innerHTML = (practice || st.done) ? '<div><b>' + ok + '</b><span>맞음</span></div><div><b>' + (seen - ok) + '</b><span>틀림</span></div><div><b>' + (st.qs.length - seen) + '</b><span>남음</span></div>' : '<div><b>' + answered + '</b><span>답함</span></div><div><b>' + (st.qs.length - answered) + '</b><span>남음</span></div><div><b>' + st.flag.filter(Boolean).length + '</b><span>나중에</span></div>';
+      var c = $('#qnav .cur'); if (c && $('#qnav').offsetParent) c.scrollIntoView({ block: 'nearest', inline: 'center' });
+      $('#exPrev').disabled = st.cur === 0; $('#exNext').disabled = st.cur === st.qs.length - 1;
+      var f = $('#exFlag'); if (st.done) f.classList.add('hide'); else f.innerHTML = ic('flag').replace('<svg', '<svg width="16" height="16"') + (st.flag[st.cur] ? '표시 해제' : '나중에');
+    }
+    function paintQ() {
+      var q = st.qs[st.cur], i = st.cur, A = ansArr(q), multi = A.length > 1, rv = revealed(i);
+      $('#exQ').innerHTML = '<div class="card"><div class="card-tag"><span class="chip" style="--c:var(--pink)">Question ' + (i + 1) + ' / ' + st.qs.length + '</span><span class="chip soft">' + esc(q.t) + '</span>' + (multi ? '<span class="chip" style="--c:var(--sun)">' + A.length + '개 고르기</span>' : '') + '</div>' +
+        '<div class="q en-q">' + q.q + '</div>' + (st.ko ? '<div class="ko-q">' + ic('book').replace('<svg', '<svg width="16" height="16"') + '<span>' + esc(q.k) + '</span></div>' : '') +
+        '<div class="opts">' + q.o.map(function (o, j) {
+          var cls = st.ans[i].indexOf(j) >= 0 ? ' sel' : '';
+          if (rv) cls = A.indexOf(j) >= 0 ? ' right' : (st.ans[i].indexOf(j) >= 0 ? ' wrong' : '');
+          return '<button class="opt' + (multi ? ' multi' : '') + cls + '" data-j="' + j + '" type="button"' + (rv ? ' disabled' : '') + '><span class="ok-mark">' + ABC[j] + '</span><span>' + esc(o) + '</span></button>';
+        }).join('') + '</div>' +
+        (practice && !rv ? '<div class="q-actions"><button class="btn mint" id="chk"' + (st.ans[i].length !== A.length ? ' disabled' : '') + '>정답 확인</button><span class="sub">' + (multi ? A.length + '개를 고르면 확인할 수 있어요' : '') + '</span></div>' : '') +
+        (rv ? mockExpHTML(q, st.ans[i]) : '') + '</div>';
+      wrapTables($('#exQ'));
+      $$('#exQ .opt').forEach(function (b) { b.onclick = function () {
+        if (rv) return; var j = +b.getAttribute('data-j'), a = st.ans[i];
+        if (multi) { var p = a.indexOf(j); if (p >= 0) a.splice(p, 1); else if (a.length < A.length) a.push(j); else { a.shift(); a.push(j); } } else st.ans[i] = [j];
+        paintQ(); paintNav();
+      }; });
+      var ck = $('#chk'); if (ck) ck.onclick = function () { st.checked[i] = true; if (isRight(i)) { S.xp += 3; save(); paintStats(); toast('+3 XP 정답!'); } paintQ(); paintNav(); };
+    }
+    function go(i) { st.cur = i; paintQ(); paintNav(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    ['#qnav', '#qgrid'].forEach(function (s) { $(s).addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) go(+b.getAttribute('data-q')); }); });
+    $('#exPrev').onclick = function () { go(st.cur - 1); };
+    $('#exNext').onclick = function () { go(st.cur + 1); };
+    $('#exFlag').onclick = function () { st.flag[st.cur] = !st.flag[st.cur]; paintNav(); };
+    $('#koT').onchange = function () { st.ko = this.checked; S.mockOpt = S.mockOpt || {}; S.mockOpt.ko = st.ko; save(); paintQ(); };
+    var armed = false;
+    $('#submitEx').onclick = function () {
+      if (st.done) { curExam = null; location.hash = 'exam'; return; }
+      var left = practice ? st.qs.filter(function (_, i) { return !st.checked[i]; }).length : st.ans.filter(function (a) { return !a.length; }).length;
+      if (left && !armed) { armed = true; this.textContent = left + '문항 남음 · 그래도 끝내기'; return; }
+      finish();
+    };
+    $('#quitEx').onclick = function () { if (timerHandle) clearInterval(timerHandle); timerHandle = null; curExam = null; location.hash = 'exam'; };
+    function tick() {
+      var ms = st.end - Date.now(); if (ms <= 0) { finish(); return; }
+      var mm = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60, t = $('#timer');
+      if (t) { t.lastChild.textContent = (mm < 10 ? '0' : '') + mm + ':' + (s < 10 ? '0' : '') + s; t.classList.toggle('low', ms < 180000); }
+    }
+    function finish() {
+      if (st.done) return; st.done = true; if (timerHandle) clearInterval(timerHandle); timerHandle = null;
+      var right = st.qs.filter(function (_, i) { return isRight(i); }).length, pct = Math.round(right / st.qs.length * 100), pass = pct >= m.pass;
+      (S.hist[m.id] = S.hist[m.id] || []).push({ pct: pct, at: Date.now(), mode: st.mode }); if (!practice) S.xp += right * 3; save(); markToday(); paintStats();
+      var tp = {}; st.qs.forEach(function (q, i) { tp[q.t] = tp[q.t] || [0, 0]; tp[q.t][1]++; if (isRight(i)) tp[q.t][0]++; });
+      var tk = Object.keys(tp).sort(function (a, b) { return tp[a][0] / tp[a][1] - tp[b][0] / tp[b][1]; });
+      var t = $('#timer'); if (t) t.lastChild.textContent = '종료';
+      $('#submitEx').textContent = '목록으로';
+      $('#exTop').innerHTML = '<div class="card" style="margin-bottom:16px"><div class="score"><span class="m">' + mascot(pass ? 'happy' : 'sad') + '</span><div><div class="big">' + pct + '%</div><span class="badge-pass ' + (pass ? 'ok' : 'no') + '">' + (pass ? '합격선 통과!' : '조금만 더!') + '</span><div class="sub" style="margin-top:8px">' + right + ' / ' + st.qs.length + ' 정답 · 합격선 ' + m.pass + '%' + (practice ? '' : ' · +' + (right * 3) + ' XP') + '</div></div></div>' +
+        '<h4 style="font-family:var(--f-disp);font-weight:400;font-size:18px;margin:18px 0 8px">영역별 정답률 <span class="sub">(약한 영역부터)</span></h4><div class="topic-bars">' + tk.map(function (k) { var p = Math.round(tp[k][0] / tp[k][1] * 100); return '<div class="tb"><span class="tb-n">' + esc(k) + '</span><span class="bar" style="--c:' + (p >= 70 ? 'var(--mint)' : p >= 40 ? 'var(--sun)' : 'var(--pink)') + '"><i style="width:' + p + '%"></i></span><span class="tb-v">' + tp[k][0] + '/' + tp[k][1] + '</span></div>'; }).join('') + '</div>' +
+        '<p class="sub" style="margin-bottom:0">번호를 눌러 문항별 해설을 확인하세요. 보기마다 왜 맞고 틀린지, 핵심 정리와 관련 레슨이 있어요.</p></div>';
+      if (pass) confetti();
+      var firstWrong = st.qs.findIndex(function (_, i) { return !isRight(i); });
+      st.cur = firstWrong >= 0 ? firstWrong : 0; paintQ(); paintNav(); window.scrollTo(0, 0);
+    }
+    paintQ(); paintNav();
+    if (!practice) { tick(); if (timerHandle) clearInterval(timerHandle); timerHandle = setInterval(tick, 1000); }
   }
 
   /* ---------- 시작 ---------- */
