@@ -4,32 +4,7 @@ import { useStore } from '../lib/store';
 import { LevelBadge, levelProgress } from '../components/LevelCard';
 import { Icon } from '../components/Icon';
 import { Jp } from '../lib/text';
-import { useAccount } from '../lib/gg';
-
-/** ぐるぐる 계정: 로그인은 허브(/)에서 하고, 모든 앱 기록이 한 계정에 모임 */
-function AccountCard() {
-  const { auth, me } = useAccount();
-  if (!auth) return null;
-  return (
-    <div className="card account-card">
-      {me ? (
-        <>
-          {me.picture ? <img src={me.picture} alt="" className="account-pic" /> : <span className="account-pic">{me.name?.[0] ?? '?'}</span>}
-          <div>
-            <b>{me.name} 님</b>
-            <small>ぐるぐる 계정에 학습 기록을 동기화하고 있어요</small>
-          </div>
-        </>
-      ) : (
-        <div>
-          <b>로그인하면 기록이 모든 기기에 이어져요</b>
-          <small>한 계정으로 한국어·일본어·DB 공부 기록을 함께 관리해요</small>
-        </div>
-      )}
-      <a href="/" className="btn">{me ? '계정 관리' : 'ぐるぐる 로그인'}</a>
-    </div>
-  );
-}
+import { AccountBar } from '../components/GG';
 
 export function MePage() {
   const { progress, settings, setSettings, reset } = useStore();
@@ -40,7 +15,7 @@ export function MePage() {
   return (
     <div className="me-page">
       <h1 className="page-title">마이</h1>
-      <AccountCard />
+      <AccountBar />
 
       <div className="stats">
         <div className="card stat">

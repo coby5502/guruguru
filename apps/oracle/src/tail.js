@@ -118,6 +118,7 @@
       '<div class="mascot-stage"><div class="blob"></div><div class="bubble">' + esc(greet()) + '</div><div class="m">' + mascot(S.xp ? 'happy' : 'normal') + '</div></div></div>' +
       '<div class="cont box" style="--c:var(--lv-' + cont.lv + ')"><div class="num">' + (lessonsOf(cont.lv).indexOf(cont) + 1) + '</div><div style="min-width:0"><div class="meta">' + esc(LV[cont.lv].name) + ' · ' + esc(LV[cont.lv].badge) + (cp.n ? ' · 진행 중' : ' · 다음 레슨') + '</div><h3>' + esc(cont.title) + '</h3><div class="bar"><i style="width:' + Math.round(cp.pct * 100) + '%"></i></div></div><a class="btn mint" href="#learn-' + cont.id + '">' + (cp.n ? '계속하기' : '시작하기') + ic('next') + '</a></div>' +
       '<div class="stats"><div class="box" style="--c:var(--sun)"><span class="ic">' + ic('star') + '</span><div><b>' + S.xp + '</b><span>XP · ' + esc(rank(S.xp)) + '</span></div></div><div class="box" style="--c:var(--tang)"><span class="ic">' + ic('flame') + '</span><div><b>' + streak() + '일</b><span>연속 학습</span></div></div><div class="box" style="--c:var(--sky)"><span class="ic">' + ic('check') + '</span><div><b>' + doneCnt + '/' + COURSE.length + '</b><span>완료한 레슨</span></div></div></div>' +
+      '<div id="ggAcct" class="gg-acct-home" hidden></div>' +
       '<div class="sec-t">자격증 계단</div><div class="stages">' + stages + '</div>' +
       '<details class="info"><summary>' + ic('bulb').replace('<svg', '<svg width="20" height="20"') + '시험 정보 한눈에 보기</summary><ul>' +
       '<li><b>OCA</b>: SQL 기초(1Z0-071)와 DBA 기초(1Z0-182 · 60문항 · 120분 · 합격 65%)</li>' +
@@ -128,7 +129,11 @@
       [['bulb', 'var(--sun)', '짧은 이론', '엑셀 비유부터. 밑줄 친 용어는 누르면 설명이 떠요.'], ['term', 'var(--sky)', '직접 실행', '브라우저 안의 SQL 엔진에서 바로 실행. Ctrl+Enter!'], ['star', 'var(--pink)', '퀴즈 & 케이스', '객관식, 쿼리 작성, 순서 맞추기, 명령어 쓰기.'], ['exam', 'var(--mint)', '모의고사', '타이머 모의고사로 약한 레슨을 찾아 복습해요.']].map(function (t) { return '<div class="tip box" style="--c:' + t[1] + '"><span class="t-ic">' + ic(t[0]) + '</span><b>' + t[2] + '</b><p>' + t[3] + '</p></div>'; }).join('') + '</div>' +
       '<p class="foot">연습 엔진은 브라우저용 SQLite 위에 Oracle 함수와 문법을 흉내 낸 것이라 실제 Oracle과 다른 부분이 있어요(레슨에 표시). 실제 Oracle 연습은 무료 Oracle Database 23ai Free나 Oracle Live SQL을 함께 쓰세요. 진도는 이 브라우저에만 저장돼요.</p>' +
       '</div></section>';
+    // ぐるぐる 계정 상태 한 줄 (/shared/gg.js · gg.css)
+    if (unAcct) unAcct();
+    unAcct = window.GG ? window.GG.mountAccount($('#ggAcct'), { lang: 'ko' }) : null;
   }
+  var unAcct = null;
 
   /* ---------- 지도 ---------- */
   function mapLeft() {

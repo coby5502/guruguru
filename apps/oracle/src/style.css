@@ -12,7 +12,10 @@
   --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   --sh:4px 4px 0 var(--shade); --sh-sm:2px 2px 0 var(--shade); --bw:2.5px;
   --top:62px; --tab:66px;
+  /* ぐるぐる 공통 UI(/shared/gg.css) 색 */
+  --gg-line:var(--edge); --gg-card:var(--paper); --gg-ink:var(--ink); --gg-ink2:var(--ink-2); --gg-shadow:var(--shade); --gg-focus:var(--sky); --gg-hi:var(--sun); --gg-on:var(--on-candy);
 }
+.gg-acct-home{margin:0 0 22px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#17112B; --dot:#2A2147; --paper:#221A3C; --paper-2:#2A2149; --ink:#F2ECFF; --ink-2:#B2A6D3; --edge:#4B3C80; --shade:#07040F; --soft:#352A5C;
   --pink-soft:#4A2140; --mint-soft:#143A33; --sun-soft:#3E3416; --sky-soft:#172F4F; --tang-soft:#43291A; --grape-soft:#2F2560;
@@ -54,6 +57,7 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:400;text-wrap:balance;line-hei
 .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-disp);font-size:13px;line-height:1;padding:6px 11px 5px;border-radius:999px;border:2px solid var(--edge);background:var(--c,var(--sun));color:var(--on-candy);white-space:nowrap}
 .chip.soft{background:var(--paper);color:var(--ink)}
 .chip svg{width:14px;height:14px}
+.btn svg{width:20px;height:20px;flex:none}
 
 /* ---------- 상단 바 ---------- */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;height:var(--top);background:var(--paper);border-bottom:var(--bw) solid var(--edge);display:flex;align-items:center;gap:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}

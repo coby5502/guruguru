@@ -1,3 +1,4 @@
+import { AccountBar } from '../components/GG';
 import { Link } from 'react-router-dom';
 import { allLessons, lessonMap, levels } from '../data';
 import { useStore } from '../lib/store';
@@ -69,6 +70,8 @@ export function Home() {
           </div>
         </Link>
       )}
+
+      <AccountBar />
 
       <Link to="/downloads" className="card home-pdf">
         <Icon name="file" size={22} />

@@ -2,6 +2,7 @@ import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useStore } from '../lib/store';
 import { Icon, type IconName } from './Icon';
+import { HubButton } from './GG';
 
 const tabs: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: '홈', icon: 'home', end: true },
@@ -36,15 +37,13 @@ export function Layout() {
             ))}
           </nav>
           <div className="stat-chips">
+            <HubButton />
             <span className="chip" title="연속 학습일">
               <Icon name="flame" size={14} /> {progress.streak.count}일
             </span>
             <span className="chip" title="경험치">
               {progress.xp} XP
             </span>
-            <a href="/" className="chip hub-chip" title="ぐるぐる 전체 앱" aria-label="ぐるぐる 전체 앱">
-              <Icon name="apps" size={16} />
-            </a>
           </div>
         </div>
       </header>

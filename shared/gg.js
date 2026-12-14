@@ -124,6 +124,32 @@
       g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(300, el.clientWidth || 300), locale: opt.lang || 'ko' });
     });
   };
+  /* ---------- 공통 UI ---------- */
+  var GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>';
+  var UI = {
+    ja: { hub: 'アプリ一覧', hubA: 'ぐるぐる アプリ一覧へ', in: function (n) { return n + 'さん'; }, inS: '学習記録をアカウントに同期しています', out: 'ログインすると、記録がどの端末でもつづきます', outS: 'ひとつのアカウントで全アプリの記録を管理', login: 'ログイン', acct: 'アカウント' },
+    ko: { hub: '앱 목록', hubA: 'ぐるぐる 앱 목록으로', in: function (n) { return n + ' 님'; }, inS: '학습 기록을 계정에 동기화하고 있어요', out: '로그인하면 기록이 모든 기기에 이어져요', outS: '계정 하나로 모든 앱의 기록을 관리해요', login: '로그인', acct: '계정' }
+  };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  /** 허브로 가는 버튼 HTML (모양은 /shared/gg.css 의 .gg-hub) */
+  GG.hubButton = function (lang) { var t = UI[lang] || UI.ko; return '<a class="gg-hub" href="/" aria-label="' + t.hubA + '" title="' + t.hubA + '">' + GRID + '<span>' + t.hub + '</span></a>'; };
+  /** 계정 상태 한 줄을 el 에 그리고 로그인 상태가 바뀌면 다시 그림. 백엔드가 없으면 숨김 */
+  GG.mountAccount = function (el, opt) {
+    var t = UI[(opt && opt.lang) || 'ko'] || UI.ko, auth = !!GG.me;
+    el.classList.add('gg-acct');
+    function paint() {
+      var u = GG.me;
+      el.hidden = !auth;
+      el.innerHTML = u
+        ? (u.picture ? '<img class="gg-pic" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="gg-pic">' + esc((u.name || '?')[0]) + '</span>') +
+          '<div class="gg-txt"><b>' + esc(t.in(u.name || '')) + '</b><small>' + t.inS + '</small></div><a href="/">' + t.acct + '</a>'
+        : '<div class="gg-txt"><b>' + t.out + '</b><small>' + t.outS + '</small></div><a href="/">' + t.login + '</a>';
+    }
+    paint();
+    ready.then(function (r) { auth = r.auth; paint(); });
+    return GG.onChange(paint);
+  };
+
   GG.logout = function () { return api('POST', '/auth/logout').catch(function () {}).then(function () { setMe(null); }); };
   GG.deleteAccount = function () { return api('DELETE', '/me').then(function () { setMe(null); }); };
   window.GG = GG;

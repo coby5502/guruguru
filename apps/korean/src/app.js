@@ -143,6 +143,8 @@ const TM={ja:{mode:'授業モード',prints:'授業資料',tprints:'資料',cur:
 const TMx=()=>TM[LANG];
 
 /* ======================= chrome ======================= */
+/* ぐるぐる 허브로 가는 버튼 — 모든 앱 공통 모양 (/shared/gg.css .gg-hub, 마크업은 shared/gg.js GG.hubButton 과 같게) */
+const hubBtn=()=>`<a class="gg-hub" href="/" aria-label="${LANG==='ko'?'ぐるぐる 앱 목록으로':'ぐるぐる アプリ一覧へ'}" title="${LANG==='ko'?'ぐるぐる 앱 목록으로':'ぐるぐる アプリ一覧へ'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span>${LANG==='ko'?'앱 목록':'アプリ一覧'}</span></a>`;
 const langBtn=()=>`<button class="lang" id="langBtn" aria-label="${T().langAria}"><span class="${LANG==='ja'?'on':''}">あ</span><span class="${LANG==='ko'?'on':''}" lang="ko">가</span></button>`;
 function topbar(mode,l){
   const t=T();
@@ -150,7 +152,7 @@ function topbar(mode,l){
     ?`<a href="#/s/${stepOfLesson(l.no)}" class="ibtn" aria-label="${t.backStep}">${icon.back}</a><div class="ttl">${t.no(l.no)} ${esc(V(l).title)}</div>${langBtn()}`
     :mode==='sub'?`<a href="${l.back}" class="ibtn" aria-label="${t.back}">${icon.back}</a><div class="ttl">${esc(l.title)}</div>${langBtn()}`
     :mode==='step'?`<a href="#/" class="ibtn" aria-label="${t.back}">${icon.back}</a><div class="ttl">${t.stepOf(l)} · ${esc(ST(l).name)}</div>${langBtn()}`
-    :`<a href="#/" class="brand"><span class="brand-mark">${mascotSVG(3,'mini')}</span><span class="bt">${t.brand}<small>guruguru</small></span></a>${teachView()?`<span class="mbadge">🧑‍🏫 ${TMx().mode}</span>`:''}<div class="tr"><a href="/" class="ibtn" aria-label="${LANG==='ko'?'ぐるぐる 앱 목록':'ぐるぐる アプリ一覧'}" title="ぐるぐる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></a>${langBtn()}<button class="ibtn" id="themeBtn" aria-label="${t.theme}">${icon.moon}</button></div>`;
+    :`<a href="#/" class="brand"><span class="brand-mark">${mascotSVG(3,'mini')}</span><span class="bt">${t.brand}<small>guruguru</small></span></a>${teachView()?`<span class="mbadge">🧑‍🏫 ${TMx().mode}</span>`:''}<div class="tr">${hubBtn()}${langBtn()}<button class="ibtn" id="themeBtn" aria-label="${t.theme}">${icon.moon}</button></div>`;
   $('#langBtn').onclick=()=>{LANG=LANG==='ja'?'ko':'ja';store.set('lang',LANG);applyLang();render(true)};
   const tb=$('#themeBtn');if(tb)tb.onclick=toggleTheme;
 }

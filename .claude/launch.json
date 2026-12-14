@@ -1,6 +1,34 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dist", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs", "5173"], "port": 5173 }
+    {
+      "name": "dist",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/serve.mjs",
+        "5173"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "dist-mock-in",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/serve.mjs",
+        "5174",
+        "--mock=in"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "dist-mock-out",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/serve.mjs",
+        "5175",
+        "--mock=out"
+      ],
+      "port": 5175
+    }
   ]
 }
