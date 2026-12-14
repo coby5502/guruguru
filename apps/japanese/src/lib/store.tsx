@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { gg, type SyncHandle } from './gg';
+import { levels } from '../data';
 
 export type Progress = {
   /** lessonId -> 완료 시각 */
@@ -18,6 +20,7 @@ export type Settings = {
   showKo: boolean;
 };
 
+const TOTAL_LESSONS = levels.reduce((n, l) => n + l.lessons.length, 0);
 const PKEY = 'bunpou:progress:v1';
 const SKEY = 'bunpou:settings:v1';
 
@@ -57,6 +60,29 @@ function bumpStreak(s: Progress['streak']): Progress['streak'] {
   return { last: today, count: s.last === dayKey(y) ? s.count + 1 : 1 };
 }
 
+/** 두 기기의 진도를 합침: 완료·점수·XP 는 더 많은 쪽, 오답·북마크·마지막 레슨은 나중에 바꾼 쪽 */
+type Synced = Progress & { t?: number };
+const dayNum = (k: string) => {
+  const [y, m, d] = k.split('-').map(Number);
+  return k ? new Date(y, m - 1, d).getTime() : 0;
+};
+export function mergeProgress(a: Synced, b: Partial<Synced>): Synced {
+  const r: Synced = { ...emptyProgress, ...b };
+  const newer = (r.t ?? 0) > (a.t ?? 0) ? r : a;
+  const done = { ...r.done };
+  for (const [k, v] of Object.entries(a.done)) done[k] = done[k] ? Math.min(done[k], v) : v;
+  const best = { ...r.best };
+  for (const [k, v] of Object.entries(a.best)) best[k] = Math.max(best[k] ?? 0, v);
+  const sa = a.streak, sb = r.streak;
+  const streak = sa.last === sb.last ? { last: sa.last, count: Math.max(sa.count, sb.count) } : dayNum(sa.last) > dayNum(sb.last) ? sa : sb;
+  return {
+    done, best, streak,
+    wrong: newer.wrong, bookmarks: newer.bookmarks, lastLesson: newer.lastLesson,
+    xp: Math.max(a.xp, r.xp),
+    t: Math.max(a.t ?? 0, r.t ?? 0),
+  };
+}
+
 export type QuizResult = { key: string; correct: boolean };
 
 type Store = {
@@ -74,10 +100,40 @@ const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Progress>(() => load(PKEY, emptyProgress));
+  const initial = useRef(progress);
   const [settings, setSettingsState] = useState<Settings>(() => load(SKEY, defaultSettings));
 
+  // 계정 동기화(/shared/gg.js): 로컬이 바뀐 시각 t 를 함께 보내 나중에 바꾼 쪽을 알 수 있게
+  const tRef = useRef<number>(load<{ t: number }>(PKEY + ':t', { t: 0 }).t);
+  const cur = useRef(progress);
+  const fromSync = useRef(false);
+  const sync = useRef<SyncHandle | null>(null);
   useEffect(() => {
+    sync.current = gg()?.sync('japanese', {
+      get: () => ({ ...cur.current, t: tRef.current }),
+      merge: (a, b) => mergeProgress(a as Synced, b as Partial<Synced>),
+      apply: (d) => {
+        const { t, ...p } = d as Synced;
+        tRef.current = t ?? tRef.current;
+        save(PKEY + ':t', { t: tRef.current });
+        fromSync.current = true;
+        setProgress(p);
+      },
+      summary: (d) => {
+        const p = d as Synced;
+        return { done: Object.keys(p.done).length, total: TOTAL_LESSONS, xp: p.xp, streak: p.streak.count };
+      },
+    }) ?? null;
+  }, []);
+  useEffect(() => {
+    cur.current = progress;
     save(PKEY, progress);
+    if (fromSync.current) fromSync.current = false;
+    else if (progress !== initial.current) {
+      tRef.current = Date.now();
+      save(PKEY + ':t', { t: tRef.current });
+    }
+    sync.current?.push();
   }, [progress]);
   useEffect(() => {
     save(SKEY, settings);

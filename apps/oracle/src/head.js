@@ -13,7 +13,32 @@
   var KEY = 'oracle-stairs-v1';
   var S = { done: {}, seen: {}, xp: 0, pos: {}, last: null, hist: {}, open: {} };
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { S.t = Date.now(); store(); if (SYNC) SYNC.push(); }
+
+  /* ---------- ぐるぐる 계정 동기화 (/shared/gg.js) ---------- */
+  // 두 기기 기록 합치기: 푼 문제·본 단계·학습일은 합집합, XP·위치는 큰 쪽, 모의고사 기록은 모두, 나머지는 나중에 바꾼 쪽
+  function mergeS(a, b) {
+    b = b || {}; var o = {}, k, newer = (b.t || 0) > (a.t || 0) ? b : a;
+    for (k in a) o[k] = a[k];
+    for (k in b) if (!(k in o) || newer === b) o[k] = b[k];
+    function union(x, y) { var r = {}, i; for (i in x || {}) r[i] = x[i]; for (i in y || {}) if (!r[i]) r[i] = y[i]; return r; }
+    o.done = union(a.done, b.done); for (k in b.done || {}) if (b.done[k] === 'ok') o.done[k] = 'ok';
+    o.seen = union(a.seen, b.seen); o.days = union(a.days, b.days);
+    o.open = (newer.open || {});
+    o.xp = Math.max(a.xp || 0, b.xp || 0);
+    o.pos = union(a.pos, b.pos); for (k in b.pos || {}) o.pos[k] = Math.max(o.pos[k] || 0, b.pos[k]);
+    o.hist = {}; [a.hist || {}, b.hist || {}].forEach(function (h) { for (var id in h) o.hist[id] = (o.hist[id] || []).concat(h[id]); });
+    for (k in o.hist) { var m = {}; o.hist[k] = o.hist[k].filter(function (x) { var key = x.at + ':' + (x.mode || ''); return m[key] ? false : (m[key] = 1); }).sort(function (x, y) { return x.at - y.at; }); }
+    o.t = Math.max(a.t || 0, b.t || 0);
+    return o;
+  }
+  var SYNC = window.GG ? window.GG.sync('oracle', {
+    get: function () { return S; },
+    merge: mergeS,
+    apply: function (d) { for (var k in S) delete S[k]; for (k in d) S[k] = d[k]; store(); paintStats(); route(); },
+    summary: function () { return { done: COURSE.filter(function (l) { return lessonProgress(l).done; }).length, total: COURSE.length, xp: S.xp, streak: streak() }; }
+  }) : null;
 
   /* ---------- SQL 엔진 ---------- */
   var SQL = null, enginePromise = null, engineErr = null;

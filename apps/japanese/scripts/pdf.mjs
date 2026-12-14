@@ -1,7 +1,7 @@
 /**
  * 학습 자료 PDF 생성기.
  *
- *   npm run build:pdf            → dist/pdf/ 에 전체 생성 (vite build 이후 실행)
+ *   npm run build:pdf            → public/pdf/ 에 전체 생성 (커밋해 두면 빌드 때 그대로 복사됨)
  *   npm run build:pdf -- n5-01   → 일부만 생성 (id 또는 파일명 접두어로 필터)
  *
  * 만드는 파일
@@ -19,7 +19,7 @@ import { join, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = join(root, 'dist', 'pdf');
+const outDir = join(root, 'public', 'pdf');
 const filter = process.argv.slice(2);
 
 // ---------- 데이터 불러오기 (TS → 임시 ESM 번들) ----------
@@ -409,4 +409,4 @@ await Promise.all(
 );
 await writeFile(manifestPath, JSON.stringify(manifest));
 await browser.close();
-console.log(`PDF ${todo.length}개 생성 (${((Date.now() - started) / 1000).toFixed(1)}s) → dist/pdf`);
+console.log(`PDF ${todo.length}개 생성 (${((Date.now() - started) / 1000).toFixed(1)}s) → public/pdf`);

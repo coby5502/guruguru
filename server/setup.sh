@@ -69,7 +69,7 @@ location /api/ {
     proxy_read_timeout 30s;
 }
 # 교사용 지도안 PDF 는 승인된 선생님에게만
-location ~ ^/pdf/[^/]+-guide\.pdf\$ {
+location ~ ^/(korean/)?pdf/[^/]+-guide\.pdf\$ {
     proxy_pass http://guruguru-api:8787;
     proxy_set_header Host \$host;
     proxy_set_header X-Real-IP \$remote_addr;

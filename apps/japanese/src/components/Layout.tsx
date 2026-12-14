@@ -42,6 +42,9 @@ export function Layout() {
             <span className="chip" title="경험치">
               {progress.xp} XP
             </span>
+            <a href="/" className="chip hub-chip" title="ぐるぐる 전체 앱" aria-label="ぐるぐる 전체 앱">
+              <Icon name="apps" size={16} />
+            </a>
           </div>
         </div>
       </header>

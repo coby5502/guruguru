@@ -1,0 +1,17 @@
+{
+  "$comment": "ぐるぐる 앱 매니페스트 — 형식은 저장소 루트 README 의 '앱 추가하기' 참고",
+  "id": "korean",
+  "category": "lang",
+  "order": 10,
+  "name": { "ja": "韓国語", "ko": "한국어" },
+  "title": { "ja": "かんこくご教室", "ko": "한국어 교실" },
+  "desc": { "ja": "ハングルゼロからTOPIK 6級まで。音声・単語カード・クイズ・先生とのレッスン", "ko": "한글부터 TOPIK 6급까지. 음성·단어 카드·퀴즈·선생님 수업" },
+  "audience": { "ja": "日本語で学ぶ", "ko": "일본어로 배워요" },
+  "glyph": "가",
+  "color": "pink",
+  "build": "node scripts/build.mjs",
+  "check": "node scripts/check.mjs",
+  "redirects": { "admin": "#/admin" },
+  "legacyRoot": true,
+  "ownAuth": true
+}

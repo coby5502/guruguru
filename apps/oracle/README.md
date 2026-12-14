@@ -2,7 +2,7 @@
 
 왕초보 SQL부터 **OCA → OCP → OCM**까지, 브라우저에서 쿼리를 직접 돌려 보며 배우는 Oracle 학습 사이트.
 
-**사이트:** **https://coby5502.github.io/oracle-stairs/**
+**사이트:** **https://guruguru.app/oracle/** (ぐるぐる 통합 사이트의 앱 · 원래 저장소 `coby5502/oracle-stairs` 에서 옮겨 옴)
 
 ## 구성
 
@@ -19,7 +19,7 @@
 - **실전 모의고사** (1Z0-082 / 1Z0-083 유형, 각 32문항): 영어 지문 + 한국어 번역, Choose two/three, 실전 모드(타이머)·연습 모드(즉시 해설), 보기별 상세 해설과 핵심 정리, 영역별 정답률
   - 덤프(유출 문제)가 아니라 공개된 출제 범위·형식을 바탕으로 새로 작성한 문항입니다.
 - 시험별 타이머 모의고사, 용어 사전, 자유 연습장
-- 진도·XP·연속 학습일은 브라우저(localStorage)에만 저장
+- 진도·XP·연속 학습일은 브라우저(localStorage)에 저장하고, ぐるぐる 계정으로 로그인하면 동기화
 
 ## 연습 엔진
 
@@ -29,7 +29,7 @@
 
 ```bash
 npm install      # sql.js (테스트용)
-npm run build    # src/ → index.html
+npm run build    # src/ → ../../dist/oracle/index.html (보통은 루트에서 npm run build)
 npm test         # 모든 쿼리 퀴즈의 모범 답안이 채점기를 통과하는지 검사
 ```
 

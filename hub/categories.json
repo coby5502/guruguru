@@ -1,0 +1,4 @@
+[
+  { "id": "lang", "emoji": "🗣️", "en": "Languages", "name": { "ja": "語学", "ko": "어학" } },
+  { "id": "dev", "emoji": "💻", "en": "Development", "name": { "ja": "開発", "ko": "개발" } }
+]

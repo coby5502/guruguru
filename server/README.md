@@ -1,7 +1,10 @@
-# ぐるぐる API (로그인 · 역할)
+# ぐるぐる API (계정 · 학습 기록 · 한국어 수업)
 
-Google 로그인 → 프로필(이름·역할·수준) → **학생 화면 / 선생님 화면**.
-선생님은 관리자 승인 후 교사용 지도안·수업 흐름·지도 메모가 열립니다.
+Google 로그인 하나로 모든 앱(허브 `/`, `/korean/`, `/japanese/`, `/oracle/` …)을 씁니다.
+
+- 계정·세션: 사이트 전체 공용 (`gg_sid` 쿠키)
+- 앱별 학습 기록: `GET/PUT /api/progress/<app>` (`/api/progress` 는 예전 한국어 앱 주소 = `korean`), 허브 요약 `GET /api/apps`
+- 한국어 앱: 프로필(이름·역할·수준) → 학생 화면 / 선생님 화면. 선생님은 관리자 승인 후 교사용 지도안·수업 흐름·지도 메모가 열립니다.
 
 - `server.mjs` — 의존성 없는 Node(22.13+) 서버, SQLite(`node:sqlite`)
 - `compose.yml` — `guruguru-api`(prod) · `guruguru-api-dev`(dev), NPM 네트워크에 붙음
@@ -66,7 +69,7 @@ ssh -t coby@cobyserver.iptime.org 'bash ~/guruguru-api-setup/setup.sh'
 붙여넣는 설정은 두 부분이에요:
 
 - `/api/`를 `guruguru-api-dev`로 넘기는 설정
-- 지도안 PDF를 선생님에게만 내보내는 설정
+- 지도안 PDF(`/korean/pdf/*-guide.pdf`)를 선생님에게만 내보내는 설정
 
 설정한 뒤 dev 에서 로그인 → 선생님 신청 → 승인까지 확인하고, 같은 설정(이름만 `guruguru-api`)을 `guruguru.app` 에 넣습니다.
 
@@ -75,6 +78,24 @@ ssh -t coby@cobyserver.iptime.org 'bash ~/guruguru-api-setup/setup.sh'
 - Google Cloud 프로젝트 `guruguru-513906` (coby5502@gmail.com) · 동의 화면 프로덕션 게시
 - NPM Proxy Host: guruguru.app(id 7) → `guruguru-api`, dev.guruguru.app(id 8) → `guruguru-api-dev` (Advanced 설정)
 - NPM 관리 화면은 서버 내부(:81)에서만 열림 → `ssh -N -L 8181:127.0.0.1:81 coby@cobyserver.iptime.org` 후 http://localhost:8181
+
+## 통합 사이트로 바꿀 때 (2026-12, 한 번)
+
+한국어 앱이 `/korean/` 으로 옮겨 가면서 지도안 PDF 주소도 `/korean/pdf/…-guide.pdf` 로 바뀌었어요.
+**배포 전에** NPM Proxy Host(dev → prod 순서) → Advanced 의 지도안 규칙을 아래처럼 바꿔 주세요.
+바꾸지 않으면 지도안이 로그인 없이 열려요. 배포 스모크 테스트가 이것을 잡아서 배포를 실패로 표시합니다.
+
+```nginx
+location ~ ^/(korean/)?pdf/[^/]+-guide\.pdf$ {
+    proxy_pass http://guruguru-api:8787;      # dev 는 guruguru-api-dev
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}
+```
+
+- 예전 학습 기록(`progress` 테이블)은 서버가 시작할 때 `app_progress('korean')` 로 자동으로 옮겨요. 예전 테이블은 지우지 않고 그대로 둡니다.
+- 예전 주소 `guruguru.app/#/…`(북마크·알림)는 허브가 `/korean/#/…` 로 넘겨요.
+- Google OAuth 설정은 바꿀 필요가 없어요. 원본과 리디렉션 URI 가 그대로예요.
 
 ## 운영
 
@@ -85,5 +106,6 @@ ssh -t coby@cobyserver.iptime.org 'bash ~/guruguru-api-setup/setup.sh'
 - **저장하는 정보:**
   - Google에서 받는 것: sub, 이메일, 이름, 프로필 사진 URL
   - 사용자가 입력하는 것: 표시 이름, 역할, 수준, 목적, 소개
+  - 앱별 학습 기록(진도·점수 등)과 허브용 요약
   - 세션 토큰은 해시로만 저장합니다.
   - 마이 → 계정 삭제를 누르면 즉시 지워집니다.
