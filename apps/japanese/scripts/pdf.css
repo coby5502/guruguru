@@ -1,0 +1,322 @@
+/* ===== PDF 전용 스타일 — 키치·귀엽게, 그러나 인쇄 친화(넓은 면은 흰 바탕) ===== */
+@page { size: A4; }
+:root {
+  --ink: #221b17;
+  --muted: #574c44;
+  --rule: #d3c5b6;
+  --mark: #b8322f; /* 흑백에서도 짙게 */
+  --cream: #fff8e6;
+  --pink: #ffa3c4;
+  --yellow: #ffdc5e;
+  --red: #ff7b7b;
+  --tint: color-mix(in srgb, var(--accent) 30%, white);
+  --tint2: color-mix(in srgb, var(--accent) 14%, white);
+  --deep: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  --f-head: 'Jua', 'Noto Sans KR', sans-serif;
+  --f-body: 'Noto Sans KR', 'M PLUS Rounded 1c', sans-serif;
+  --f-jp: 'M PLUS Rounded 1c', 'Noto Sans KR', sans-serif;
+  --sh: 2.5px 2.5px 0 var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--f-body);
+  color: var(--ink);
+  font-size: 10pt;
+  line-height: 1.6;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.jp { font-family: var(--f-jp); word-break: normal; line-break: strict; }
+ruby { ruby-position: over; }
+rt { font-size: 0.5em; font-weight: 500; color: #3f3631; font-family: var(--f-jp); }
+strong { font-weight: 800; background: linear-gradient(transparent 58%, var(--tint) 58%); border-radius: 2px; text-decoration: underline 1px rgba(34, 27, 23, .55); text-underline-offset: 2.5px; text-decoration-skip-ink: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+p { margin: 0; }
+svg.mascot { display: block; flex: none; }
+
+.page { break-before: page; padding-top: 3.5mm; orphans: 1; widows: 1; }
+.page:first-child { break-before: auto; }
+
+/* ---------- 공통 장식 ---------- */
+.tag {
+  display: inline-block;
+  font-family: var(--f-head); font-weight: 400;
+  font-size: 8.5pt; line-height: 1;
+  padding: 4px 9px 3px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  white-space: nowrap;
+}
+/* 마스킹 테이프 */
+.tape {
+  position: absolute; width: 22mm; height: 6mm; top: -3mm; left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  background-color: color-mix(in srgb, var(--accent) 55%, white);
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px, rgba(255, 255, 255, .45) 3px 6px);
+  opacity: .9;
+  border-left: 1px dashed rgba(34, 27, 23, .25); border-right: 1px dashed rgba(34, 27, 23, .25);
+}
+.tape-y { background-color: #ffe58a; }
+.bubble {
+  position: relative; display: inline-block;
+  font-family: var(--f-jp); font-weight: 800; font-size: 7.5pt; line-height: 1.3; text-align: center;
+  padding: 3px 8px; border: 1.3px solid var(--ink); border-radius: 10px; background: #fff;
+  white-space: nowrap;
+}
+.bubble::after {
+  content: ''; position: absolute; right: -5px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+  background: #fff; border-right: 1.3px solid var(--ink); border-top: 1.3px solid var(--ink); transform: rotate(45deg);
+}
+
+/* ---------- 레슨 머리 (스티커 카드) ---------- */
+.lhead {
+  position: relative;
+  margin: 0 4px 0 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 13px 80px 13px 16px;
+  background-color: var(--tint);
+  background-image: radial-gradient(rgba(255, 255, 255, .7) 1.3px, transparent 1.6px);
+  background-size: 11px 11px;
+  box-shadow: 3.5px 3.5px 0 var(--ink);
+  break-inside: avoid;
+}
+.lhead-mascot { position: absolute; right: 14px; bottom: 10px; transform: rotate(8deg); }
+.lhead-top { display: flex; align-items: center; gap: 8px; }
+.lhead .tag { transform: rotate(-3deg); }
+.kind { font-family: var(--f-head); font-size: 8.5pt; color: var(--muted); }
+.pattern { font-size: 16pt; font-weight: 800; margin-top: 8px; line-height: 1.5; }
+.ltitle { font-family: var(--f-head); font-weight: 400; font-size: 15pt; margin: 2px 0 0; line-height: 1.35; }
+.summary { display: inline-block; margin-top: 5px; font-size: 9pt; padding: 1px 10px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid rgba(34, 27, 23, .25); }
+
+.howto { display: flex; gap: 6px; margin: 11px 0 2px; font-size: 7.8pt; color: var(--muted); }
+.howto > span { flex: 1; display: flex; align-items: center; gap: 5px; border: 1.2px dashed #a89a8c; border-radius: 999px; padding: 3px 8px 3px 4px; white-space: nowrap; }
+.howto b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); border: 1.2px solid var(--ink); color: var(--ink); font-size: 7.5pt; font-family: var(--f-head); font-weight: 400; line-height: 1; }
+
+/* ---------- 섹션 제목 ---------- */
+.sec-title {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--f-head); font-weight: 400; font-size: 12pt;
+  margin: 16px 0 8px;
+  break-after: avoid;
+}
+.sec-title::after {
+  content: ''; flex: 1; height: 4px;
+  background-image: radial-gradient(circle, #a99b8e 1.4px, transparent 1.7px);
+  background-size: 8px 4px; background-repeat: repeat-x;
+}
+.sec-title span {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 10px;
+  border-radius: 999px; background: var(--accent); border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-size: 10pt; line-height: 1;
+}
+.part-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--f-head); font-weight: 400; font-size: 17pt; margin: 0 0 12px; padding: 2px 0 6px;
+  border-bottom: 2.5px solid var(--ink);
+}
+.part-title > span:first-child { background: linear-gradient(transparent 55%, var(--tint) 55%); padding: 0 4px; }
+.part-cheer { display: flex; align-items: center; gap: 6px; }
+
+/* ---------- 이론 ---------- */
+.theory { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+.theory .lead { grid-column: 1 / -1; }
+.lead {
+  font-size: 10.3pt; font-weight: 500; margin-bottom: 10px;
+  padding: 7px 12px; border-radius: 12px; background: var(--cream); border: 1.2px solid #eadbb8;
+}
+.tsec { break-inside: avoid; margin-bottom: 9px; }
+.tsec h4 {
+  display: inline-block;
+  font-size: 9.6pt; font-weight: 700; margin: 0 0 4px;
+  padding: 1px 10px; border-radius: 999px; background: var(--tint); border: 1.2px solid var(--ink);
+  line-height: 1.5;
+}
+.tsec li, .points li { position: relative; padding-left: 13px; margin: 1.5px 0; font-size: 9.3pt; }
+.tsec li::before, .points li::before {
+  content: ''; position: absolute; left: 1px; top: .6em; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); border: 1px solid var(--ink);
+}
+
+/* ---------- 박스 (활용표·주의점) ---------- */
+.box {
+  position: relative; border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px;
+  margin: 12px 4px 0 0; break-inside: avoid; box-shadow: var(--sh); background: #fff;
+  display: inline-block; width: calc(100% - 4px); vertical-align: top; /* 통째로 다음 쪽으로 (빈 테두리 조각 방지) */
+}
+.box-title { display: flex; align-items: center; gap: 7px; font-family: var(--f-head); font-weight: 400; font-size: 10.5pt; margin: 0 0 6px; }
+.forms .box-title::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); border: 1.2px solid var(--ink); transform: rotate(45deg); }
+.forms table { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-size: 9.3pt; }
+.forms th, .forms td { text-align: left; vertical-align: top; padding: 3px 9px; }
+.forms th { width: 30%; font-weight: 700; background: var(--tint2); border-radius: 0 8px 8px 0; border-left: 3px solid var(--ink); }
+.forms td { border-bottom: 1px dashed var(--rule); }
+.fnote { color: var(--muted); font-size: 8.3pt; font-family: var(--f-body); }
+.points { background: var(--cream); margin-top: 16px; }
+.points .box-title i {
+  display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--red); color: #fff; border: 1.2px solid var(--ink); font-style: normal; font-size: 9pt; line-height: 1;
+}
+.points li::before { background: var(--yellow); }
+
+/* ---------- 예문 ---------- */
+.keep { break-inside: avoid; }
+.ex-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.ex { position: relative; padding: 6px 0 7px 26px; break-inside: avoid; }
+.ex::after {
+  content: ''; position: absolute; left: 26px; right: 0; bottom: 0; height: 2px;
+  background-image: radial-gradient(circle, #b3a597 1px, transparent 1.3px); background-size: 6px 2px;
+}
+.ex::before {
+  content: attr(data-n); position: absolute; left: 0; top: 10px;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 1.3px solid var(--ink);
+  font-family: var(--f-head); font-size: 8pt; display: grid; place-items: center; line-height: 1;
+}
+.ex-jp { font-size: 10.8pt; font-weight: 500; line-height: 1.85; }
+.ex-ko { font-size: 8.8pt; color: var(--muted); line-height: 1.45; }
+.ex-note { display: table; margin-top: 2px; font-size: 7.8pt; color: var(--ink); background: var(--tint2); border: 1px dashed rgba(34, 27, 23, .45); border-radius: 999px; padding: 0 8px; }
+
+/* ---------- 워크시트 ---------- */
+.ws-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 2.5px solid var(--ink); }
+.ws-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.ws-title .tag { background: var(--accent); transform: rotate(-3deg); }
+.ws-title b { font-family: var(--f-head); font-weight: 400; font-size: 16pt; white-space: nowrap; }
+.ws-lesson { color: var(--muted); font-size: 9pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-fields { display: flex; flex-direction: column; gap: 3px; font-size: 8pt; color: var(--muted); white-space: nowrap; }
+.ws-fields i { display: inline-block; width: 26mm; border-bottom: 1px solid var(--ink); margin-left: 5px; }
+.ws-score {
+  flex: none; width: 15mm; height: 15mm; border-radius: 50%;
+  border: 2px dashed var(--mark); display: grid; place-items: end center; padding-bottom: 2.6mm;
+  transform: rotate(-8deg); color: var(--mark); font-family: var(--f-head); font-size: 9pt; line-height: 1;
+}
+.ws-sub { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.ws-pattern { font-size: 11pt; font-weight: 700; color: var(--ink); }
+.ws-cheer { display: flex; align-items: center; gap: 7px; flex: none; margin: -4px 0 -6px; }
+
+.tr, .qz { position: relative; padding-left: 27px; break-inside: avoid; }
+.tr { margin-bottom: 8px; }
+.qz { margin-bottom: 9px; }
+.tr::before, .qz::before {
+  content: attr(data-n); position: absolute; left: 0; top: 1px;
+  width: 19px; height: 19px; border-radius: 7px; border: 1.3px solid var(--ink); background: #fff; box-shadow: 1.5px 1.5px 0 var(--ink);
+  font-family: var(--f-head); font-size: 8.5pt; display: grid; place-items: center; line-height: 1;
+}
+.tr-ko { font-size: 10pt; }
+.write {
+  height: 9mm;
+  background-image: radial-gradient(circle, #5f544b 1px, transparent 1.3px);
+  background-size: 5px 2px; background-repeat: repeat-x; background-position: 0 8.4mm;
+}
+.qz-q { font-size: 10pt; line-height: 1.75; }
+.choices { display: grid; gap: 1px 12px; margin-top: 2px; font-size: 9.8pt; }
+.choices.c4 { grid-template-columns: repeat(4, 1fr); }
+.choices.c2 { grid-template-columns: repeat(2, 1fr); }
+.choices.c1 { grid-template-columns: 1fr; }
+.choices > span { display: flex; gap: 5px; align-items: baseline; }
+.choices em { font-style: normal; font-size: 11pt; line-height: 1; color: var(--ink); font-weight: 700; }
+.tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tokens > span {
+  border: 1.3px solid var(--ink); border-radius: 999px; padding: 4px 11px 1px; font-size: 10pt; line-height: 1.9;
+  background: var(--tint2); box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+/* ---------- 정답 ---------- */
+.ans { margin-bottom: 14px; }
+.ans-title { display: flex; align-items: center; gap: 8px; font-size: 10.5pt; margin: 0 0 6px; break-after: avoid; }
+.ans-title .tag { background: var(--accent); }
+.ans-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.ans-list li { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--rule); font-size: 9.2pt; break-inside: avoid; }
+.ans-list b {
+  flex: none; width: 17px; height: 17px; margin-top: 2px; border-radius: 50%; background: var(--tint); border: 1px solid var(--ink);
+  display: grid; place-items: center; font-family: var(--f-head); font-weight: 400; font-size: 7.5pt; line-height: 1;
+}
+.ans-mark { font-size: 10.5pt; color: var(--mark); font-weight: 800; }
+.ans-ex { color: var(--muted); font-size: 8.3pt; line-height: 1.45; }
+.answers-all .ans + .ans { padding-top: 10px; border-top: 2px dotted #998b7e; }
+
+/* ---------- 표지 ---------- */
+.cover { padding-top: 1mm; }
+.cover-card {
+  position: relative; border: 2.5px solid var(--ink); border-radius: 22px; padding: 8mm 10mm 7mm;
+  background-color: var(--tint);
+  background-image: radial-gradient(rgba(255, 255, 255, .75) 1.8px, transparent 2.1px);
+  background-size: 14px 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+  margin-right: 6px;
+}
+.cover-card .tape-l { left: 18%; transform: translateX(-50%) rotate(-8deg); }
+.cover-card .tape-r { left: 82%; transform: translateX(-50%) rotate(6deg); background-color: #ffe58a; }
+.cover-brand { display: flex; align-items: center; gap: 8px; font-family: var(--f-jp); font-weight: 800; font-size: 12pt; }
+.cover-brand b { font-family: var(--f-head); font-weight: 400; color: var(--mark); }
+.logo {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 9px;
+  border: 1.5px solid var(--ink); background: var(--red); color: #fff; box-shadow: 1.5px 1.5px 0 var(--ink);
+  font-family: var(--f-jp); font-weight: 800; font-size: 13pt; transform: rotate(-6deg);
+}
+.cover-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 10mm; }
+.cover-badge {
+  display: inline-grid; place-items: center; margin-top: 7mm;
+  min-width: 24mm; height: 24mm; padding: 0 5mm; border-radius: 8mm;
+  background: #fff; border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--f-head); font-size: 24pt; line-height: 1; transform: rotate(-5deg);
+}
+.cover h1 { font-family: var(--f-head); font-weight: 400; font-size: 28pt; margin: 5mm 0 0; line-height: 1.15; }
+.cover-sub { font-size: 12pt; font-weight: 700; margin-top: 3px; color: var(--muted); }
+.cover-mascot { display: flex; align-items: flex-start; gap: 8px; margin-bottom: -2mm; }
+.cover-mascot .bubble { font-size: 9.5pt; padding: 5px 10px; margin-top: 3mm; }
+.cover-mascot svg { transform: rotate(6deg); }
+.cover-kind {
+  display: inline-block; margin-top: 5mm; font-family: var(--f-head); font-size: 13pt;
+  padding: 4px 14px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; box-shadow: 2px 2px 0 var(--ink);
+}
+.cover-desc { margin-top: 6px; font-size: 9.5pt; max-width: 140mm; }
+.cover .sec-title { margin-top: 7mm; }
+.toc li { display: flex; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px dashed var(--rule); break-inside: avoid; }
+.toc b {
+  flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.2px solid var(--ink); background: var(--tint2);
+  display: grid; place-items: center; font-family: var(--f-head); font-weight: 400; font-size: 7.5pt; line-height: 1;
+}
+.toc-t { flex: 1; font-size: 9.5pt; }
+.toc-p { font-size: 8.7pt; color: var(--muted); text-align: right; }
+
+/* ---------- 자동 맞춤 (넘치는 레슨만 단계적으로 압축) ---------- */
+/* 노트·예문: 2쪽 이내 */
+.notes-page.fit1 .howto { display: none; }
+.notes-page.fit1 .lhead { padding-top: 10px; padding-bottom: 10px; }
+.notes-page.fit1 .theory { margin-top: 9px; }
+.notes-page.fit1 .lead { padding: 5px 11px; margin-bottom: 7px; }
+.notes-page.fit1 .tsec { margin-bottom: 6px; }
+.notes-page.fit1 .box { margin-top: 9px; padding: 8px 11px; }
+.notes-page.fit1 .forms th, .notes-page.fit1 .forms td { padding: 2px 8px; }
+.notes-page.fit1 .sec-title { margin: 11px 0 5px; }
+.notes-page.fit1 .ex { padding: 4px 0 5px 26px; }
+.notes-page.fit1 .ex-jp { line-height: 1.75; }
+.notes-page.fit2 { font-size: 9.4pt; }
+.notes-page.fit2 .tsec li, .notes-page.fit2 .points li { font-size: 8.8pt; margin: 0; }
+.notes-page.fit2 .forms table { font-size: 8.8pt; }
+.notes-page.fit2 .ex-jp { font-size: 10.2pt; }
+.notes-page.fit2 .ex-ko { font-size: 8.3pt; }
+.notes-page.fit3 .tsec li, .notes-page.fit3 .points li { font-size: 8.4pt; line-height: 1.5; }
+.notes-page.fit3 .forms table { font-size: 8.4pt; }
+.notes-page.fit3 .pattern { font-size: 14pt; margin-top: 4px; }
+.notes-page.fit3 .ex-jp { font-size: 9.8pt; line-height: 1.65; }
+
+/* 워크시트: 1쪽 이내 */
+.ws-page.fit1 .write { height: 7.5mm; background-position: 0 6.9mm; }
+.ws-page.fit1 .tr { margin-bottom: 4px; }
+.ws-page.fit1 .qz { margin-bottom: 6px; }
+.ws-page.fit1 .qz-q { line-height: 1.6; }
+.ws-page.fit1 .sec-title { margin: 12px 0 6px; }
+.ws-page.fit2 .write { height: 6.5mm; background-position: 0 5.9mm; }
+.ws-page.fit2 .qz-q, .ws-page.fit2 .tr-ko { font-size: 9.4pt; }
+.ws-page.fit2 .choices { font-size: 9.2pt; }
+.ws-page.fit2 .tokens > span { font-size: 9.4pt; padding: 3px 9px 0; line-height: 1.8; }
+.ws-page.fit2 .ws-sub { margin-top: 3px; }
+.ws-page.fit3 .qz-q, .ws-page.fit3 .tr-ko { font-size: 8.9pt; line-height: 1.5; }
+.ws-page.fit3 .choices { font-size: 8.8pt; gap: 0 10px; }
+.ws-page.fit3 .write { height: 6mm; background-position: 0 5.4mm; }
+.ws-page.fit3 .ws-cheer { display: none; }

@@ -1,0 +1,11 @@
+{
+  "name": "guruguru-korean",
+  "private": true,
+  "type": "module",
+  "description": "かんこくご教室 — 日本語話者のための韓国語 (guruguru.app/korean/)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "pdf": "node scripts/pdf.mjs"
+  }
+}

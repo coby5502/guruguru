@@ -29,6 +29,7 @@ const CFG = {
   cookie: 'gg_sid',
   sessionDays: 180,
 };
+const KO = '/korean/';   // 한국어 앱 경로 (허브는 /)
 const JWKS_URL = env('GOOGLE_JWKS_URL', 'https://www.googleapis.com/oauth2/v3/certs');
 
 /* ---------------- DB ---------------- */
@@ -87,6 +88,11 @@ CREATE INDEX IF NOT EXISTS slots_t ON slots(teacher_id, start);
 CREATE INDEX IF NOT EXISTS slots_s ON slots(student_id, start);
 `);
 db.exec(`CREATE TABLE IF NOT EXISTS progress(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, data TEXT NOT NULL, updated_at INTEGER NOT NULL);`);
+// 앱별 학습 기록 (한 계정 · 여러 앱): korean · japanese · oracle …  summary 는 허브(/)에 보여 줄 작은 요약
+db.exec(`CREATE TABLE IF NOT EXISTS app_progress(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, app TEXT NOT NULL, data TEXT NOT NULL, summary TEXT, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id, app));`);
+// 예전 progress(한국어 앱 전용) → app_progress('korean'). 더 최근 것만 덮어써서 여러 번 돌아도 안전
+db.exec(`INSERT INTO app_progress(user_id,app,data,updated_at) SELECT user_id,'korean',data,updated_at FROM progress WHERE true
+  ON CONFLICT(user_id,app) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE excluded.updated_at>app_progress.updated_at;`);
 const addCol = (t, c, d) => { if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`); };
 addCol('users', 'avatar', 'TEXT');
 for (const c of ['meet_url', 'modes', 'places', 'intro', 'tags']) addCol('users', c, 'TEXT');
@@ -130,8 +136,11 @@ const q = {
   sess: db.prepare('SELECT s.expires_at, u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?'),
   delSess: db.prepare('DELETE FROM sessions WHERE token_hash=?'),
   gcSess: db.prepare('DELETE FROM sessions WHERE expires_at<?'),
-  getProg: db.prepare('SELECT data,updated_at FROM progress WHERE user_id=?'),
-  putProg: db.prepare('INSERT INTO progress(user_id,data,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at'),
+  getProg: db.prepare("SELECT data,updated_at FROM app_progress WHERE user_id=? AND app='korean'"),
+  appProg: db.prepare('SELECT data,summary,updated_at FROM app_progress WHERE user_id=? AND app=?'),
+  appPut: db.prepare('INSERT INTO app_progress(user_id,app,data,summary,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id,app) DO UPDATE SET data=excluded.data,summary=COALESCE(excluded.summary,app_progress.summary),updated_at=excluded.updated_at'),
+  appCount: db.prepare('SELECT COUNT(*) n FROM app_progress WHERE user_id=?'),
+  appSums: db.prepare('SELECT app,summary,updated_at FROM app_progress WHERE user_id=? ORDER BY updated_at DESC'),
   saveTeach: db.prepare('UPDATE users SET meet_url=?,modes=?,intro=?,tags=?,updated_at=? WHERE id=?'),
   savePlaces: db.prepare('UPDATE users SET places=?,updated_at=? WHERE id=?'),
   anyMatch: db.prepare("SELECT * FROM matches WHERE student_id=? AND teacher_id=? AND status IN ('accepted','ended') ORDER BY id DESC LIMIT 1"),
@@ -403,8 +412,8 @@ const whenJa = (s) => new Date(s * 1000).toLocaleString('ja-JP', { timeZone: env
 // 레슨 리마인더: 24시간 전 · 1시간 전
 function remind() {
   const t = now();
-  for (const s of q.dueRem24.all(t + 3600 * 23, t + 3600 * 24)) { q.setRem24.run(s.id); for (const u of [s.teacher_id, s.student_id]) pushTo(u, { title: '⏰ ' + whenJa(s.start), body: (u === s.teacher_id ? nameOf(s.student_id) : nameOf(s.teacher_id)) + ' · あすのレッスン / 내일 레슨', url: '/#/lessons', tag: 'r24-' + s.id }).catch(() => { }); }
-  for (const s of q.dueRem1.all(t, t + 3600)) { q.setRem1.run(s.id); q.setRem24.run(s.id); for (const u of [s.teacher_id, s.student_id]) pushTo(u, { title: '⏰ ' + whenJa(s.start), body: (u === s.teacher_id ? nameOf(s.student_id) : nameOf(s.teacher_id)) + ' · まもなくレッスン / 곧 레슨', url: '/#/lessons', tag: 'r1-' + s.id }).catch(() => { }); }
+  for (const s of q.dueRem24.all(t + 3600 * 23, t + 3600 * 24)) { q.setRem24.run(s.id); for (const u of [s.teacher_id, s.student_id]) pushTo(u, { title: '⏰ ' + whenJa(s.start), body: (u === s.teacher_id ? nameOf(s.student_id) : nameOf(s.teacher_id)) + ' · あすのレッスン / 내일 레슨', url: KO + '#/lessons', tag: 'r24-' + s.id }).catch(() => { }); }
+  for (const s of q.dueRem1.all(t, t + 3600)) { q.setRem1.run(s.id); q.setRem24.run(s.id); for (const u of [s.teacher_id, s.student_id]) pushTo(u, { title: '⏰ ' + whenJa(s.start), body: (u === s.teacher_id ? nameOf(s.student_id) : nameOf(s.teacher_id)) + ' · まもなくレッスン / 곧 레슨', url: KO + '#/lessons', tag: 'r1-' + s.id }).catch(() => { }); }
 }
 export const remindNow = remind;
 
@@ -434,7 +443,7 @@ function sysMsg(m, actorId, data) {
   q.touchMatch.run(t, m.id);
   const ev = { t: 'msg', matchId: m.id, id: Number(r.lastInsertRowid) };
   const other = actorId === m.student_id ? m.teacher_id : m.student_id, p = PUSHT[data.t], w = data.start ? whenJa(data.start) : '';
-  emit(actorId, ev); notify(other, ev, p ? { ...p(nameOf(actorId), w), url: '/#/chat/' + m.id, tag: 'm' + m.id } : null);
+  emit(actorId, ev); notify(other, ev, p ? { ...p(nameOf(actorId), w), url: KO + '#/chat/' + m.id, tag: 'm' + m.id } : null);
 }
 const IMG = [['jpg', 'image/jpeg', b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff], ['png', 'image/png', b => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))], ['webp', 'image/webp', b => b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP']];
 const VID = [['mp4', 'video/mp4', b => b.subarray(4, 8).toString() === 'ftyp'], ['mov', 'video/quicktime', b => b.subarray(4, 8).toString() === 'ftyp' || b.subarray(4, 8).toString() === 'moov'], ['webm', 'video/webm', b => b.readUInt32BE(0) === 0x1a45dfa3]];
@@ -456,7 +465,9 @@ async function handle(req, res) {
 
   // Google 리디렉트 로그인(홈 화면 앱용): accounts.google.com 이 form POST 로 보내므로 Origin 검사 대신 g_csrf_token 이중 제출 확인
   if (p === '/api/auth/google/redirect' && m === 'POST') {
-    const back = (h) => { res.writeHead(303, { Location: '/' + h, 'Cache-Control': 'no-store' }); res.end(); };
+    // 로그인을 시작한 앱으로 돌려보냄(gg_ret 쿠키: '/', '/korean/' …). 없으면 예전처럼 한국어 앱
+    const ret = /^\/(?:[a-z][a-z0-9-]{0,23}\/)?$/.test(cookies(req).gg_ret || '') ? cookies(req).gg_ret : KO;
+    const back = (h) => { res.appendHeader('Set-Cookie', 'gg_ret=; Path=/; Max-Age=0; SameSite=Lax'); res.writeHead(303, { Location: ret + (ret === KO ? h : h === '#/' ? '' : '#login-error'), 'Cache-Control': 'no-store' }); res.end(); };
     if (limited('g:' + ip(req), 30, 300) || !CFG.clientId) return back('#/login-error');
     if (!/^application\/x-www-form-urlencoded/i.test(req.headers['content-type'] || '')) return back('#/login-error');
     const f = new URLSearchParams(await readBody(req));
@@ -515,12 +526,12 @@ async function handle(req, res) {
     return send(res, view(me) === 'teacher' ? 204 : 403);
   }
 
-  // 교사용 지도안 PDF: NPM 이 /pdf/*-guide.pdf 를 이쪽으로 보냄 → 승인된 선생님만
-  const gm = /^\/pdf\/((?:l\d{1,3}|step\d)-guide\.pdf)$/.exec(p);
+  // 교사용 지도안 PDF: NPM 이 /korean/pdf/*-guide.pdf (예전 주소 /pdf/…) 를 이쪽으로 보냄 → 승인된 선생님만
+  const gm = /^\/(?:korean\/)?pdf\/((?:l\d{1,3}|step\d)-guide\.pdf)$/.exec(p);
   if (gm && (m === 'GET' || m === 'HEAD')) {
     if (!me) return send(res, 401, { error: 'login' });
     if (view(me) !== 'teacher') return send(res, 403, { error: 'teacher only' });
-    const f = path.join(CFG.site, 'pdf', gm[1]);
+    const f = path.join(CFG.site, 'korean', 'pdf', gm[1]);
     let st; try { st = fs.statSync(f); } catch { return send(res, 404, { error: 'not found' }); }
     res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': st.size, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
     if (m === 'HEAD') return res.end();
@@ -545,7 +556,7 @@ async function handle(req, res) {
       const lang = b.lang === 'ko' || b.lang === 'ja' ? b.lang : null;
       q.saveProfile.run(name, role, status, level, str(b.goal, 200), str(b.bio, 200), lang, now(), me.id);
       if (role === 'teacher' && b.career !== undefined) q.setApply.run(career, applying ? now() : (me.apply_at || now()), me.id);
-      if (applying) for (const a of q.admins.all(JSON.stringify(CFG.admins))) notify(a.id, { t: 'apply', userId: me.id }, { title: '🧑‍🏫 ' + name, body: '先生の申請 / 선생님 신청', url: '/#/admin/u/' + me.id, tag: 'apply-' + me.id });
+      if (applying) for (const a of q.admins.all(JSON.stringify(CFG.admins))) notify(a.id, { t: 'apply', userId: me.id }, { title: '🧑‍🏫 ' + name, body: '先生の申請 / 선생님 신청', url: KO + '#/admin/u/' + me.id, tag: 'apply-' + me.id });
       {
         const tg = (Array.isArray(b.ptags) ? b.ptags : String(b.ptags ?? me.ptags ?? '').split(',')).map(x => String(x).trim()).filter(x => /^[a-z0-9_]{1,24}$/.test(x)).slice(0, 20);
         const sn = b.sns && typeof b.sns === 'object' ? b.sns : js(me.sns, {}), o = {};
@@ -628,17 +639,23 @@ async function handle(req, res) {
 
   if (p === '/api/events' && m === 'GET') return sse(req, res, me);
 
-  // 학습 진도(기기 간 동기화): 클라이언트가 병합한 JSON 을 통째로 저장
-  if (p === '/api/progress') {
-    if (m === 'GET') { const r = q.getProg.get(me.id); return send(res, 200, { data: r ? js(r.data, {}) : {}, updatedAt: r ? r.updated_at : 0 }); }
+  // 학습 진도(기기 간 동기화): 클라이언트가 병합한 JSON 을 통째로 저장. /api/progress = 한국어 앱(예전 주소)
+  const pa = p === '/api/progress' ? 'korean' : (/^\/api\/progress\/([a-z][a-z0-9-]{1,23})$/.exec(p) || [])[1];
+  if (pa) {
+    if (m === 'GET') { const r = q.appProg.get(me.id, pa); return send(res, 200, { data: r ? js(r.data, {}) : {}, summary: r ? js(r.summary, null) : null, updatedAt: r ? r.updated_at : 0 }); }
     if (m !== 'PUT') return send(res, 405, { error: 'method' });
-    if (limited('pg:' + me.id, 120, 600)) return send(res, 429, { error: 'rate' });
+    if (limited('pg:' + me.id, 300, 600)) return send(res, 429, { error: 'rate' });
     const raw = await readBody(req, 400 * 1024);
     let b; try { b = JSON.parse(raw); } catch { return send(res, 400, { error: 'json' }); }
-    if (!b || typeof b.data !== 'object' || Array.isArray(b.data)) return send(res, 400, { error: 'data' });
-    q.putProg.run(me.id, JSON.stringify(b.data), now());
+    if (!b || typeof b.data !== 'object' || !b.data || Array.isArray(b.data)) return send(res, 400, { error: 'data' });
+    let sum = null;
+    if (b.summary != null) { sum = JSON.stringify(b.summary); if (typeof b.summary !== 'object' || Array.isArray(b.summary) || sum.length > 2048) return send(res, 400, { error: 'summary' }); }
+    if (!q.appProg.get(me.id, pa) && q.appCount.get(me.id).n >= 30) return send(res, 400, { error: 'too many apps' });
+    q.appPut.run(me.id, pa, JSON.stringify(b.data), sum, now());
     return send(res, 200, { ok: true, updatedAt: now() });
   }
+  // 허브: 앱별 요약(진도·XP·연속 학습)
+  if (p === '/api/apps' && m === 'GET') return send(res, 200, { apps: Object.fromEntries(q.appSums.all(me.id).map(r => [r.app, { summary: js(r.summary, null), updatedAt: r.updated_at }])) });
   // 선생님: 매칭된 학생의 진도 요약
   const sp = /^\/api\/students\/(\d+)\/progress$/.exec(p);
   if (sp && m === 'GET') {
@@ -711,7 +728,7 @@ async function handle(req, res) {
       if (!body) return send(res, 400, { error: 'empty' });
       const t = now(), r = q.insMsg.run(mt.id, me.id, 'text', body, t);
       q.touchMatch.run(t, mt.id);
-      notify(otherId(mt, me), { t: 'msg', matchId: mt.id, id: Number(r.lastInsertRowid) }, { ...PUSHT.msg(me.name || '', body), url: '/#/chat/' + mt.id, tag: 'm' + mt.id });
+      notify(otherId(mt, me), { t: 'msg', matchId: mt.id, id: Number(r.lastInsertRowid) }, { ...PUSHT.msg(me.name || '', body), url: KO + '#/chat/' + mt.id, tag: 'm' + mt.id });
       return send(res, 201, msgOut(q.msgsAfter.get(mt.id, Number(r.lastInsertRowid) - 1)));
     }
     if (m === 'GET') return send(res, 200, matchOut(mt, me));
@@ -806,7 +823,7 @@ async function handle(req, res) {
     if (!/^[\w-]{80,100}$/.test(k.p256dh || '') || !/^[\w-]{16,30}$/.test(k.auth || '')) return send(res, 400, { error: 'keys' });
     if (q.subsOf.all(me.id).length >= 10) { const old = q.subsOf.all(me.id)[0]; q.delSub.run(old.endpoint); }
     q.addSub.run(me.id, ep, k.p256dh, k.auth, now());
-    if (b.test) pushTo(me.id, { title: 'ぐるぐる', body: b.test === 'ko' ? '알림이 켜졌어요 🔔' : '通知がオンになりました 🔔', url: '/#/me' }).catch(() => { });
+    if (b.test) pushTo(me.id, { title: 'ぐるぐる', body: b.test === 'ko' ? '알림이 켜졌어요 🔔' : '通知がオンになりました 🔔', url: KO + '#/me' }).catch(() => { });
     return send(res, 200, { ok: true });
   }
 
@@ -816,7 +833,7 @@ async function handle(req, res) {
     const s = q.slot.get(+nm[1]);
     if (!s || !s.student_id || (s.teacher_id !== me.id && s.student_id !== me.id)) return send(res, 404, { error: 'not found' });
     const tch = s.teacher_id === me.id, other = tch ? s.student_id : s.teacher_id, t = now();
-    const ping = (title, body) => notify(other, { t: 'note', slotId: s.id, matchId: s.match_id }, { title, body: body.slice(0, 120), url: '/#/notes/' + s.match_id, tag: 'n' + s.id });
+    const ping = (title, body) => notify(other, { t: 'note', slotId: s.id, matchId: s.match_id }, { title, body: body.slice(0, 120), url: KO + '#/notes/' + s.match_id, tag: 'n' + s.id });
     if (nm[2] === 'note' && m === 'PUT') {
       if (!tch) return send(res, 403, { error: 'teacher only' });
       const b = await readJson(req);
@@ -884,7 +901,7 @@ async function handle(req, res) {
     fs.writeFileSync(path.join(MEDIA_DIR, name), buf);
     const sec = Math.max(0, Math.min(600, Math.round(+u.searchParams.get('sec') || 0))), text = str(u.searchParams.get('text'), 200), t = now();
     const r = q.insMsg.run(mt.id, me.id, 'voice', JSON.stringify({ f: name, sec, text }), t); q.touchMatch.run(t, mt.id);
-    notify(otherId(mt, me), { t: 'msg', matchId: mt.id, id: Number(r.lastInsertRowid) }, { title: me.name || '', body: '🎙 ' + (text || sec + 's'), url: '/#/chat/' + mt.id, tag: 'm' + mt.id });
+    notify(otherId(mt, me), { t: 'msg', matchId: mt.id, id: Number(r.lastInsertRowid) }, { title: me.name || '', body: '🎙 ' + (text || sec + 's'), url: KO + '#/chat/' + mt.id, tag: 'm' + mt.id });
     return send(res, 201, { ok: true });
   }
   const vf = /^\/api\/voice\/(\d+-[A-Za-z0-9_-]{8,24}\.(webm|m4a|ogg|mp3))$/.exec(p);
@@ -976,7 +993,7 @@ async function handle(req, res) {
       q.setStatus.run(v[0], v[1], now(), target.id); log(b.action === 'reject' ? str(b.reason, 300) : '');
       if (b.action === 'approve' || b.action === 'reject') {
         q.setReview.run(b.action === 'reject' ? (str(b.reason, 500) || null) : null, now(), target.id);
-        notify(target.id, { t: 'role' }, b.action === 'approve' ? { title: '🎉 ぐるぐる', body: '先生として承認されました！ / 선생님으로 승인됐어요!', url: '/#/', tag: 'role' } : { title: 'ぐるぐる', body: '先生の申請結果が届きました / 선생님 신청 결과가 나왔어요', url: '/#/', tag: 'role' });
+        notify(target.id, { t: 'role' }, b.action === 'approve' ? { title: '🎉 ぐるぐる', body: '先生として承認されました！ / 선생님으로 승인됐어요!', url: KO + '#/', tag: 'role' } : { title: 'ぐるぐる', body: '先生の申請結果が届きました / 선생님 신청 결과가 나왔어요', url: KO + '#/', tag: 'role' });
       }
       return send(res, 200, adminRow(q.userById.get(target.id)));
     }
