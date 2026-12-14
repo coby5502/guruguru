@@ -15,39 +15,42 @@ feature/xxx ──PR──▶ develop ──(자동)──▶ dev.guruguru.app
                        └──PR (Merge commit)──▶ main ──(자동)──▶ guruguru.app
 ```
 
-- PR 마다 **CI**(`ci` 체크: 빌드 + 검사)가 돌고, 통과해야 main 에 머지할 수 있습니다.
-- develop → main 은 **Create a merge commit** 으로 머지하세요 (develop 히스토리를 유지해야 자동 동기화가 깔끔합니다).
-- 배포 후 실제 사이트가 새 빌드(`<meta name="build">`)를 내보내는지 스모크 테스트로 확인합니다.
+- PR 마다 **CI**(`ci` 체크: 전체 빌드 + 검사 + API·앱 테스트)가 돌고, 통과해야 main 에 머지할 수 있어요.
+- develop → main 은 **Create a merge commit** 으로 머지하세요. develop 히스토리를 유지해야 자동 동기화가 깔끔해요.
+- 배포는 `dist/`(허브 + 모든 앱) 전체를 서버 사이트 폴더에 rsync 해요. 배포 후 스모크 테스트를 돌려요:
+  - 허브와 모든 앱이 새 빌드(`<meta name="build">`)를 내보내는지
+  - 선생님 전용 지도안(`/korean/pdf/*-guide.pdf`)이 로그인 없이 열리지 않는지
 - 수동 배포/재배포: Actions → Deploy → *Run workflow* (production 은 main 에서만).
 - 롤백: main 에서 문제 커밋을 `git revert` → PR → 머지.
 
 ## 로컬
 
 ```sh
-npm run build        # dist/ 생성 (prod)
-npm run build:dev    # dev 빌드 (noindex, [DEV] 타이틀)
-npm run check        # 검사
-npm run serve        # http://localhost:5173
-npm run pdf          # PDF 재생성 (playwright 필요)
-python3 scripts/gen-audio.py "새 단어"   # 음성 추가 (Supertonic-3)
+npm run build && npm run check && npm test
+npm run serve                                   # http://localhost:5173
+cd apps/japanese && npm run dev                 # 앱 하나만 개발 서버로
 ```
 
-## 교안 추가하기
+## 앱별 작업
 
-1. `src/lessons-ext/stepN-*.js` 에 `L.push({...})` 로 회차 추가 + 같은 파일에 `KO_EXT`(교사용 한국어), `KOQ_EXT`(퀴즈 한국어), `TBL_EXT`, `TCOLS_EXT`
-2. 새 단어·문장 음성: `python3 scripts/gen-audio.py "문장" ...`
-3. PDF: `npm run build && npm run pdf -- 17 18 19`
-3-1. 스텝 묶음 PDF(`pdf/step{0-6}-{text|guide|work|hw}.pdf`) 다시 만들기: `npm run build && npm run pdf -- bundles`
-4. `npm run check` 가 KO/퀴즈 누락, 60분 합계, 음성·PDF 파일 유무를 검사
+### 한국어 (`apps/korean`)
 
-## 로그인 백엔드 (API)
+1. `src/lessons-ext/stepN-*.js` 에 `L.push({...})` 로 회차를 추가해요. 같은 파일에 `KO_EXT`(교사용 한국어), `KOQ_EXT`(퀴즈 한국어), `TBL_EXT`, `TCOLS_EXT` 도 넣어요.
+2. 새 단어·문장 음성 (`apps/korean` 에서 실행): `python3 scripts/gen-audio.py "문장" ...`
+3. PDF (playwright 필요): 루트에서 `npm run build --only=korean` 후 `cd apps/korean && npm run pdf -- 17 18 19`
+   - 스텝 묶음 PDF: `npm run pdf -- bundles`
+4. `npm run check` 가 KO/퀴즈 누락, 60분 합계, 음성·PDF 파일 유무를 검사해요.
 
-`server/` — Google 로그인·역할(학생/선생)·관리자 승인. 설치·운영은 [server/README.md](server/README.md).
-백엔드가 없으면 앱은 로그인 없이 예전처럼 동작합니다. `node server/test.mjs` 로 API 테스트.
+### 일본어 (`apps/japanese`)
 
-## 구조
+- 레슨 데이터: `src/data/*.ts` (스키마 `src/types.ts`)
+- PDF 학습지: `npm run build:pdf` → `public/pdf/` 에 생성돼요. 커밋해 두면 배포 때 그대로 나가요.
 
-- `src/` — 앱 소스 (template.html, app.js, auth.js(로그인·역할), print.js, lessons.js, audio-map.json, sw.js)
-- `public/` — 정적 파일 (audio/, pdf/, icons/, manifest)
-- `scripts/` — build / check / smoke / pdf / gen-audio
-- 서버: cobyserver `~/sites/guruguru`(prod), `~/sites/guruguru-dev`(dev) → NPM → `cobyhub-web-gateway` :8083 / :8084
+### Oracle (`apps/oracle`)
+
+- 코스: `src/c-*.js`. `npm test` 로 모든 쿼리 퀴즈의 모범 답안이 채점기를 통과하는지 검사해요.
+
+## 서버
+
+- 사이트: cobyserver `~/sites/guruguru`(prod), `~/sites/guruguru-dev`(dev) → NPM → `cobyhub-web-gateway` :8083 / :8084
+- API: `~/apps/guruguru-api` ([server/README.md](server/README.md))

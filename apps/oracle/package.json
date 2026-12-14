@@ -1,0 +1,8 @@
+{
+  "name": "oracle-stairs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "왕초보 SQL부터 OCA · OCP · OCM까지 — 브라우저에서 쿼리를 돌려 보며 배우는 Oracle 학습 사이트",
+  "scripts": { "build": "node build.js", "test": "node test.js" },
+  "devDependencies": { "sql.js": "1.10.3" }
+}

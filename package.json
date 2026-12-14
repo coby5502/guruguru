@@ -1,13 +1,14 @@
 {
-  "name": "guruguru-korean",
+  "name": "guruguru",
   "private": true,
   "type": "module",
+  "description": "ぐるぐる — 한 계정으로 여러 학습 앱 (허브 + apps/*)",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --env=dev",
     "check": "node scripts/check.mjs",
-    "pdf": "node scripts/pdf.mjs",
-    "serve": "npx --yes serve dist -l 5173"
+    "test": "node scripts/test.mjs",
+    "serve": "node scripts/serve.mjs 5173"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=22.13" }
 }

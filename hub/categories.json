@@ -1,0 +1,4 @@
+[
+  { "id": "lang", "icon": "chat", "en": "Languages", "name": { "ja": "語学", "ko": "어학" } },
+  { "id": "dev", "icon": "code", "en": "Development", "name": { "ja": "開発", "ko": "개발" } }
+]

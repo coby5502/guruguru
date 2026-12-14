@@ -16,7 +16,7 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_ID: 'cid.apps.googleusercontent.com', ADMIN_EMAILS: 'boss@example.com', ORIGINS: 'https://guruguru.app',
   DB_PATH: path.join(dir, 't.db'), SITE_DIR: dir, COOKIE_SECURE: '0', GOOGLE_JWKS_URL: `http://127.0.0.1:${jw.address().port}/`,
 });
-fs.mkdirSync(path.join(dir, 'pdf')); fs.writeFileSync(path.join(dir, 'pdf', 'l1-guide.pdf'), '%PDF-test');
+fs.mkdirSync(path.join(dir, 'korean', 'pdf'), { recursive: true }); fs.writeFileSync(path.join(dir, 'korean', 'pdf', 'l1-guide.pdf'), '%PDF-test');
 const { server, encryptPush } = await import('./server.mjs');
 await new Promise(r => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -69,7 +69,8 @@ assert.equal(r.j.teacherStatus, 'approved');
 // 지도안 PDF
 assert.equal((await fetch(base + '/pdf/l1-guide.pdf')).status, 401);
 assert.equal((await fetch(base + '/pdf/l1-guide.pdf', { headers: { cookie: st.cookie } })).status, 403);
-{ const pr = await fetch(base + '/pdf/l1-guide.pdf', { headers: { cookie: te.cookie } }); assert.equal(pr.status, 200); assert.equal(await pr.text(), '%PDF-test'); }
+for (const u of ['/pdf/l1-guide.pdf', '/korean/pdf/l1-guide.pdf']) { const pr = await fetch(base + u, { headers: { cookie: te.cookie } }); assert.equal(pr.status, 200); assert.equal(await pr.text(), '%PDF-test'); }
+assert.equal((await fetch(base + '/korean/pdf/l1-guide.pdf', { headers: { cookie: st.cookie } })).status, 403);
 assert.equal((await fetch(base + '/pdf/l2-guide.pdf', { headers: { cookie: te.cookie } })).status, 404);
 assert.equal((await fetch(base + '/pdf/..%2F..%2Fetc%2Fpasswd-guide.pdf', { headers: { cookie: te.cookie } })).status, 404);
 // 반려
@@ -91,13 +92,20 @@ assert.equal((await call('GET', '/api/me', { cookie: st2.cookie })).s, 401);
 
 // 리디렉트 로그인
 {
-  const form = (o, ck) => fetch(base + '/api/auth/google/redirect', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'https://accounts.google.com', ...(ck ? { cookie: 'g_csrf_token=' + ck } : {}) }, body: new URLSearchParams(o) });
+  const form = (o, ck, ret) => fetch(base + '/api/auth/google/redirect', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'https://accounts.google.com', 'x-real-ip': '10.9.9.' + (ret ? 2 : 1), cookie: [ck ? 'g_csrf_token=' + ck : '', ret ? 'gg_ret=' + encodeURIComponent(ret) : ''].filter(Boolean).join('; ') }, body: new URLSearchParams(o) });
   let rr = await form({ credential: tok({ sub: 'r1', email: 'r@x.com' }), g_csrf_token: 'abc' }, 'abc');
-  assert.equal(rr.status, 303); assert.equal(rr.headers.get('location'), '/#/'); assert.match(rr.headers.get('set-cookie') || '', /gg_sid=/);
+  assert.equal(rr.status, 303); assert.equal(rr.headers.get('location'), '/korean/#/'); assert.match(rr.headers.get('set-cookie') || '', /gg_sid=/);
   rr = await form({ credential: tok({ sub: 'r1', email: 'r@x.com' }), g_csrf_token: 'abc' }, 'zzz');
-  assert.equal(rr.headers.get('location'), '/#/login-error');
+  assert.equal(rr.headers.get('location'), '/korean/#/login-error');
   rr = await form({ credential: tok({ sub: 'r1', email: 'r@x.com' }, other), g_csrf_token: 'abc' }, 'abc');
-  assert.equal(rr.headers.get('location'), '/#/login-error');
+  assert.equal(rr.headers.get('location'), '/korean/#/login-error');
+  // 허브(/)·다른 앱에서 시작한 로그인은 그 앱으로 돌아감. 이상한 값은 무시
+  rr = await form({ credential: tok({ sub: 'r1', email: 'r@x.com' }), g_csrf_token: 'abc' }, 'abc', '/');
+  assert.equal(rr.headers.get('location'), '/');
+  rr = await form({ credential: tok({ sub: 'r1', email: 'r@x.com' }, other), g_csrf_token: 'abc' }, 'abc', '/japanese/');
+  assert.equal(rr.headers.get('location'), '/japanese/#login-error');
+  rr = await form({ credential: tok({ sub: 'r1', email: 'r@x.com' }), g_csrf_token: 'abc' }, 'abc', '//evil.com/');
+  assert.equal(rr.headers.get('location'), '/korean/#/');
 }
 
 // ===== 프로필 사진 · 실력 테스트 · 매칭 · 일정 · 채팅 =====
@@ -218,6 +226,15 @@ assert.equal((await call('GET', '/api/me', { cookie: st2.cookie })).s, 401);
   assert.equal(x.s, 200);
   x = await call('GET', '/api/progress', { cookie: s3.cookie }); assert.deepEqual(x.j.data.done, [1, 2]);
   assert.equal((await call('PUT', '/api/progress', { cookie: s3.cookie, body: { data: [1] } })).s, 400);
+  // 앱별 기록: /api/progress 는 korean 과 같은 곳
+  x = await call('GET', '/api/progress/korean', { cookie: s3.cookie }); assert.deepEqual(x.j.data.done, [1, 2]);
+  x = await call('PUT', '/api/progress/japanese', { cookie: s3.cookie, body: { data: { xp: 30 }, summary: { done: 2, total: 80, xp: 30 } } }); assert.equal(x.s, 200);
+  x = await call('PUT', '/api/progress/japanese', { cookie: s3.cookie, body: { data: { xp: 40 } } }); assert.equal(x.s, 200);
+  x = await call('GET', '/api/progress/japanese', { cookie: s3.cookie }); assert.equal(x.j.data.xp, 40); assert.equal(x.j.summary.xp, 30, 'summary 는 안 보내면 유지');
+  assert.equal((await call('PUT', '/api/progress/oracle', { cookie: s3.cookie, body: { data: {}, summary: { s: 'x'.repeat(3000) } } })).s, 400);
+  assert.equal((await call('PUT', '/api/progress/Bad_App', { cookie: s3.cookie, body: { data: {} } })).s, 404);
+  assert.equal((await call('GET', '/api/progress/oracle')).s, 401);
+  x = await call('GET', '/api/apps', { cookie: s3.cookie }); assert.deepEqual(Object.keys(x.j.apps).sort(), ['japanese', 'korean']); assert.equal(x.j.apps.japanese.summary.total, 80);
   const t2 = await login('tt2', 'tt2@example.com', 'Park');
   x = await call('PUT', '/api/me', { cookie: t2.cookie, body: { name: '박선생', role: 'teacher', career: '韓国語講師歴3年です。', modes: 'both', meetUrl: 'javascript:alert(1)', intro: '안녕하세요', tags: '회화, 발음' } });
   assert.equal(x.j.meetUrl, ''); assert.equal(x.j.modes, 'both'); assert.deepEqual(x.j.tags, ['회화', '발음']);
