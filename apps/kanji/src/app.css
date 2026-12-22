@@ -1,0 +1,29 @@
+/* 한자 앱에만 있는 모양. 값은 공통 토큰만 */
+/* 문제나 카드 가운데 크게 보이는 한 글자 */
+.kanji-glyph { display: block; font-family: var(--gg-f-kanji); font-size: calc(var(--gg-t-3xl) * 2); font-weight: 400; line-height: 1.3; text-align: center; }
+/* 한자 격자: 글자 하나가 누름 영역 하나 */
+.kanji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gg-12), 1fr)); gap: var(--gg-1); }
+.kanji-grid > a { display: grid; place-items: center; min-height: var(--gg-12); border: 1px solid var(--gg-line); border-radius: var(--gg-r-s); background: var(--gg-surface); font-family: var(--gg-f-kanji); font-size: var(--gg-t-xl); line-height: 1; content-visibility: auto; contain-intrinsic-size: var(--gg-12); }
+.kanji-grid > a.on { background: var(--gg-accent-s); border-color: var(--gg-accent); color: var(--gg-accent); }
+@media (hover: hover) { .kanji-grid > a:hover { border-color: var(--gg-accent); } }
+/* 목록 앞의 한 글자 */
+.kanji-lead { display: grid; place-items: center; width: var(--gg-10); flex-shrink: 0; font-family: var(--gg-f-kanji); font-size: var(--gg-t-2xl); line-height: 1.2; }
+/* 쓰기 칸 위에 겹치는 힌트 획 */
+.kanji-pad { display: grid; }
+.kanji-pad > * { grid-area: 1 / 1; }
+.kanji-hint { pointer-events: none; background: none; border-color: transparent; }
+.kanji-hint .gg-stroke { stroke: var(--gg-accent); opacity: .45; }
+/* 획순 문제의 그림, 채점할 때 다시 보는 손글씨 */
+div.kanji-fig { margin-bottom: var(--gg-4); }
+.kanji-fig .gg-write { max-width: calc(var(--gg-16) * 3); }
+.kanji-ink { display: flex; flex-wrap: wrap; gap: var(--gg-2); }
+.kanji-ink .gg-write { width: calc(var(--gg-16) + var(--gg-8)); margin: 0; border-radius: var(--gg-r-m); }
+/* 답을 쓰는 칸 여러 개 */
+.kanji-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--gg-16) * 2), 1fr)); gap: var(--gg-2); }
+/* 두 주 공부량 막대 */
+.kanji-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gg-1); }
+.kanji-chart > div { display: grid; gap: var(--gg-1); text-align: center; font-size: var(--gg-t-xs); color: var(--gg-ink2); font-variant-numeric: tabular-nums; }
+.kanji-chart i { display: flex; align-items: flex-end; height: calc(var(--gg-16) * 2); border-bottom: 1px solid var(--gg-line2); }
+.kanji-chart i > b { width: 100%; border-radius: var(--gg-r-s) var(--gg-r-s) 0 0; background: var(--gg-accent); }
+/* 단어에서 쓸 글자 고르기: 한 글자라 좁아서 누름 영역을 지킴 */
+.kanji-chars .gg-chip { min-width: var(--gg-12); }
