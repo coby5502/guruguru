@@ -11,12 +11,12 @@ const KOQ={
 };
 if(typeof KOQ_EXT!=='undefined')Object.assign(KOQ,KOQ_EXT);
 /* 보강 퀴즈를 각 회차 퀴즈 뒤에 붙임. 이미 나온 문제면 그 회차에서 아직 안 물어본 단어의 뜻으로 바꾼다 (복습 기록이 번호로 저장돼 있어 빼지 않음) */
-function wordQuiz(l){
-  const used=l.quiz.map(x=>x.q+x.o.join()).join(),ws=(l.words||[]).filter(w=>/[가-힣]/.test(w[0])),asked=l.quiz.map(x=>x.q+x.o[x.a]).join(),w=ws.find(w=>!used.includes(w[0])&&!used.includes(w[1]))||ws.find(w=>!asked.includes(w[0])&&!asked.includes(w[1]));if(!w)return null;
+function wordQuiz(l,next){
+  const later=next.map(x=>x[0]+x[2][x[3]]).join(),used=l.quiz.map(x=>x.q+x.o.join()).join()+later,ws=(l.words||[]).filter(w=>/[가-힣]/.test(w[0])),asked=l.quiz.map(x=>x.q+x.o[x.a]).join()+later,w=ws.find(w=>!used.includes(w[0])&&!used.includes(w[1]))||ws.find(w=>!asked.includes(w[0])&&!asked.includes(w[1]));if(!w)return null;
   const o=[...new Set(ws.map(x=>x[1]))].filter(m=>m!==w[1]).slice(-2);if(o.length<2)return null;
   const a=(l.no+l.quiz.length)%3;o.splice(a,0,w[1]);return [`「${w[0]}」の意味は？`,`"${w[0]}"의 뜻은?`,o,a,`${w[0]}＝${w[1]}。`,`${w[0]}＝${w[1]}.`]}
 if(typeof PLUS!=='undefined')for(const n in PLUS){const l=L.find(x=>x.no===+n),p=PLUS[n];if(!l||l._plus)continue;l._plus=1;
-  (p.q||[]).forEach(q=>{if(l.quiz.some(x=>x.q===q[0]&&x.o.some(o=>q[2].includes(o))))q=wordQuiz(l)||q;l.quiz.push({q:q[0],o:q[2],a:q[3],e:q[4]});(KOQ[n]=KOQ[n]||[]).push({q:q[1],e:q[5]})})}
+  (p.q||[]).forEach((q,i)=>{if(l.quiz.some(x=>x.q===q[0]&&x.o.some(o=>q[2].includes(o))))q=wordQuiz(l,p.q.slice(i+1))||q;l.quiz.push({q:q[0],o:q[2],a:q[3],e:q[4]});(KOQ[n]=KOQ[n]||[]).push({q:q[1],e:q[5]})})}
 const KOG={'縦棒（ㅇの右につく）':'세로 모음 (ㅇ 오른쪽에)','横棒（ㅇの下につく）':'가로 모음 (ㅇ 아래에)','基本子音（平音）':'기본 자음 (평음)','激音（息を強く）':'격음 (숨을 세게)','濃音（のどを詰める）':'경음 (목을 조여서)','ㅐ・ㅔ の仲間':'ㅐ·ㅔ 계열','ㅗ・ㅜ ＋ 母音':'ㅗ·ㅜ ＋ 모음'};
 const TBL={ja:{2:'가나다表',3:'3段比較表',5:'7つの代表音',6:'発音の変化',7:'あいさつ表現'},ko:{2:'가나다표',3:'3단 비교표',5:'7가지 대표음',6:'발음 변화',7:'인사 표현'}};
 const TCOLS={3:['','평음','격음','경음'],5:['대표음','받침 글자','예','일본어로 치면'],6:['철자','발음','뜻(일본어)'],7:['한국어','발음','뜻·장면(일본어)']};
