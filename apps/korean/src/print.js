@@ -66,6 +66,9 @@ function printCards(no){const ds=teachView()?[...docsFor()].sort((a,b)=>(b[0]===
   return `<div class="gg-stack-s">${list(ds.map(d=>docRow(d,no)))}${btn(DT().all,{icon:'download',block:true,href:pdfUrl(no,'text'),'data-dl':lessonDlAll(no),'data-label':`${lessonName(no)} ${DT().all}`})}</div>`}
 const PAD=n=>String(n).padStart(2,'0');
 function tableKo(l,r,c,k){return c!=='—'&&isKo(c)&&!/^［/.test(c)&&!/ㄱ ㅋ|ㄷ ㅌ|ㅂ ㅍ/.test(c)&&!((l.no===2||l.no===3)&&k===0)&&!(l.table.left||[]).includes(k)}
+const colC=(l,k)=>{const c=l.table.rows.map(r=>r[k]).filter(x=>x&&x!=='—');return c.length>0&&c.every(x=>[...x].length<=4)&&l.table.rows.some(r=>tableKo(l,r,r[k],k))};
+const tHead=(l,cols)=>`<thead><tr>${cols.map((c,k)=>`<th${colC(l,k)?' class="c"':''}>${c}</th>`).join('')}</tr></thead>`;
+const tCell=(l,r,c,k)=>[colC(l,k)?'c':'',tableKo(l,r,c,k)?'ko':''].filter(Boolean).join(' ');
 function traceItems(l){
   if(l.letters)return l.letters.flatMap(g=>g.items.map(x=>({k:x[0],lb:x[1]+' '+x[2].replace(/（.*?）/,'')})));
   return words(l).filter(w=>w.k.length<=4&&isKo(w.k)).slice(0,10).map(w=>({k:w.k,lb:w.m}));
@@ -74,25 +77,25 @@ function pageHead(l,badge,cls,title,sub,name=true){
   return `<div class="ph"><span class="badge ${cls}">${badge}</span><h1>第${l.no}回 ${esc(l.title)}<small>${title}${sub?`<span>${esc(sub)}</span>`:''}</small></h1>${name?'<div class="nm">日付<i></i><br>名前<i></i></div>':''}</div>`;
 }
 const pfoot=(l,t,p,ko)=>ko?`<div class="pf"><span>ぐるぐる</span><span>스텝${stepOfLesson(l.no)} ${esc(STEPS_KO[stepOfLesson(l.no)][0])}</span><span>제${l.no}회 ${t} <b class="pn">${p}</b></span></div>`:`<div class="pf"><span>ぐるぐる</span><span>ステップ${stepOfLesson(l.no)} ${esc(STEPS[stepOfLesson(l.no)].name)}</span><span>第${l.no}回 ${t} <b class="pn">${p}</b></span></div>`;
-function sec(i,t,body,em=''){return `<div class="ps"><h2>${typeof i==='number'||/^\d+$/.test(i)?`<i>${i}</i>`:''}${t}${em?`<em>${em}</em>`:''}</h2>${body}</div>`}
+function sec(i,t,body,em=''){return `<div class="ps"><h2>${typeof i==='number'||/^\d+$/.test(i)?`<i>${i}</i>`:''}<span>${t}</span>${em?`<em>${em}</em>`:''}</h2>${body}</div>`}
 function koHead(l,sub){const k=KO[l.no];return `<div class="ph"><span class="badge">지도안</span><h1>제${l.no}회 ${esc(k.title)}<small>교사용<span>${esc(sub||k.sub)}</span></small></h1><div class="nm">수업일<i></i><br>학생<i></i></div></div>`}
 const PLp=no=>typeof PLUS!=='undefined'?PLUS[no]:null;
 const dlgTable=(p,ja=true)=>`<table class="pt2 dlgt"><tbody>${p.d.map(x=>`<tr><th style="width:16mm" class="ko2">${esc(x[0])}</th><td class="ko">${esc(x[1])}${ja?`<div class="jt">${esc(x[2])}</div>`:''}</td></tr>`).join('')}</tbody></table>`;
 function docGuide(l){
   const k=KO[l.no];let acc=0,p1=koHead(l),p2=koHead(l,'계속');
   p1+=`<div class="cols"><div>${sec('목','수업 목표',`<ul class="chk">${k.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`)}</div><div>${sec('준','준비물',`<ul class="chk"><li>학습 텍스트·워크시트·숙제 프린트(제${l.no}회)</li><li>${l.letters?'글자 카드':'단어 카드'}·음성(이 앱)</li>${l.no===3?'<li>휴지(격음 확인용)</li>':''}${l.no===1?'<li>손거울(입 모양 확인용)</li>':''}</ul>`)}</div></div>`;
-  p1+=sec('흐','60분 수업 흐름',`<table class="pt2"><thead><tr><th>시간</th><th>활동</th><th>내용</th><th style="width:18mm">체크</th></tr></thead><tbody>${l.flow.map((f,i)=>{const s=acc;acc+=f[0];return `<tr><td class="c">${s}~${acc}분</td><td><b>${esc(k.flow[i][0])}</b></td><td>${esc(k.flow[i][1])}</td><td></td></tr>`}).join('')}</tbody></table>`);
+  p1+=sec('흐','60분 수업 흐름',`<table class="pt2"><thead><tr><th>시간</th><th>활동</th><th>내용</th><th style="width:18mm">체크</th></tr></thead><tbody>${l.flow.map((f,i)=>{const s=acc;acc+=f[0];return `<tr><td>${s}~${acc}분</td><td><b>${esc(k.flow[i][0])}</b></td><td>${esc(k.flow[i][1])}</td><td></td></tr>`}).join('')}</tbody></table>`);
   if(l.letters)p1+=sec('자','이번 회차의 글자',l.letters.map(g=>`<div style="margin-bottom:4px"><div class="tts">${g.items.map(x=>`<span>${x[1]} ${x[0]}</span><small style="color:#5d5870">${esc(x[2])}</small>`).join('')}</div></div>`).join('')+'<p style="font-size:8.5pt;color:#5d5870">※ 오른쪽 설명은 학생용 텍스트의 일본어 표기 그대로입니다.</p>');
-  if(l.table)p1+=sec('판','판서·제시용 표',`<table class="pt2"><thead><tr>${(TCOLS[l.no]||l.table.cols).map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${l.table.rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${tableKo(l,r,c,j)?'c ko':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  if(l.table)p1+=sec('판','판서·제시용 표',`<table class="pt2">${tHead(l,TCOLS[l.no]||l.table.cols)}<tbody>${l.table.rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${tCell(l,r,c,j)}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
   p2+=sec('점','지도 포인트',`<table class="pt2"><tbody>${k.points.map(p=>`<tr><th style="width:38mm">${esc(p[0])}</th><td>${esc(p[1])}</td></tr>`).join('')}</tbody></table>`);
   const ws=words(l);if(ws.length)p2+=sec('어','단어（일본어 뜻）',`<table class="pt2"><tbody>${ws.reduce((a,w,i)=>{if(i%2===0)a.push([]);a.at(-1).push(w);return a},[]).map(r=>`<tr>${r.map(w=>`<td class="ko" style="width:28mm">${esc(w.k)}</td><td>${w.p?`[<span class="ko2">${esc(w.p)}</span>] `:''}${esc(w.m)}</td>`).join('')}${r.length<2?'<td></td><td></td>':''}</tr>`).join('')}</tbody></table>`);
   p2+=`<div class="cols">${sec('연','연습 활동',`<ul class="chk">${k.practice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)}${sec('숙','숙제',`<ul class="chk">${k.homework.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)}</div>`;
   p2+=sec('팁','지도 팁',`<div class="memo2">${esc(k.memo)}</div>`);
   const P=PLp(l.no);let p3=koHead(l,'계속');
   if(P&&P.d)p3+=sec('화','회화 대본（학생 텍스트와 같음）',dlgTable(P));
-  if(P&&P.x)p3+=sec('드','문형 연습 정답',`${P.r?`<p class="drq2">${esc(P.r[1])}</p>`:''}<table class="pt2"><tbody>${P.x.map((x,i)=>`<tr><td class="c" style="width:8mm">${i+1}</td><td>${esc(x[0])}</td><td style="width:62mm"><b class="${isKo(x[1])?'ko2':''}">${esc(x[1])}</b>${x[2]?` <small style="color:#5d5870">${esc(x[2])}</small>`:''}</td></tr>`).join('')}</tbody></table>`);
+  if(P&&P.x)p3+=sec('드','문형 연습 정답',`${P.r?`<p class="drq2">${esc(P.r[1])}</p>`:''}<table class="pt2"><tbody>${P.x.map((x,i)=>`<tr><td class="c" style="width:8mm">${i+1}</td><td class="ja">${esc(x[0])}</td><td class="ja" style="width:62mm"><b>${esc(x[1])}</b>${x[2]?` <small style="color:#5d5870">${esc(x[2])}</small>`:''}</td></tr>`).join('')}</tbody></table>`);
   if(P&&P.t)p3+=sec('문','문화·표현 팁',`<div class="memo2">${esc(P.t[1])}</div>`);
-  p3+=sec('퀴','확인 퀴즈 정답（학생 화면은 일본어）',`<table class="pt2"><tbody>${l.quiz.map((q,i)=>`<tr><td class="c" style="width:8mm">${i+1}</td><td>${esc(q.q)}</td><td style="width:40mm"><b>${esc(q.o[q.a])}</b></td></tr>`).join('')}</tbody></table>`);
+  p3+=sec('퀴','확인 퀴즈 정답（학생 화면은 일본어）',`<table class="pt2"><tbody>${l.quiz.map((q,i)=>`<tr><td class="c" style="width:8mm">${i+1}</td><td class="ja">${esc(q.q)}</td><td class="ja" style="width:48mm"><b>${esc(q.o[q.a])}</b></td></tr>`).join('')}</tbody></table>`);
   p3+=sec('메','수업 메모',`<div class="grow box" style="height:26mm"></div>`);
   return [p1,p2,p3];
 }
@@ -100,7 +103,7 @@ function docText(l){
   let p1=pageHead(l,'テキスト','','学習テキスト',l.sub),p2=pageHead(l,'テキスト','','学習テキスト（つづき）','',false);
   p1+=sec('目','今日の目標',`<ul class="chk">${l.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`);
   if(l.letters)p1+=l.letters.map(g=>sec('字',esc(g.g),`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${g.items.map(x=>`<div class="lt"><div class="ko2" style="font-size:24pt;line-height:1.15">${x[1]}</div><div class="ko2" style="font-size:12pt;color:#c2356b;font-weight:600">${x[0]}</div><div style="font-size:8pt;color:#5d5870;line-height:1.3">${esc(x[2])}</div></div>`).join('')}</div>`)).join('');
-  if(l.table)p1+=sec('表',TBL.ja[l.no]||'表',`<table class="pt2"><thead><tr>${l.table.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${l.table.rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${tableKo(l,r,c,j)?'c ko':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  if(l.table)p1+=sec('表',TBL.ja[l.no]||'表',`<table class="pt2">${tHead(l,l.table.cols)}<tbody>${l.table.rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${tCell(l,r,c,j)}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
   if(l.sheet)p1+=sec('テ','小テストのはんい',`<div class="cols">${l.sheet.slice(0,2).map(s=>`<div><b style="font-size:9.5pt">${s.t}</b><div class="tts">${s.items.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div></div>`).join('')}</div>`);
   const P=PLp(l.no);let p3=pageHead(l,'テキスト','','学習テキスト（つづき）','',false);
   if(P&&P.d)p2+=sec('会','会話',dlgTable(P),'アプリでタップすると音声が聞けます');
@@ -108,7 +111,7 @@ function docText(l){
   const ws=words(l);if(ws.length)p2+=sec('語','今日の単語',`<table class="pt2"><tbody>${ws.reduce((a,w,i)=>{if(i%2===0)a.push([]);a.at(-1).push(w);return a},[]).map(r=>`<tr>${r.map(w=>`<td class="ko" style="width:28mm">${esc(w.k)}<div style="font-family:var(--pr-ja);font-size:7.5pt;color:#5d5870;font-weight:500;line-height:1.2">${esc(KANA(w.p||w.k))}</div></td><td>${w.p?`［<span class="ko2">${esc(w.p)}</span>］`:''}${esc(w.m)}</td>`).join('')}${r.length<2?'<td></td><td></td>':''}</tr>`).join('')}</tbody></table>`,'アプリでタップすると音声が聞けます');
   if(P&&P.t)p3+=sec('文','文化・表現メモ',`<div class="memo2">${esc(P.t[0])}</div>`);
   p3+=sec('宿','今週の宿題',`<ul class="chk">${l.homework.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
-  p3+=sec('メ','メモ',`<div class="grow box ruled" style="height:40mm"></div>`);
+  p3+=sec('メ','メモ',`<div class="grow box ruled" style="height:40mm">${'<i></i>'.repeat(30)}</div>`);
   return [p1,p2,p3];
 }
 function docWork(l){
@@ -118,8 +121,8 @@ function docWork(l){
   if(l.letters&&tr.length>11)p2+=sec('1','なぞって書こう（つづき）',`<div class="trace">${tr.slice(11).map(t=>`<div class="lb">${esc(t.lb)}</div>${["t1","t2","t2"].map(c=>`<div class="${c} w${Math.min(4,[...t.k].length)}">${esc(t.k)}</div>`).join("")}<div></div><div></div><div></div>`).join('')}</div>`);
   let n=2;
   if(l.table){
-    let bi=0;const body=l.table.rows.map((r,ri)=>`<tr>${r.map((c,k)=>{if(tableKo(l,r,c,k)&&(ri*7+k*3)%5<2){bi++;key.push(['表 '+bi,c]);return `<td class="c blank"><span style="font-size:7pt;color:#716c83">${bi}</span></td>`}return `<td class="${tableKo(l,r,c,k)?'c ko':''}">${esc(c)}</td>`}).join('')}</tr>`).join('');
-    p2+=sec(n++,'表を完成させよう',`<table class="pt2"><thead><tr>${l.table.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`,'空いているマスをハングルでうめよう');
+    let bi=0;const body=l.table.rows.map((r,ri)=>`<tr>${r.map((c,k)=>{if(tableKo(l,r,c,k)&&(ri*7+k*3)%5<2){bi++;key.push(['表 '+bi,c]);return `<td class="blank"><span style="font-size:7pt;color:#716c83">${bi}</span></td>`}return `<td class="${tCell(l,r,c,k)}">${esc(c)}</td>`}).join('')}</tr>`).join('');
+    p2+=sec(n++,'表を完成させよう',`<table class="pt2">${tHead(l,l.table.cols)}<tbody>${body}</tbody></table>`,'空いているマスをハングルでうめよう');
   }
   if(ws.length>=4){
     const m=ws.slice(0,Math.min(6,ws.length)),sh=m.map((_,i)=>m[(i*5+2)%m.length]);
@@ -146,7 +149,7 @@ function docHw(l){
     p1+=sec('3','ハングルで書こう',`<div class="lines">${ws.slice(h).map((w,i)=>`<div class="ln"><span class="n">${i+1}</span><span>${esc(w.m)}</span><span class="a">ハングル<u></u></span></div>`).join('')}</div>`);
     ws.slice(h).forEach((w,i)=>key.push(['3-'+(i+1),w.m+' ＝ '+w.k]));
   }
-  p2+=sec('4','クイズ',`<div class="mcq">${l.quiz.map((q,i)=>`<div><b>Q${i+1}</b><span>${esc(q.q)}</span><span class="o">${q.o.map(o=>`<span class="${isKo(o)?'ko2':''}">${esc(o)}</span>`).join('')}</span></div>`).join('')}</div>`,'正しいものに○をつけよう');
+  p2+=sec('4','クイズ',`<div class="mcq">${l.quiz.map((q,i)=>`<div><b>Q${i+1}</b><span>${esc(q.q)}</span><span class="o">${q.o.map(o=>`<span class="${isKo(o)?'kb':''}">${esc(o)}</span>`).join('')}</span></div>`).join('')}</div>`,'正しいものに○をつけよう');
   l.quiz.forEach((q,i)=>key.push(['Q'+(i+1),q.o[q.a]+' — '+q.e]));
   p2+=sec('5','今週の宿題',`<ul class="chk">${l.homework.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
   p2+=sec('6','音読チェック',`<div class="week">${['月','火','水','木','金','土','日'].map(d=>`<div class="h">${d}</div>`).join('')}${'<div class="c"></div>'.repeat(7)}</div>`,'音読したらシールか○を書こう');
@@ -159,40 +162,49 @@ function pagesHTML(l,d,t,parts){
     ?`<section class="page" lang="${t==='guide'?'ko':'ja'}" data-g="${l.no}"><div class="pin">${p}</div>${pfoot(l,d[1],(i+1)+'/'+parts.length,t==='guide')}</section>`
     :`<section class="page key" lang="ja" data-g="${l.no}"><div class="pin">${p.key}</div>${pfoot(l,d[1]+' 解答',(i+1)+'/'+parts.length)}</section>`).join('');
 }
-/* ---------- 페이지 채우기: 합칠 수 있는 페이지는 합치고, 남는 공간은 확대·쓰기 칸으로 채움 ---------- */
-const FIT={max:1.5,min:.8,gap:10};
+/* ---------- 쪽 맞추기: 한 회차의 문서는 모든 쪽이 같은 배율. 섹션을 순서대로 나눠 담고, 남는 높이는 쓰기 칸(.grow)에 준다 ---------- */
+const FIT={max:1.15,good:.95,min:.8,gap:10};
 function fitPages(root=document){
-  const pages=[...root.querySelectorAll('.pages .page')];if(!pages.length)return;
-  const avail=pg=>{const r=pg.getBoundingClientRect(),pf=pg.querySelector('.pf').getBoundingClientRect(),pin=pg.querySelector('.pin').getBoundingClientRect(),z=r.width/793.7;return pf.top-pin.top-FIT.gap*z};
-  const h=pg=>pg.querySelector('.pin').getBoundingClientRect().height;
-  const reset=pg=>{const pin=pg.querySelector('.pin');pin.style.zoom='';pin.style.width='';pg.querySelectorAll('.grow').forEach(g=>{if(g.dataset.h==null)g.dataset.h=g.style.height;g.style.height=g.dataset.h})};
-  pages.forEach(reset);
-  // 1) 같은 회차의 다음 페이지 섹션을 앞 페이지에 들어가는 만큼 끌어옴 (순서 유지)
-  const groups={};pages.forEach(pg=>(groups[pg.dataset.g]=groups[pg.dataset.g]||[]).push(pg));
-  Object.values(groups).forEach(gp=>{
-    for(let i=0;i<gp.length-1;i++){const a=gp[i],b=gp[i+1];if(a.classList.contains('key')||b.classList.contains('key'))continue;
-      const apin=a.querySelector('.pin'),bpin=b.querySelector('.pin'),av=avail(a);
-      for(;;){const c=[...bpin.children].find(x=>!x.classList.contains('ph'));if(!c)break;
-        apin.appendChild(c);if(h(a)>av/1.1){bpin.insertBefore(c,[...bpin.children].find(x=>!x.classList.contains('ph'))||null);break}}
-      // 두 페이지 높이가 비슷해지도록 앞 페이지 끝 섹션을 뒤로 돌려보냄
-      if([...bpin.children].some(x=>!x.classList.contains('ph')))for(;;){
-        const as=[...apin.children].filter(x=>!x.classList.contains('ph'));if(as.length<2)break;
-        const last=as[as.length-1],d0=Math.abs(h(a)-h(b));
-        bpin.insertBefore(last,[...bpin.children].find(x=>!x.classList.contains('ph'))||null);
-        if(h(b)>avail(b)/1.1||Math.abs(h(a)-h(b))>=d0){apin.appendChild(last);break}}
-      if(![...bpin.children].some(x=>!x.classList.contains('ph'))){b.remove();gp.splice(i+1,1);i--}}
-    gp.forEach((pg,i)=>{const pn=pg.querySelector('.pn');if(pn)pn.textContent=(i+1)+'/'+gp.length});
-  });
-  // 2) 페이지마다 가장 크게 들어가는 배율을 찾고, 남는 높이는 쓰기 칸(.grow)에 나눠 줌
-  root.querySelectorAll('.pages .page').forEach(pg=>{
-    const pin=pg.querySelector('.pin'),base=687.87,av=avail(pg);
-    const set=k=>{pin.style.zoom=k;pin.style.width=(base/k)+'px'};
-    let lo=FIT.min,hi=FIT.max;set(hi);if(h(pg)<=av)lo=hi;else for(let n=0;n<9;n++){const m=(lo+hi)/2;set(m);if(h(pg)<=av)lo=m;else hi=m}
-    set(lo);
-    const gs=[...pin.querySelectorAll('.grow')];if(!gs.length)return;
-    const left=av-h(pg);if(left<4)return;
-    const g0=gs[0],h0=g0.getBoundingClientRect().height,o0=g0.offsetHeight;g0.style.height=(o0+100)+'px';const per=(g0.getBoundingClientRect().height-h0)/100;g0.style.height=g0.dataset.h;
-    if(per>0)gs.forEach(g=>{g.style.height=(g.offsetHeight+left/gs.length/per-1)+'px'});
+  const groups={};root.querySelectorAll('.pages .page').forEach(pg=>(groups[pg.dataset.g]=groups[pg.dataset.g]||[]).push(pg));
+  const pinOf=pg=>pg.querySelector('.pin'),secsOf=pg=>[...pinOf(pg).children].filter(x=>!x.classList.contains('ph'));
+  const H=e=>e.getBoundingClientRect().height,zoom=(els,k)=>els.forEach(e=>e.style.zoom=k);
+  const unit=pg=>pg.getBoundingClientRect().width/793.7;
+  const avail=pg=>pg.querySelector('.pf').getBoundingClientRect().top-pinOf(pg).getBoundingClientRect().top-FIT.gap*unit(pg);
+  Object.values(groups).forEach(all=>{
+    const key=all.filter(p=>p.classList.contains('key')),gp=all.filter(p=>!p.classList.contains('key')),u=unit(all[0]),secs=gp.flatMap(secsOf);
+    secs.flatMap(s=>[...s.querySelectorAll('.boxes div')]).forEach(b=>b.style.minHeight='');
+    secs.flatMap(s=>[...s.querySelectorAll('.grow')]).forEach(g=>{if(g.dataset.h==null)g.dataset.h=g.style.height;g.style.height=g.dataset.h});
+    // 이어지는 쪽이 모자라면 하나 더 만들 수 있게 여벌을 둔다
+    if(gp.length>1){const x=gp.at(-1).cloneNode(true);secsOf(x).forEach(e=>e.remove());gp.at(-1).after(x);gp.push(x)}
+    const room=gp.map(pg=>avail(pg)-H(pg.querySelector('.ph'))-13*u);
+    secs.forEach(s=>pinOf(gp[0]).appendChild(s));
+    const grows=secs.map(s=>!!s.querySelector('.grow'));
+    // 배율 k 로 n 쪽에 나눠 담는 가장 고른 방법 (없으면 null)
+    const plan=(k,n)=>{zoom(secs,k);const hs=secs.map(H),gap=13*k*u;let best=null;
+      const go=(j,from,cuts,cost)=>{if(best&&cost>=best.cost)return;
+        if(j===n){if(from===secs.length)best={cuts,cost};return}
+        let used=-gap,g=false;
+        for(let to=from+1;to<=secs.length-(n-j-1);to++){used+=hs[to-1]+gap;g=g||grows[to-1];if(used>room[j])break;
+          const free=1-used/room[j];go(j+1,to,[...cuts,to],cost+free*free*(g?.5:1))}};
+      go(0,0,[],0);return best};
+    let pick=null;
+    for(let n=1;n<=Math.min(gp.length,secs.length);n++){
+      let lo=0,hi=FIT.max;if(plan(hi,n))lo=hi;else for(let i=0;i<8;i++){const m=((lo||FIT.min)+hi)/2;if(!lo&&plan(FIT.min,n))lo=FIT.min;else if(!lo)break;if(plan(m,n))lo=m;else hi=m}
+      if(lo&&(!pick||lo>pick.k))pick={n,k:lo};
+      if(lo>=FIT.good)break;
+    }
+    pick=pick||{n:gp.length,k:FIT.min};
+    const cuts=(plan(pick.k,pick.n)||{cuts:[...Array(pick.n-1).keys()].map(i=>i+1).concat(secs.length)}).cuts;
+    zoom(secs,pick.k);
+    gp.forEach((pg,j)=>{if(j>=pick.n)return pg.remove();secs.slice(j?cuts[j-1]:0,cuts[j]).forEach(s=>pinOf(pg).appendChild(s))});
+    const kept=gp.slice(0,pick.n);
+    kept.forEach(pg=>{const gs=[...pg.querySelectorAll('.grow')],left=avail(pg)-H(pinOf(pg));if(!gs.length){   // 쓰기 칸이 없는 쪽은 받아쓰기 상자를 키움
+        const bx=[...pg.querySelectorAll('.boxes div')];if(!bx.length)return;const rows=Math.ceil(bx.length/5),z=pick.k*u,add=Math.min(left/z/rows-1,bx[0].offsetHeight*.9);
+        if(add>4){const h0=Math.max(...bx.map(b=>b.offsetHeight));bx.forEach(b=>b.style.minHeight=h0+add+'px')}return}
+      if(left>4*u)gs.forEach(g=>{g.style.height=(g.offsetHeight+left/gs.length/(pick.k*u)-1)+'px'})});
+    // 해답은 같은 배율에서 시작해 넘칠 때만 줄임
+    key.forEach(pg=>{const s=secsOf(pg);let k=pick.k;zoom(s,k);while(H(pinOf(pg))>avail(pg)&&k>FIT.min){k-=.01;zoom(s,k)}});
+    [...kept,...key].forEach((pg,i,a)=>{pg.dataset.k=pick.k.toFixed(3);const pn=pg.querySelector('.pn');if(pn)pn.textContent=(i+1)+'/'+a.length});
   });
 }
 /* 글꼴은 shared/gg.css 가 불러온다. fonts.ready 는 아직 요청 전이면 바로 끝나므로, 문서에 쓰인 글자를 넘겨 필요한 조각을 직접 받은 뒤에 쪽을 맞춘다 */

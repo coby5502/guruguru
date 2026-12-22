@@ -37,7 +37,7 @@ const fit = async () => {
     for (let k = 0; k < 20; k++) { await printFonts(); if (plex()) break; await new Promise(f => setTimeout(f, 250)); }
     fitPages(); await document.fonts.ready;
     const ps = [...document.querySelectorAll('.page')];
-    return { n: ps.length, fonts: plex(), over: ps.filter(pg => pg.querySelector('.pin').getBoundingClientRect().bottom > pg.querySelector('.pf').getBoundingClientRect().top + 1).length, zoom: Math.min(...ps.map(pg => +pg.querySelector('.pin').style.zoom || 1)) };
+    return { n: ps.length, fonts: plex(), over: ps.filter(pg => pg.querySelector('.pin').getBoundingClientRect().bottom > pg.querySelector('.pf').getBoundingClientRect().top + 1).length, zoom: Math.min(...ps.map(pg => +pg.dataset.k || 1)) };
   });
   if (!r.n || !r.fonts) throw new Error(`${p.url()}: 쪽 ${r.n}, 글꼴 ${r.fonts}`);
   if (r.over) console.log(`! overflow ${p.url()} ${r.over}`);
@@ -55,4 +55,4 @@ if (bundles) for (let sn = 0; sn <= 6; sn++) if (!process.env.STEPS || process.e
 }
 await b.close(); server.close();
 console.log(`overflowing pages: ${over} · smallest scale ${small.toFixed(2)}`);
-if (over) process.exit(1);
+process.exit(over ? 1 : 0);   // 브라우저 연결이 남아 끝나지 않는 일이 있어 직접 끝냄
