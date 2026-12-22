@@ -69,3 +69,7 @@ audio{width:100%;min-width:220px;height:var(--gg-hit)}
 #cin textarea{flex:1;min-height:var(--gg-hit);height:var(--gg-hit);resize:none}
 .ko-rec[aria-pressed=true]{background:var(--gg-ng-s);color:var(--gg-ng)}
 tr:has(.ko-say) td{vertical-align:middle}
+
+/* 채팅: 대화가 길어도 상대 이름과 뒤로 가기가 보이게 */
+#chead{display:contents}
+#chead .gg-pagehead{position:sticky;top:0;z-index:5;background:var(--gg-bg);padding-block:var(--gg-2)}
