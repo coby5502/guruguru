@@ -34,11 +34,15 @@ jobs:
       - name: Install app dependencies (apps/*/app.json 의 install)
         run: |
           for d in apps/*/; do [ -f "$d/package-lock.json" ] && (cd "$d" && npm ci --no-audit --no-fund); done
+      - name: Install design system dependencies (design/)
+        run: npm --prefix design ci --no-audit --no-fund
       - name: Build (prod)
         run: node scripts/build.mjs --env=prod
       - name: Check
         run: node scripts/check.mjs
-      - name: Tests (API + apps)
+      - name: Tests (API + design + apps)
         run: node scripts/test.mjs
+      - name: Storybook
+        run: npm run storybook:build
       - name: Build (dev)
         run: node scripts/build.mjs --env=dev && node scripts/check.mjs

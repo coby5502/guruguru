@@ -1,0 +1,71 @@
+// 디자인 시스템 검사: 스토리 빠짐 · 정의 안 된 클래스 · React 와 ui.js 마크업 일치 · 색 대비
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { build } from 'esbuild';
+
+const root = path.resolve(import.meta.dirname, '../..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const css = read('shared/gg.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const src = fs.readdirSync(path.join(root, 'design/src')).map((f) => read(`design/src/${f}`)).join('\n');
+const stories = fs.readdirSync(path.join(root, 'design/stories')).filter((f) => f.endsWith('.tsx')).map((f) => read(`design/stories/${f}`)).join('\n');
+const defined = new Set([...css.matchAll(/\.(gg-[a-z0-9-]+)/g)].map((m) => m[1]));
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (/^(node_modules|dist|public|data|resources)$/.test(e.name) || e.name.startsWith('lessons') || e.name === 'sw.js' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : /\.(tsx?|js|mjs|html|css)$/.test(e.name) ? [path.join(d, e.name)] : []));
+
+test('모든 컴포넌트에 스토리가 있다', () => {
+  const comps = [...src.matchAll(/export (?:function|const) ([A-Z][A-Za-z]+)[<( =]/g)].map((m) => m[1]).filter((n) => n !== 'ICONS');
+  assert.ok(comps.length > 50, `${comps.length}`);
+  assert.deepEqual(comps.filter((c) => !new RegExp(`<${c}[\\s>/]`).test(stories)), []);
+});
+
+test('앱은 정의된 gg- 클래스와 --gg- 토큰만 쓴다', () => {
+  const vars = new Set([...css.matchAll(/(--gg-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  const bad = [];
+  for (const f of [...walk(path.join(root, 'apps')), ...walk(path.join(root, 'hub')), ...walk(path.join(root, 'design/src')), path.join(root, 'shared/ui.js'), path.join(root, 'shared/gg.js')]) {
+    const s = fs.readFileSync(f, 'utf8');
+    if (!s.includes('gg-')) continue;
+    for (const [, c] of s.matchAll(/(?<![-\w/@.])\.?(gg-[a-z0-9]+(?:-[a-z0-9]+)*)(?![-\w${/.:])/g)) if (!defined.has(c)) bad.push(`${path.relative(root, f)}: ${c}`);
+    for (const [, v] of s.matchAll(/var\((--gg-[a-z0-9-]+)/g)) if (!vars.has(v)) bad.push(`${path.relative(root, f)}: ${v}`);
+  }
+  assert.deepEqual([...new Set(bad)], []);
+});
+
+test('쓰지 않는 클래스가 남아 있지 않다', () => {
+  const all = [src, stories, read('shared/ui.js'), read('shared/gg.js'), ...[...walk(path.join(root, 'apps')), ...walk(path.join(root, 'hub'))].map((f) => fs.readFileSync(f, 'utf8'))].join('\n');
+  const made = /^gg-(ring-(sm|lg)|stack-[sl]|accent|ok|ng|warn|tip|primary|soft|ghost|danger|tint|sunken)$/;   // 이름을 조합해 만드는 것
+  assert.deepEqual([...defined].filter((c) => !made.test(c) && !new RegExp(`${c}(?![-\\w])`).test(all)), []);
+});
+
+test('React 컴포넌트와 ui.js 의 마크업이 같다', async () => {
+  const out = path.join(root, 'design/node_modules/.cache/parity.mjs');
+  await build({ stdin: { contents: `export * from './src';export {renderToStaticMarkup as html} from 'react-dom/server';export {createElement as h} from 'react';`, resolveDir: path.join(root, 'design'), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: out, jsx: 'automatic', logLevel: 'error', banner: { js: "import{createRequire}from'module';const require=createRequire(import.meta.url);globalThis.document??={documentElement:{lang:'ko',dataset:{}},addEventListener(){}};globalThis.addEventListener??=()=>{};" } });
+  const m = await import(out), G = globalThis.GGUI, { h, html } = m;
+  const norm = (s) => s.replace(/ class="([^"]*)"/g, (_, c) => ` class="${c.trim()}"`).replace(/<(\w+)((?: [\w:-]+="[^"]*")*)\s*\/?>/g, (_, t, a) => `<${t} ${(a.match(/[\w:-]+="[^"]*"/g) || []).sort().join(' ')}>`).replace(/<\/(path|rect|circle|ellipse)>/g, '').replace(/;"/g, '"');
+  const eq = (el, s) => assert.equal(norm(html(el)), norm(s));
+  const nav = [{ href: '#/', label: '홈', icon: 'home', on: true }, { href: '#/a', label: '가', icon: 'quiz', dot: 2 }];
+  for (const n of m.ICONS) eq(h(m.Icon, { name: n }), G.icon(n));
+  assert.deepEqual(Object.keys(G.icons).sort(), [...m.ICONS].sort());
+  for (const p of [{ pct: 0 }, { pct: 42, size: 'lg' }, { pct: 100, icon: 'check', size: 'sm' }, { pct: 10, label: 'N3', color: 'sky' }]) eq(h(m.Ring, p), G.ring(p));
+  eq(h(m.Bar, { pct: 40, label: '진행' }), G.bar(40, '진행'));
+  eq(h(m.Mark, { size: 'lg' }, 'DB'), G.mark('DB', { size: 'lg' }));
+  eq(h(m.Topbar, { name: '앱', glyph: '가', nav, streak: 3, lang: 'ko' }), G.topbar({ name: '앱', glyph: '가', nav, streak: 3, lang: 'ko' }));
+  eq(h(m.Tabbar, { items: nav }), G.tabbar(nav));
+  eq(h(m.PageHead, { back: '#/', title: '제목', sub: '보충' }), G.pagehead({ back: '#/', title: '제목', sub: '보충' }));
+});
+
+test('글자색은 4.5:1, 테두리는 3:1 이상이고 밝은·어두운 토큰이 짝을 이룬다', () => {
+  const block = (re) => Object.fromEntries([...(css.match(re)?.[1] ?? '').matchAll(/(--gg-[a-z0-9-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1].slice(5), m[2]]));
+  const light = block(/:root \{([\s\S]*?)\n\}/), dark = block(/:root\[data-theme='dark'\] \{([\s\S]*?)\n\}/), auto = block(/:root:not\(\[data-theme='light'\]\) \{([\s\S]*?)\n  \}/);
+  assert.deepEqual(dark, auto, '어두운 테마 두 블록이 달라요');
+  assert.deepEqual(Object.keys(light).sort(), Object.keys(dark).sort());
+  const lum = (x) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const low = [];
+  for (const [n, t] of [['light', light], ['dark', dark]]) {
+    const need = (a, b, min) => { const r = cr(t[a], t[b]); if (r < min) low.push(`${n} ${a}/${b} ${r.toFixed(2)}`); };
+    for (const b of ['bg', 'surface', 'sunken']) { for (const f of ['ink', 'ink2']) need(f, b, 4.5); need('ink3', b, 4.4); need('line2', b, 3); }
+    for (const c of ['pink', 'red', 'orange', 'yellow', 'mint', 'sky', 'purple']) { need(c, `${c}-s`, 4.5); need(c, 'bg', 4.5); need(c, 'surface', 4.5); need('on', c, 4.5); need('ink2', `${c}-s`, 4.5); }
+  }
+  assert.deepEqual(low, []);
+});

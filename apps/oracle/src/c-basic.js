@@ -1,8 +1,8 @@
 /* ===== 커리큘럼 1: 입문 + OCA SQL (1Z0-071 범위) ===== */
 var LEVELS = [
   { id: 'base', name: '입문', badge: 'START', exam: '왕초보 기초', desc: 'DB가 뭔지, 표를 어떻게 읽는지, 첫 SELECT까지.' },
-  { id: 'sql', name: 'OCA · SQL', badge: '1Z0-071', exam: 'Oracle Database SQL Associate', desc: '시험의 기반이 되는 Oracle SQL 전 범위. 실제 쿼리를 쳐 보며 익힙니다.' },
-  { id: 'dba', name: 'OCA · DBA', badge: '1Z0-182', exam: 'Oracle AI Database Administration Associate', desc: '아키텍처, 인스턴스, 사용자, 저장 구조, PDB. DBA의 기본기.' },
+  { id: 'sql', name: 'OCA SQL', badge: '1Z0-071', exam: 'Oracle Database SQL Associate', desc: '시험의 기반이 되는 Oracle SQL 전 범위. 실제 쿼리를 쳐 보며 익힙니다.' },
+  { id: 'dba', name: 'OCA DBA', badge: '1Z0-182', exam: 'Oracle AI Database Administration Associate', desc: '아키텍처, 인스턴스, 사용자, 저장 구조, PDB. DBA의 기본기.' },
   { id: 'ocp', name: 'OCP', badge: '1Z0-183', exam: 'Oracle AI Database Administration Professional', desc: '멀티테넌트, 백업·복구, 성능 튜닝, 패치·업그레이드, 23ai 신기능.' },
   { id: 'ocm', name: 'OCM', badge: '19c 실기', exam: 'Oracle Database 19c Certified Master', desc: '2일 실기 시험. 장애 상황 시나리오와 작업 순서를 몸에 익힙니다.' }
 ];

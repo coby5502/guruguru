@@ -11,7 +11,7 @@ const errs = [];
 const must = f => { if (!fs.existsSync(path.join(dist, f))) errs.push(`missing: dist/${f}`); };
 const apps = loadApps();
 
-['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'terms.html', 'shared/gg.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png'].forEach(must);
+['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'terms.html', 'shared/gg.js', 'shared/gg.css', 'shared/ui.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png'].forEach(must);
 const syntax = (label, code) => { try { new vm.Script(code); } catch (e) { errs.push(`${label} syntax: ${e.message}`); } };
 if (fs.existsSync(path.join(dist, 'index.html'))) {
   const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
@@ -19,7 +19,7 @@ if (fs.existsSync(path.join(dist, 'index.html'))) {
   [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m, i) => syntax(`hub script #${i + 1}`, m[1]));
   for (const a of apps) if (!html.includes(`"/${a.id}/"`)) errs.push(`hub: ${a.id} 가 목록에 없음`);
 }
-for (const f of ['sw.js', 'shared/gg.js']) if (fs.existsSync(path.join(dist, f))) syntax(f, fs.readFileSync(path.join(dist, f), 'utf8'));
+for (const f of ['sw.js', 'shared/gg.js', 'shared/ui.js']) if (fs.existsSync(path.join(dist, f))) syntax(f, fs.readFileSync(path.join(dist, f), 'utf8'));
 if (fs.existsSync(path.join(dist, 'sw.js')) && /__(VERSION|SHELL)__/.test(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'))) errs.push('sw.js: unreplaced placeholder');
 try { JSON.parse(fs.readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8')); } catch (e) { errs.push(`manifest JSON: ${e.message}`); }
 
@@ -28,6 +28,10 @@ for (const a of apps) {
   const html = fs.existsSync(path.join(dist, a.id, 'index.html')) ? fs.readFileSync(path.join(dist, a.id, 'index.html'), 'utf8') : '';
   if (html && !/<meta name="build"/.test(html)) errs.push(`${a.id}: build meta 없음`);
   if (html && !html.includes('/shared/gg.js') && !a.ownAuth) errs.push(`${a.id}: /shared/gg.js 를 불러오지 않음 (계정 동기화)`);
+  // 모든 앱은 같은 디자인 시스템을 씀 (design/ 의 Storybook 참고)
+  if (html && !html.includes('/shared/gg.css')) errs.push(`${a.id}: /shared/gg.css 를 불러오지 않음 (디자인 시스템)`);
+  if (html && !html.includes('/shared/ui.js')) errs.push(`${a.id}: /shared/ui.js 를 불러오지 않음 (상단 바·탭)`);
+  if (html && !html.includes(`data-app="${a.id}"`)) errs.push(`${a.id}: <html data-app="${a.id}"> 가 없음 (강조색)`);
   for (const r of Object.keys(a.redirects || {})) must(`${r}/index.html`);
   if (a.check) {
     try { execSync(a.check, { cwd: a.dir, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, OUT_DIR: path.join(dist, a.id) } }); console.log(`✓ ${a.id}: ${a.check}`); }

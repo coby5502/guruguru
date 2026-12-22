@@ -15,7 +15,7 @@ feature/xxx ──PR──▶ develop ──(자동)──▶ dev.guruguru.app
                        └──PR (Merge commit)──▶ main ──(자동)──▶ guruguru.app
 ```
 
-- PR 마다 **CI**(`ci` 체크: 전체 빌드 + 검사 + API·앱 테스트)가 돌고, 통과해야 main 에 머지할 수 있어요.
+- PR 마다 **CI**(`ci` 체크: 전체 빌드 + 검사 + API·디자인·앱 테스트 + Storybook 빌드)가 돌고, 통과해야 main 에 머지할 수 있어요.
 - develop → main 은 **Create a merge commit** 으로 머지하세요. develop 히스토리를 유지해야 자동 동기화가 깔끔해요.
 - 배포는 `dist/`(허브 + 모든 앱) 전체를 서버 사이트 폴더에 rsync 해요. 배포 후 스모크 테스트를 돌려요:
   - 허브와 모든 앱이 새 빌드(`<meta name="build">`)를 내보내는지
@@ -49,6 +49,11 @@ cd apps/japanese && npm run dev                 # 앱 하나만 개발 서버로
 ### Oracle (`apps/oracle`)
 
 - 코스: `src/c-*.js`. `npm test` 로 모든 쿼리 퀴즈의 모범 답안이 채점기를 통과하는지 검사해요.
+
+### JLPT · 한자 · AWS (`apps/jlpt`, `apps/kanji`, `apps/aws`)
+
+- React + Vite. 부품은 `design/src`(`@gg`)에서 가져와요. 큰 데이터는 `public/` 의 JSON 이라 필요한 만큼만 받아요.
+- JLPT 청해 음원이 약 383MB 예요. 저장소, 빌드, 첫 배포 시간이 그만큼 늘어요.
 
 ## 서버
 

@@ -1,13 +1,13 @@
 {
  "name": "ぐるぐる guruguru",
  "short_name": "ぐるぐる",
- "description": "ハングルゼロからTOPIK 6級まで。進化するぐるぐると一緒に学ぶ韓国語。",
+ "description": "ハングルゼロからTOPIK 6級まで。音声、単語カード、クイズで学ぶ韓国語。",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#faf6f0",
- "theme_color": "#fbe29a",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "lang": "ja",
  "icons": [
   {

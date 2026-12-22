@@ -19,8 +19,8 @@
   var listeners = [], ACFG = null, ready;
   var GG = { me: null };
 
-  function api(m, p, body) {
-    return fetch('/api' + p, { method: m, credentials: 'same-origin', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+  function api(m, p, body, keep) {
+    return fetch('/api' + p, { method: m, keepalive: !!keep, credentials: 'same-origin', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) {
         var isJson = /json/.test(r.headers.get('content-type') || '');
         return (isJson ? r.json().catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
@@ -77,17 +77,21 @@
         lastPushed = js;
       }).catch(function () {}).then(function () { busy = false; });
     }
-    function push() {
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        var d = h.get(), js = JSON.stringify(d), sum = summary(d);
-        if (!GG.me || busy || js === lastPushed) return;
-        api('PUT', '/progress/' + app, { data: d, summary: sum }).then(function () { lastPushed = js; }, function () {});
-      }, 2500);
+    // leaving: 화면을 떠나는 중. keepalive 요청은 브라우저가 64KB 로 제한
+    function flush(leaving) {
+      clearTimeout(timer); timer = 0;
+      var d = h.get(), js = JSON.stringify(d);
+      if (!GG.me || js === lastPushed) return;
+      if (busy) { if (!leaving) timer = setTimeout(flush, 2500); return; }
+      var body = { data: d, summary: summary(d) };
+      api('PUT', '/progress/' + app, body, leaving === true && new Blob([JSON.stringify(body)]).size < 60000).then(function () { lastPushed = js; }, function () {});
     }
+    // 요약은 바로 적어 둠: 풀고 곧장 허브로 돌아가도 진도가 보이게
+    function push() { summary(h.get()); clearTimeout(timer); timer = setTimeout(flush, 2500); }
     ready.then(function () { summary(h.get()); return pull(); });
     GG.onChange(function (u) { if (u) pull(); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - lastPull > 20000) pull(); });
+    window.addEventListener('pagehide', function () { if (timer) flush(true); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { if (timer) flush(true); } else if (Date.now() - lastPull > 20000) pull(); });
     return { push: push, pull: pull };
   };
 
@@ -124,16 +128,13 @@
       g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(300, el.clientWidth || 300), locale: opt.lang || 'ko' });
     });
   };
-  /* ---------- 공통 UI ---------- */
-  var GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>';
+  /* ---------- 계정 한 줄 ---------- */
   var UI = {
-    ja: { hub: 'アプリ一覧', hubA: 'ぐるぐる アプリ一覧へ', in: function (n) { return n + 'さん'; }, inS: '学習記録をアカウントに同期しています', out: 'ログインすると、記録がどの端末でもつづきます', outS: 'ひとつのアカウントで全アプリの記録を管理', login: 'ログイン', acct: 'アカウント' },
-    ko: { hub: '앱 목록', hubA: 'ぐるぐる 앱 목록으로', in: function (n) { return n + ' 님'; }, inS: '학습 기록을 계정에 동기화하고 있어요', out: '로그인하면 기록이 모든 기기에 이어져요', outS: '계정 하나로 모든 앱의 기록을 관리해요', login: '로그인', acct: '계정' }
+    ja: { in: function (n) { return n + 'さん'; }, inS: '学習記録をアカウントに同期しています', out: 'ログインすると、記録がどの端末でもつづきます', outS: 'ひとつのアカウントで全アプリの記録を管理', login: 'ログイン', acct: 'アカウント' },
+    ko: { in: function (n) { return n + ' 님'; }, inS: '학습 기록을 계정에 동기화하고 있어요', out: '로그인하면 기록이 모든 기기에 이어져요', outS: '계정 하나로 모든 앱의 기록을 관리해요', login: '로그인', acct: '계정' }
   };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  /** 허브로 가는 버튼 HTML (모양은 /shared/gg.css 의 .gg-hub) */
-  GG.hubButton = function (lang) { var t = UI[lang] || UI.ko; return '<a class="gg-hub" href="/" aria-label="' + t.hubA + '" title="' + t.hubA + '">' + GRID + '<span>' + t.hub + '</span></a>'; };
-  /** 계정 상태 한 줄을 el 에 그리고 로그인 상태가 바뀌면 다시 그림. 백엔드가 없으면 숨김 */
+  /** 계정 상태 한 줄을 el 에 그리고 로그인 상태가 바뀌면 다시 그림. 백엔드가 없으면 숨김 (모양: gg.css 의 .gg-acct) */
   GG.mountAccount = function (el, opt) {
     var t = UI[(opt && opt.lang) || 'ko'] || UI.ko, auth = !!GG.me;
     el.classList.add('gg-acct');
@@ -141,9 +142,9 @@
       var u = GG.me;
       el.hidden = !auth;
       el.innerHTML = u
-        ? (u.picture ? '<img class="gg-pic" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="gg-pic">' + esc((u.name || '?')[0]) + '</span>') +
-          '<div class="gg-txt"><b>' + esc(t.in(u.name || '')) + '</b><small>' + t.inS + '</small></div><a href="/">' + t.acct + '</a>'
-        : '<div class="gg-txt"><b>' + t.out + '</b><small>' + t.outS + '</small></div><a href="/">' + t.login + '</a>';
+        ? (u.picture ? '<img class="gg-avatar" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="gg-avatar">' + esc((u.name || '?')[0]) + '</span>') +
+          '<div class="gg-txt"><b>' + esc(t.in(u.name || '')) + '</b><small>' + t.inS + '</small></div><a class="gg-btn gg-sm" href="/">' + t.acct + '</a>'
+        : '<div class="gg-txt"><b>' + t.out + '</b><small>' + t.outS + '</small></div><a class="gg-btn gg-sm" href="/">' + t.login + '</a>';
     }
     paint();
     ready.then(function (r) { auth = r.auth; paint(); });

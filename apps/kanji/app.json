@@ -1,0 +1,15 @@
+{
+  "id": "kanji",
+  "category": "lang",
+  "order": 40,
+  "name": { "ja": "漢字", "ko": "한자" },
+  "title": { "ja": "漢検10級から1級まで", "ko": "한자검정 10급부터 1급까지" },
+  "desc": { "ja": "漢検とJLPTの漢字6,053字。筆順、書き取り、間隔をあけた復習、練習問題", "ko": "한자검정과 JLPT 한자 6,053자. 획순, 쓰기, 간격 반복 복습, 연습 문제" },
+  "audience": { "ja": "日本語と韓国語で学ぶ", "ko": "한국어와 일본어로 배워요" },
+  "glyph": "漢",
+  "color": "red",
+  "install": "npm ci --no-audit --no-fund",
+  "build": "npm run build",
+  "check": "npm run typecheck",
+  "test": "npm test"
+}

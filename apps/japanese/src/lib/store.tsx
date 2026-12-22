@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { gg, type SyncHandle } from './gg';
+import { bump, liveStreak, mergeStreak } from '@gg';
 import { levels } from '../data';
 
 export type Progress = {
@@ -50,22 +50,16 @@ function save(key: string, value: unknown) {
   }
 }
 
-const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+/** 예전 기록의 날짜는 2025-1-5 처럼 0 이 없음 → 비교할 수 있게 맞춤 */
+const pad = (s: Progress['streak']) => ({ ...s, last: s.last.split('-').map((x) => x.padStart(2, '0')).join('-') });
+const bumpStreak = (s: Progress['streak']) => bump(pad(s));
 
-function bumpStreak(s: Progress['streak']): Progress['streak'] {
-  const today = dayKey(new Date());
-  if (s.last === today) return s;
-  const y = new Date();
-  y.setDate(y.getDate() - 1);
-  return { last: today, count: s.last === dayKey(y) ? s.count + 1 : 1 };
-}
+type SyncHandle = { push(): void };
+type GG = { sync(app: string, h: { get(): unknown; merge(a: unknown, b: unknown): unknown; apply(d: unknown): void; summary(d: unknown): { done: number; total: number; xp?: number; streak?: number } }): SyncHandle };
+const gg = () => (window as unknown as { GG?: GG }).GG;
 
 /** 두 기기의 진도를 합침: 완료·점수·XP 는 더 많은 쪽, 오답·북마크·마지막 레슨은 나중에 바꾼 쪽 */
 type Synced = Progress & { t?: number };
-const dayNum = (k: string) => {
-  const [y, m, d] = k.split('-').map(Number);
-  return k ? new Date(y, m - 1, d).getTime() : 0;
-};
 export function mergeProgress(a: Synced, b: Partial<Synced>): Synced {
   const r: Synced = { ...emptyProgress, ...b };
   const newer = (r.t ?? 0) > (a.t ?? 0) ? r : a;
@@ -73,8 +67,7 @@ export function mergeProgress(a: Synced, b: Partial<Synced>): Synced {
   for (const [k, v] of Object.entries(a.done)) done[k] = done[k] ? Math.min(done[k], v) : v;
   const best = { ...r.best };
   for (const [k, v] of Object.entries(a.best)) best[k] = Math.max(best[k] ?? 0, v);
-  const sa = a.streak, sb = r.streak;
-  const streak = sa.last === sb.last ? { last: sa.last, count: Math.max(sa.count, sb.count) } : dayNum(sa.last) > dayNum(sb.last) ? sa : sb;
+  const streak = mergeStreak(pad(a.streak), pad(r.streak));
   return {
     done, best, streak,
     wrong: newer.wrong, bookmarks: newer.bookmarks, lastLesson: newer.lastLesson,
@@ -121,7 +114,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       summary: (d) => {
         const p = d as Synced;
-        return { done: Object.keys(p.done).length, total: TOTAL_LESSONS, xp: p.xp, streak: p.streak.count };
+        return { done: Object.keys(p.done).length, total: TOTAL_LESSONS, xp: p.xp, streak: liveStreak(pad(p.streak)) };
       },
     }) ?? null;
   }, []);
@@ -137,7 +130,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [progress]);
   useEffect(() => {
     save(SKEY, settings);
-    document.documentElement.classList.toggle('no-furi', !settings.furigana);
+    document.documentElement.classList.toggle('gg-no-furi', !settings.furigana);
   }, [settings]);
 
   const setSettings = useCallback((patch: Partial<Settings>) => setSettingsState((s) => ({ ...s, ...patch })), []);
@@ -187,7 +180,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => setProgress(emptyProgress), []);
 
   const value = useMemo(
-    () => ({ progress, settings, setSettings, setDone, visit, recordQuiz, toggleBookmark, reset }),
+    () => ({ progress: { ...progress, streak: { ...progress.streak, count: liveStreak(pad(progress.streak)) } }, settings, setSettings, setDone, visit, recordQuiz, toggleBookmark, reset }),
     [progress, settings, setSettings, setDone, visit, recordQuiz, toggleBookmark, reset],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

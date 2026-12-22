@@ -1,74 +1,21 @@
-import { Link, useParams } from 'react-router-dom';
+import { Button, Buttons, Main, PageHead, Ring, Section } from '@gg';
 import { levelMap } from '../data';
 import { useStore } from '../lib/store';
-import { Jp } from '../lib/text';
-import { LevelBadge, levelProgress } from '../components/LevelCard';
-import { Icon } from '../components/Icon';
-import { NotFound } from './NotFound';
+import { LessonList, NotFound, levelProgress } from '../components/Bits';
 import { LevelPdfLinks } from '../components/PdfLinks';
 
-export function LevelPage() {
-  const { levelId = '' } = useParams();
+export function LevelPage({ id }: { id: string }) {
   const { progress } = useStore();
-  const level = levelMap[levelId];
+  const level = levelMap[id];
   if (!level) return <NotFound />;
-  const p = levelProgress(level, progress.done);
-
+  const p = levelProgress(level, progress.done), next = level.lessons.find((l) => !progress.done[l.id]);
   return (
-    <div className="level-page">
-      <Link to="/" className="back">
-        <Icon name="arrowLeft" size={16} /> 홈
-      </Link>
-      <section className="card level-hero" style={{ ['--accent' as string]: level.color }}>
-        <div className="row gap center-v">
-          <LevelBadge level={level} size="lg" />
-          {level.subtitle !== level.badge && <span className="jp muted">{level.subtitle}</span>}
-        </div>
-        <h1>{level.title}</h1>
-        <p>{level.description}</p>
-        <div className="hero-progress">
-          <div className="progress">
-            <div className="progress-bar" style={{ width: `${p.pct}%` }} />
-          </div>
-          <span>
-            {p.n}/{p.total}
-          </span>
-        </div>
-      </section>
-
-      <div className="row gap wrap actions">
-        <Link to={`/quiz?level=${level.id}`} className="btn btn-primary">
-          코스 종합 퀴즈
-        </Link>
-      </div>
-
-      <section className="card pdf-box" style={{ ['--accent' as string]: level.color }}>
-        <h2 className="card-title">PDF 학습지</h2>
-        <LevelPdfLinks level={level} />
-      </section>
-
-      <ol className="lesson-list">
-        {level.lessons.map((l, i) => {
-          const done = !!progress.done[l.id];
-          const best = progress.best[l.id];
-          return (
-            <li key={l.id}>
-              <Link to={`/lesson/${l.id}`} className={`card lesson-row ${done ? 'done' : ''}`}>
-                <span className="lesson-no" style={{ background: done ? level.color : undefined }}>
-                  {done ? <Icon name="check" size={16} /> : i + 1}
-                </span>
-                <span className="lesson-main">
-                  <span className="lesson-title">{l.title}</span>
-                  <Jp text={l.pattern} className="lesson-pattern" />
-                </span>
-                {best !== undefined && <span className="best">{best}%</span>}
-                {progress.bookmarks.includes(l.id) && <Icon name="star" size={16} filled className="star" />}
-                <Icon name="chevron" size={18} className="chev" />
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <Main read>
+      <PageHead back="#/" title={level.title} sub={`${p.total}개 중 ${p.n}개 완료`} end={<Ring pct={p.pct} label={level.badge} aria={`${p.pct}%`} />} />
+      <p className="gg-muted">{level.description}</p>
+      <Section><Buttons>{next && <Button variant="primary" href={`#/lesson/${next.id}`}>{p.n ? '이어서 하기' : '첫 레슨 시작'}</Button>}<Button href={`#/quiz?level=${level.id}`}>코스 퀴즈</Button></Buttons></Section>
+      <Section title="레슨" note={p.total}><LessonList numbered items={level.lessons.map((lesson, index) => ({ lesson, level, index }))} /></Section>
+      <Section title="PDF 학습지"><LevelPdfLinks level={level} /></Section>
+    </Main>
   );
 }

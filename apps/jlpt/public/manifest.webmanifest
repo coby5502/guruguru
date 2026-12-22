@@ -1,0 +1,16 @@
+{
+  "name": "JLPT 준비 | ぐるぐる",
+  "short_name": "JLPT 준비",
+  "description": "N3부터 N1까지 기출문제와 청해, 단어, 문법, 한자를 한국어 해설로 공부해요",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

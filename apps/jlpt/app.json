@@ -1,0 +1,15 @@
+{
+  "id": "jlpt",
+  "category": "lang",
+  "order": 30,
+  "name": { "ja": "JLPT 対策", "ko": "JLPT 준비" },
+  "title": { "ja": "N3からN1まで、過去問と聴解", "ko": "N3부터 N1까지, 기출과 청해" },
+  "desc": { "ja": "38回分の過去問と聴解音声、テーマ別単語、文法、漢字の書き順、15,000語の辞書", "ko": "기출 38회와 청해 음원, 주제별 단어, 문법, 한자 획순, 1만 5천 단어 사전" },
+  "audience": { "ja": "韓国語で学ぶ", "ko": "한국어로 배워요" },
+  "glyph": "試",
+  "color": "orange",
+  "install": "npm ci --no-audit --no-fund",
+  "build": "npm run build",
+  "check": "npm run typecheck",
+  "test": "node --test test/*.test.mjs"
+}
