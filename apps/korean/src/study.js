@@ -133,7 +133,7 @@ function tiles(Lf,map){Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/
 const pinIcon=Lf=>Lf.divIcon({className:'ko-pin',html:ic('flag'),iconSize:[32,32],iconAnchor:[8,30]});
 async function miniMap(el,places){
   if(!el||!places.length)return;try{const Lf=await loadLeaflet();if(!el.isConnected)return;const map=Lf.map(el,{scrollWheelZoom:false,attributionControl:true});tiles(Lf,map);
-    const ms=places.map(p=>Lf.marker([p.lat,p.lng],{icon:pinIcon(Lf)}).addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.addr||'')}<br><a href="${gmap(p)}" target="_blank" rel="noopener">Google Maps</a>`));
+    const ms=places.map(p=>Lf.marker([p.lat,p.lng],{icon:pinIcon(Lf),title:p.name}).addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.addr||'')}<br><a href="${gmap(p)}" target="_blank" rel="noopener">Google Maps</a>`));
     if(ms.length===1)map.setView([places[0].lat,places[0].lng],15);else map.fitBounds(Lf.latLngBounds(places.map(p=>[p.lat,p.lng])).pad(.25))}
   catch(e){el.innerHTML=`<p class="gg-caption">${PX().far}</p>`}
 }
@@ -148,7 +148,7 @@ function pickPlace(start){return new Promise(async resolve=>{
   const nm=ov.querySelector('[data-n]'),ad=ov.querySelector('[data-a]'),ok=ov.querySelector('[data-ok]'),rs=ov.querySelector('[data-r]');
   const upd=()=>{ok.disabled=!(sel&&nm.value.trim());ad.textContent=sel&&sel.addr?sel.addr:''};nm.oninput=upd;
   const place=(lat,lng,name,addr,zoom)=>{sel={lat,lng,name:name||nm.value,addr:addr||''};if(name&&!nm.value)nm.value=name.slice(0,60);
-    if(map){if(mk)mk.setLatLng([lat,lng]);else mk=Lf.marker([lat,lng],{icon:pinIcon(Lf),draggable:true}).addTo(map).on('dragend',e=>{const p=e.target.getLatLng();reverse(p.lat,p.lng)});map.setView([lat,lng],zoom||Math.max(map.getZoom(),16))}upd()};
+    if(map){if(mk)mk.setLatLng([lat,lng]);else mk=Lf.marker([lat,lng],{icon:pinIcon(Lf),draggable:true,title:tr('고른 장소','選んだ場所')}).addTo(map).on('dragend',e=>{const p=e.target.getLatLng();reverse(p.lat,p.lng)});map.setView([lat,lng],zoom||Math.max(map.getZoom(),16))}upd()};
   const nomi=async(path,qs)=>{const r=await fetch(`https://nominatim.openstreetmap.org/${path}?format=jsonv2&accept-language=${LANG==='ko'?'ko,ja':'ja'}&${qs}`);return r.json()};
   const reverse=async(lat,lng)=>{sel={...(sel||{}),lat,lng};upd();try{const j=await nomi('reverse',`lat=${lat}&lon=${lng}&zoom=18`);sel.addr=j.display_name||'';if(!nm.value&&j.name)nm.value=j.name.slice(0,60);upd()}catch(e){}};
   ov.querySelector('[data-f]').onsubmit=async e=>{e.preventDefault();const v=e.target.q.value.trim();if(!v)return;rs.innerHTML=spin();

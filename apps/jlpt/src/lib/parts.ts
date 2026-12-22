@@ -61,7 +61,7 @@ export const partName = (c: string) => PARTS[c]?.[0] ?? '';
 export const partFull = (c: string) => (c[0] === 'l' ? `청해 ${partName(c)}` : partName(c));
 
 export const lvOf = (paper: string) => paper.slice(0, 2) as Lv;
-export const paperOf = (id: string) => index[lvOf(id)]?.papers.find((p) => p.id === id);
+export const paperOf = (id?: string) => (id ? index[lvOf(id)]?.papers.find((p) => p.id === id) : undefined);
 export type Range = { c: string; from: number; n: number };
 /** 회차의 영역별 문항 범위. 문항 번호는 회차 안에서 0부터 */
 export function ranges(p: Paper): Range[] { let at = 0; return p.parts.map(([c, n]) => { const r = { c, from: at, n }; at += n; return r; }); }

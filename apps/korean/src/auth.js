@@ -6,7 +6,7 @@ const AT={
 ja:{me:'マイ',loginT:'ようこそ！',loginP:'Googleアカウントでログインすると、<br>あなたに合った画面で学べます。',loginErr:'ログインできませんでした。もう一度お試しください。',loginNote:'ログインすると利用規約とプライバシーに同意したものとみなします。登録するのは名前・メール・プロフィールだけです。',
  obT:'はじめに教えてください',obP:'あとからマイページで変更できます。',name:'表示名',namePh:'例）はな',role:'あなたは？',student:'学生',studentS:'韓国語を勉強する',teacher:'先生',teacherS:'授業をする',
  level:'いまのレベル',levels:{zero:'はじめて',hangul:'ハングルは読める',beginner:'初級',intermediate:'中級',advanced:'上級'},goal:'学ぶ目的（任意）',goalPh:'例）旅行、ドラマ、TOPIK',bio:'ひとこと紹介（任意）',bioPh:'例）福岡で韓国語を教えています',
- lang:'表示言語',save:'はじめる',saveE:'保存',saving:'保存中…',teacherNote:'先生は管理者の承認後に授業資料（교사용 지도안）が開きます。承認までは学生画面です。',
+ lang:'表示言語',save:'はじめる',saveE:'保存',saving:'保存中…',teacherNote:'先生は管理者の承認後に授業資料（教師用指導案）が開きます。承認までは学生画面です。',
  rejected:'先生の申請は承認されませんでした',
  
  profile:'プロフィール',edit:'編集',logout:'ログアウト',del:'アカウント削除',admin:'先生の承認',roleBadge:{student:'学生',teacher:'先生',pending:'承認待ち',approved:'承認済み',rejected:'不承認',admin:'管理者'},
