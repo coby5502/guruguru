@@ -28,7 +28,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment:
       name: ${{ github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'development') }}
       url: ${{ (github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'development')) == 'production' && 'https://guruguru.app' || 'https://dev.guruguru.app' }}

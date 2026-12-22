@@ -26,8 +26,8 @@ function renderRuby(text: string, keyPrefix = ''): ReactNode[] {
 }
 
 /** 일본어 문장 (후리가나 지원) */
-export function Jp({ text, className = '' }: { text: string; className?: string }) {
-  return <span className={`jp ${className}`}>{renderRuby(text)}</span>;
+export function Jp({ text }: { text: string }) {
+  return <span lang="ja">{renderRuby(text)}</span>;
 }
 
 /** 해설용 리치 텍스트: **굵게** + 후리가나 */

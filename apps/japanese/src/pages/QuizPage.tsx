@@ -1,89 +1,36 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { levels, levelMap, quizItemByKey, quizItems, shuffle, type QItem } from '../data';
+import { Button, Main, Options, PageHead, Quiz, Section, shuffle } from '@gg';
+import { levels, levelMap, quizItemByKey, quizItems, type QItem } from '../data';
 import { useStore } from '../lib/store';
-import { QuizRunner } from '../components/QuizRunner';
-import { Icon } from '../components/Icon';
+import { toQuiz } from '../lib/quiz';
 
-const COUNTS = [10, 20, 30];
-
-export function QuizPage() {
-  const [params, setParams] = useSearchParams();
+export function QuizPage({ preset }: { preset: string | null }) {
   const { progress, recordQuiz } = useStore();
-  const [count, setCount] = useState(10);
-  const [run, setRun] = useState<{ items: QItem[]; id: number } | null>(null);
-
-  const preset = params.get('level');
-  const [scope, setScope] = useState<string>(preset && levelMap[preset] ? preset : 'all');
-
-  const pool = useMemo(() => {
-    if (scope === 'wrong') return progress.wrong.map(quizItemByKey).filter((x): x is QItem => !!x);
-    if (scope === 'all') return quizItems(levels.flatMap((l) => l.lessons));
-    if (scope === 'done') return quizItems(levels.flatMap((l) => l.lessons.filter((x) => progress.done[x.id])));
-    return quizItems(levelMap[scope]?.lessons ?? []);
-  }, [scope, progress.wrong, progress.done]);
-
-  const start = () => setRun({ items: shuffle(pool).slice(0, count), id: Date.now() });
+  const [count, setCount] = useState<'10' | '20' | '30'>('10');
+  const [scope, setScope] = useState(preset && (levelMap[preset] || preset === 'wrong') ? preset : 'all');
+  const [run, setRun] = useState<{ items: QItem[]; n: number } | null>(null);
+  const pools = useMemo(() => {
+    const p: Record<string, QItem[]> = {
+      all: quizItems(levels.flatMap((l) => l.lessons)),
+      done: quizItems(levels.flatMap((l) => l.lessons.filter((x) => progress.done[x.id]))),
+      wrong: progress.wrong.map(quizItemByKey).filter((x): x is QItem => !!x),
+    };
+    for (const l of levels) p[l.id] = quizItems(l.lessons);
+    return p;
+  }, [progress.wrong, progress.done]);
+  const pool = pools[scope], start = (from: QItem[] = shuffle(pool).slice(0, +count)) => setRun((r) => ({ items: from, n: (r?.n ?? 0) + 1 }));
+  const items = useMemo(() => (run ? toQuiz(run.items, true) : []), [run]);
 
   if (run) {
-    return (
-      <div className="quiz-page">
-        <button
-          className="back"
-          onClick={() => {
-            setRun(null);
-            setParams({});
-          }}
-        >
-          <Icon name="arrowLeft" size={16} /> 퀴즈 설정
-        </button>
-        <QuizRunner key={run.id} items={run.items} showSource onFinish={(r) => recordQuiz(r)} onRetry={start} />
-      </div>
-    );
+    return <Main read><Quiz key={run.n} items={items} onExit={() => setRun(null)} onRetry={() => start()} onRetryWrong={(w) => start(run.items.filter((x) => w.some((y) => y.id === x.key)))} onFinish={(r) => recordQuiz(r.map((x) => ({ key: x.id, correct: x.ok })))} /></Main>;
   }
-
-  const options: { id: string; label: string; color: string }[] = [
-    { id: 'all', label: '전체 랜덤', color: 'var(--yellow)' },
-    { id: 'done', label: '완료한 레슨', color: 'var(--mint)' },
-    { id: 'wrong', label: `오답 노트 ${progress.wrong.length}`, color: 'var(--red)' },
-    ...levels.map((l) => ({ id: l.id, label: l.title, color: l.color })),
-  ];
-
+  const names: [string, string][] = [['all', '전체'], ['done', '끝낸 레슨'], ['wrong', '오답 노트'], ...levels.map((l) => [l.id, l.title] as [string, string])];
   return (
-    <div className="quiz-page">
-      <h1 className="page-title">퀴즈</h1>
-      <p className="page-desc">범위를 고르면 랜덤으로 출제돼요. 틀린 문제는 오답 노트에 쌓여요.</p>
-
-      <h2 className="section-title">출제 범위</h2>
-      <div className="scope-grid">
-        {options.map((o) => (
-          <button
-            key={o.id}
-            className={`card scope ${scope === o.id ? 'on' : ''}`}
-            style={{ ['--accent' as string]: o.color }}
-            onClick={() => setScope(o.id)}
-          >
-            <span className="scope-dot" />
-            <span>{o.label}</span>
-          </button>
-        ))}
-      </div>
-
-      <h2 className="section-title">문제 수</h2>
-      <div className="row gap wrap">
-        {COUNTS.map((c) => (
-          <button key={c} className={`pill ${count === c ? 'on' : ''}`} onClick={() => setCount(c)}>
-            {c}문제
-          </button>
-        ))}
-      </div>
-
-      <div className="start-bar">
-        <span className="muted">출제 가능한 문제 {pool.length}개</span>
-        <button className="btn btn-primary btn-big" disabled={!pool.length} onClick={start}>
-          {pool.length ? '시작하기' : scope === 'wrong' ? '오답이 없어요' : '문제가 없어요'}
-        </button>
-      </div>
-    </div>
+    <Main read>
+      <PageHead title="퀴즈" sub="틀린 문제는 오답 노트에 모여요" />
+      <Section title="범위"><Options cols={3} label="범위" value={scope} onChange={setScope} items={names.map(([id, label]) => ({ id, label, note: `${pools[id].length}문제` }))} /></Section>
+      <Section title="문제 수"><Options cols={3} label="문제 수" value={count} onChange={setCount} items={(['10', '20', '30'] as const).map((id) => ({ id, label: id }))} /></Section>
+      <Section><Button variant="primary" block disabled={!pool.length} onClick={() => start()}>{pool.length ? `${Math.min(+count, pool.length)}문제 시작하기` : scope === 'wrong' ? '틀린 문제가 없어요' : '끝낸 레슨이 없어요'}</Button></Section>
+    </Main>
   );
 }

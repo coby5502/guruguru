@@ -24,8 +24,11 @@ let app = src('app.js').replace('/*__AUDIO__*/{}', JSON.stringify(audioMap));
 let html = src('template.html')
   .replace('/*__LESSONS__*/', () => [src('lessons.js'), ...extFiles.map(f => src('lessons-ext/' + f)), ...plusFiles.map(f => src('lessons-plus/' + f))].join('\n'))
   .replace('/*__SYLLABUS__*/', () => src('syllabus.js'))
+  .replace('/*__STYLE__*/', () => src('style.css'))
+  .replace('/*__PRINTCSS__*/', () => src('print.css'))
+  .replace('/*__UI__*/', () => src('ui.js'))
   .replace('/*__PRINT__*/', () => src('print.js'))
-  .replace('/*__MASCOT__*/', () => src('kana.js') + '\n' + src('mascot.js'))
+  .replace('/*__KANA__*/', () => src('kana.js'))
   .replace('/*__APP__*/', () => src('auth.js') + '\n' + src('social.js') + '\n' + src('study.js') + '\n' + src('admin.js') + '\n' + app);
 if (ENV !== 'prod') {
   html = html

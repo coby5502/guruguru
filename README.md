@@ -10,13 +10,19 @@
 | `/` | 허브: 앱 고르기 · 계정 · 앱별 진도 | `hub/` | |
 | `/korean/` | かんこくご教室: 일본어 화자를 위한 한국어 | `apps/korean/` | 어학 |
 | `/japanese/` | ぶんぽうMASTER: 한국어 화자를 위한 일본어 문법 | `apps/japanese/` | 어학 |
+| `/jlpt/` | JLPT 준비: N3~N1 기출, 청해, 단어·문법·한자, 사전 | `apps/jlpt/` | 어학 |
+| `/kanji/` | 한자: 한자검정과 JLPT 한자 쓰기, 간격 반복 복습 | `apps/kanji/` | 어학 |
 | `/oracle/` | Oracle 계단: SQL부터 OCA·OCP·OCM까지 | `apps/oracle/` | 개발 |
+| `/aws/` | AWS 자격증: 12개 시험 문제 풀이와 모의시험 | `apps/aws/` | 개발 |
 
 ## 구조
 
 ```
 hub/            허브 (/): template.html · hub.js · categories.json · sw.js(사이트 전체 서비스 워커) · public/(아이콘·약관)
+shared/gg.css   디자인 시스템: 토큰(--gg-*)과 부품(.gg-*). 모든 앱과 허브가 이 파일 하나를 씀 → /shared/gg.css
+shared/ui.js    React 를 쓰지 않는 앱용 공통 마크업(GGUI) → /shared/ui.js
 shared/gg.js    공통 계정·학습 기록 동기화 클라이언트 → /shared/gg.js
+design/         같은 부품의 React 버전과 Storybook
 apps/<id>/      앱 하나 = 폴더 하나. app.json 으로 등록, /<id>/ 에서 동작
 server/         API (Google 로그인 · 계정 · 앱별 학습 기록 · 한국어 수업 매칭)
 scripts/        build · check · test · smoke · serve (전체)
@@ -28,9 +34,24 @@ scripts/        build · check · test · smoke · serve (전체)
 npm run build        # dist/ (prod)   · --only=oracle 로 일부만
 npm run build:dev    # dev 빌드 (noindex, [DEV] 타이틀)
 npm run check        # 허브·공통 파일 + 각 앱 check
-npm test             # API 테스트 + 각 앱 test
+npm test             # API + 디자인 시스템 + 각 앱 test
 npm run serve        # http://localhost:5173 (dist 미리보기, /api 없음 → 로그인 없이 동작)
 ```
+
+## 디자인 시스템 · Storybook
+
+```sh
+npm --prefix design ci     # 처음 한 번
+npm run storybook          # http://localhost:6006
+npm run icons -- <id>      # app.json 의 glyph·color 로 앱 아이콘 만들기
+npm run audit -- http://localhost:5173 / /jlpt/ '/aws/#/me'   # 접근성·넘침·터치 크기 검사 (dist 를 띄워 두고)
+```
+
+- 앱끼리 다른 것은 대표색 하나예요. `<html data-app="<id>">` 로 정해져요. 간격, 글자 크기, 모서리는 토큰만 써요.
+- 홈: 오늘 할 일(`gg-today`) → 기록(`gg-stats`) → 계정 → 코스 카드(`gg-grid`)
+- 하위 화면: `gg-pagehead` + 720px 단(`gg-main gg-read`)
+- 문제·카드 화면: `gg-qhead` + `gg-actionbar`, `body.gg-focus` 로 탭 막대를 숨겨요. 주 버튼은 화면에 하나예요.
+- 부품을 추가하면 스토리도 추가해요. `design/test` 가 스토리 누락, 정의되지 않은 클래스, React 와 `ui.js` 마크업 차이, 색 대비를 검사해요.
 
 ## 계정 · 학습 기록
 
@@ -56,7 +77,7 @@ npm run serve        # http://localhost:5173 (dist 미리보기, /api 없음 →
      "desc":  { "ja": "…", "ko": "…" },
      "audience": { "ja": "韓国語で学ぶ", "ko": "한국어로 배워요" },
      "glyph": "S",                     // 카드 아이콘 글자 (1~2자)
-     "color": "sky",                   // pink | yellow | mint | sky | purple | orange
+     "color": "sky",                   // pink | yellow | mint | sky | purple | orange | red
      "install": "npm ci --no-audit --no-fund",   // 선택: node_modules 가 없을 때 실행
      "build": "npm run build",         // 필수: $OUT_DIR/index.html 을 만들어야 함
      "check": "npm run typecheck",     // 선택: npm run check 때 실행
@@ -65,5 +86,5 @@ npm run serve        # http://localhost:5173 (dist 미리보기, /api 없음 →
    }
    ```
 
-4. `index.html` 에 `<script src="/shared/gg.js"></script>` 를 넣고 `GG.sync('<id>', …)` 로 기록을 연결해요. 상단에 허브(`/`)로 가는 버튼도 달아 주세요(다른 앱처럼 앱 목록 아이콘).
+4. `index.html` 에 `/shared/gg.css`, `/shared/ui.js`, `/shared/gg.js` 를 넣고 `<html data-app="<id>">` 를 적어요. 화면은 Storybook 부품으로 만들고(React 앱은 `@gg` 별칭 → `design/src`), `GG.sync('<id>', …)` 로 기록을 연결해요. 상단에 허브(`/`)로 가는 버튼도 달아 주세요(다른 앱처럼 앱 목록 아이콘).
 5. `npm run build && npm run check && npm run serve` 로 확인해요. 허브 목록, CI, 배포에는 자동으로 들어가요.

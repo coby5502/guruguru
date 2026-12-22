@@ -7,7 +7,7 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var LV = {}; LEVELS.forEach(function (l) { LV[l.id] = l; });
   var LESSON = {}; COURSE.forEach(function (c, i) { c.idx = i; LESSON[c.id] = c; });
-  function lvColor(id) { return 'var(--lv-' + id + ')'; }
+  var U = window.GGUI, ic = U.icon;
 
   /* ---------- 저장 ---------- */
   var KEY = 'oracle-stairs-v1';
@@ -41,7 +41,7 @@
   }) : null;
 
   /* ---------- SQL 엔진 ---------- */
-  var SQL = null, enginePromise = null, engineErr = null;
+  var SQL = null, enginePromise = null;
   function loadEngine() {
     if (enginePromise) return enginePromise;
     var srcs = ['https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js', 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js'];
@@ -57,13 +57,13 @@
       }
       tryLoad(0);
     });
-    enginePromise.then(function () { $$('.loading-eng').forEach(function (n) { n.remove(); }); }, function (e) { engineErr = e; $$('.loading-eng').forEach(function (n) { n.textContent = 'SQL 엔진을 불러오지 못했어요. 네트워크를 확인하고 새로고침해 주세요.'; }); });
+    enginePromise.catch(function () { enginePromise = null; });
     return enginePromise;
   }
   var freshDB = ENG.freshDB, runAll = ENG.runAll, lastSet = ENG.lastSet;
 
   var ERRMAP = [
-    [/no such table: ([\w$.]+)/i, function (m) { return ['ORA-00942', "<code>" + esc(m[1]) + "</code> 테이블(또는 뷰)이 없어요. 오른쪽 '테이블' 패널에서 이름을 확인해 보세요."]; }],
+    [/no such table: ([\w$.]+)/i, function (m) { return ['ORA-00942', "<code>" + esc(m[1]) + "</code> 테이블(또는 뷰)이 없어요. 표 아이콘을 눌러 테이블 이름을 확인해 보세요."]; }],
     [/no such column: ([\w$."]+)/i, function (m) { return ['ORA-00904', "<code>" + esc(m[1]) + "</code> 열을 찾을 수 없어요(invalid identifier). 철자, 테이블 별칭, 문자열이면 작은따옴표를 확인하세요."]; }],
     [/no such function: (\w+)/i, function (m) { return ['ORA-00904', "<code>" + esc(m[1]) + "</code> 함수는 이 연습 엔진에 없어요. 실제 Oracle에는 있을 수 있습니다."]; }],
     [/near "([^"]*)": syntax error/i, function (m) { return ['ORA-00933 / 00936', '<code>' + esc(m[1]) + '</code> 근처에서 문법 오류. 쉼표 누락·초과, 괄호, 키워드 철자(FORM → FROM 등), 절 순서를 확인하세요.']; }],
@@ -79,36 +79,36 @@
     [/sub-select returns (\d+) columns/i, function () { return ['ORA-00913', '서브쿼리가 돌려주는 열 개수가 비교 대상과 달라요.']; }],
     [/ORA-\d+/, function (m, raw) { return ['', esc(raw)]; }]
   ];
+  function callout(tone, title, html) { var i = { tip: 'bulb', ok: 'check', ng: 'warn', warn: 'warn', info: 'info' }[tone]; return '<div class="gg-callout' + (tone === 'info' ? '' : ' gg-' + tone) + '"' + (tone === 'ng' ? ' role="alert"' : '') + '>' + ic(i) + '<div>' + (title ? '<b>' + title + '</b>' + (html ? '<br>' : '') : '') + (html || '') + '</div></div>'; }
+  function errBox(t, h) { return callout('ng', t, h); }
   function friendly(e) {
     var raw = String(e && e.message || e);
-    for (var i = 0; i < ERRMAP.length; i++) { var m = raw.match(ERRMAP[i][0]); if (m) { var r = ERRMAP[i][1](m, raw); return '<b>' + (r[0] ? r[0] + ' 상당' : '오류') + '</b> ' + r[1] + '<div class="sub" style="margin-top:4px">엔진 원문: <code>' + esc(raw) + '</code></div>'; } }
-    return '<b>오류</b> <code>' + esc(raw) + '</code>';
+    for (var i = 0; i < ERRMAP.length; i++) { var m = raw.match(ERRMAP[i][0]); if (m) { var r = ERRMAP[i][1](m, raw); return errBox(r[0] ? r[0] + ' 상당' : '오류', r[1] + '<p class="gg-muted">엔진 원문 <code>' + esc(raw) + '</code></p>'); } }
+    return errBox('오류', '<code>' + esc(raw) + '</code>');
   }
 
   function cellHTML(v) {
-    if (v === null || v === undefined) return '<span class="nul">NULL</span>';
+    if (v === null || v === undefined) return '<span class="gg-muted">NULL</span>';
     if (typeof v === 'number') return esc(Number.isInteger(v) ? v : +v.toFixed(6));
-    if (v instanceof Uint8Array) return '<span class="nul">BLOB</span>';
+    if (v instanceof Uint8Array) return '<span class="gg-muted">BLOB</span>';
     return esc(v);
   }
   function setHTML(rs, cap) {
     var n = rs.values.length, MAX = 300;
-    var h = '<div class="rs"><div class="rs-cap">' + (cap ? '<b>' + cap + '</b>' : '') + '<span>' + n + '행</span>' + (n > MAX ? '<span>처음 ' + MAX + '행만 표시</span>' : '') + '</div>';
+    var h = '<div class="gg-stack-s"><p class="gg-small gg-muted">' + (cap ? cap + ' ' : '') + n + '행' + (n > MAX ? ' (처음 ' + MAX + '행만 표시)' : '') + '</p>';
     if (!rs.columns.length) return h + '</div>';
-    h += '<div class="grid-wrap"><table class="grid"><thead><tr>' + rs.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    h += '<div class="gg-table" tabindex="0" role="group" aria-label="실행 결과 표"><table><thead><tr>' + rs.columns.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
     rs.values.slice(0, MAX).forEach(function (r) { h += '<tr>' + r.map(function (v) { return '<td' + (typeof v === 'number' ? ' class="num"' : '') + '>' + cellHTML(v) + '</td>'; }).join('') + '</tr>'; });
-    if (!n) h += '<tr><td colspan="' + rs.columns.length + '" style="color:var(--ink-2)">선택된 행 없음</td></tr>';
+    if (!n) h += '<tr><td colspan="' + rs.columns.length + '">선택된 행이 없어요</td></tr>';
     return h + '</tbody></table></div></div>';
   }
   var VERB_KO = { INSERT: '삽입', UPDATE: '수정', DELETE: '삭제', CREATE: '생성', DROP: '삭제', ALTER: '변경', BEGIN: '트랜잭션 시작', COMMIT: '커밋', ROLLBACK: '롤백', SAVEPOINT: '세이브포인트', PRAGMA: '설정' };
   function resultsHTML(list) {
-    if (!list.length) return '<div class="rs"><div class="msg">실행할 문장이 없어요.</div></div>';
+    if (!list.length) return callout('info', '', '실행할 문장이 없어요.');
     var multi = list.filter(function (x) { return x.columns; }).length > 1, k = 0;
     return list.map(function (x) {
       if (x.columns) { k++; return setHTML(x, multi ? '결과 ' + k : ''); }
-      var v = x.msg, ko = VERB_KO[v] || '실행';
-      var extra = /INSERT|UPDATE|DELETE/.test(v) ? ' · ' + x.n + '행 ' + ko + '됨' : ' 완료';
-      return '<div class="rs"><div class="msg">✓ ' + esc(v) + extra + '</div></div>';
+      return callout('ok', esc(x.msg), /INSERT|UPDATE|DELETE/.test(x.msg) ? x.n + '행을 ' + VERB_KO[x.msg.match(/INSERT|UPDATE|DELETE/)[0]] + '했어요' : (VERB_KO[x.msg] || '실행') + ' 완료');
     }).join('');
   }
 
@@ -128,14 +128,14 @@
     }
     return out + '\n';
   }
+  /** opts: value, label, buttons(HTML), id, onRun, onAct(이름), onInput(값) */
   function makeEditor(host, opts) {
-    host.innerHTML = '<div class="ed-wrap"><div class="ed-bar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">' + esc(opts.label || 'SQL') + '</span><span class="sp"></span>' + (opts.buttons || '') + '<button class="btn sm sun" data-act="run" type="button">▶ 실행</button></div>' +
-      (SQL ? '' : '<div class="loading-eng">SQL 엔진 불러오는 중…</div>') +
-      '<div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL 입력" id="' + (opts.id || ('ed' + Math.random().toString(36).slice(2, 8))) + '"></textarea></div><div class="res" aria-live="polite"></div></div>';
-    if (engineErr) { var le = $('.loading-eng', host); if (le) le.textContent = 'SQL 엔진을 불러오지 못했어요.'; }
-    var ta = $('textarea', host), pre = $('pre', host), res = $('.res', host);
-    function sync() { pre.innerHTML = hl(ta.value); ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight + 2) + 'px'; }
+    host.innerHTML = '<div class="ox-ed"><div class="ox-ed-in"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + esc(opts.label || 'SQL 입력') + '"' + (opts.id ? ' id="' + opts.id + '"' : '') + '></textarea></div>' +
+      '<div class="ox-ed-bar">' + (opts.buttons || '') + '<button class="gg-btn gg-sm" data-act="run" type="button">' + ic('play') + '실행</button></div></div><div class="ox-res" aria-live="polite"></div>';
+    var ta = $('textarea', host), pre = $('pre', host), res = $('.ox-res', host);
+    function sync() { pre.innerHTML = hl(ta.value); ta.style.height = 'auto'; ta.style.height = Math.max(128, ta.scrollHeight) + 'px'; }
     ta.value = opts.value || ''; sync();
+    if (document.fonts) document.fonts.ready.then(function () { if (ta.isConnected) sync(); });
     ta.addEventListener('input', function () { sync(); if (opts.onInput) opts.onInput(ta.value); });
     ta.addEventListener('scroll', function () { pre.scrollTop = ta.scrollTop; });
     ta.addEventListener('keydown', function (e) {
@@ -152,10 +152,10 @@
   }
   function withEngine(res, fn) {
     if (SQL) return fn();
-    res.innerHTML = '<div class="rs"><div class="msg">SQL 엔진을 준비하는 중이에요…</div></div>';
-    loadEngine().then(fn, function () { res.innerHTML = '<div class="err"><b>엔진 오류</b> SQL 엔진을 불러오지 못했어요. 새로고침해 주세요.</div>'; });
+    res.innerHTML = callout('info', '', 'SQL 엔진을 준비하고 있어요');
+    loadEngine().then(fn, function () { res.innerHTML = errBox('SQL 엔진을 불러오지 못했어요', '인터넷 연결을 확인하고 새로고침해 주세요.'); });
   }
-  function notesHTML(sql) { var n = ORA.notes(sql); return n.length ? n.map(function (x) { return '<div class="note">' + esc(x) + '</div>'; }).join('') : ''; }
+  function notesHTML(sql) { var n = ORA.notes(sql); return n.length ? n.map(function (x) { return callout('info', '', esc(x)); }).join('') : ''; }
 
   var gradeSQL = ENG.gradeSQL, gradeFill = ENG.gradeFill;
 
@@ -180,16 +180,12 @@
     for (;;) { var k = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); if (!d[k]) break; n++; t.setDate(t.getDate() - 1); }
     return n;
   }
-  function paintStats() {
-    var x = $('#xpv'); if (x) x.textContent = S.xp;
-    var s = $('#stv'); if (s) s.textContent = streak();
-  }
+  function paintStats() { var e = $('.gg-streak'); if (e) e.outerHTML = U.streak(streak()); }
   function award(k, pts) {
     if (S.done[k]) return;
     S.done[k] = pts > 0 ? 'ok' : 'shown';
     S.xp += pts; save(); markToday(); paintStats();
-    var c = $('#xpChip'); if (c) { c.classList.remove('xp-pop'); void c.offsetWidth; c.classList.add('xp-pop'); }
-    if (pts > 0) toast('+' + pts + ' XP ' + ['좋아요!', '최고예요!', '천재인데요?', '완벽!', '술술 풀리네요!'][Math.floor(Math.random() * 5)]);
+    if (pts > 0) U.toast('+' + pts + ' XP');
   }
   function rank(xp) {
     var r = [[0, '견습생'], [150, 'SQL 입문'], [400, 'SQL 실무자'], [800, 'OCA 후보'], [1300, 'OCP 후보'], [1900, 'OCM 후보']];
@@ -200,17 +196,20 @@
   function richText(html) {
     return String(html).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, a, b) {
       var key = b || a, g = GLOSS[key], label = b ? a : (g ? g[0] : a);
-      return g ? '<span class="t" tabindex="0" role="button" data-t="' + esc(key) + '">' + label + '</span>' : label;
+      return g ? '<span class="ox-term" tabindex="0" role="button" data-t="' + esc(key) + '">' + label + '</span>' : label;
     });
   }
-  function wrapTables(root) {
-    $$('table.ref', root).forEach(function (t) { if (!t.parentNode.classList.contains('tbl-wrap')) { var w = document.createElement('div'); w.className = 'tbl-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); } });
-    $$('pre.code', root).forEach(function (p) { if (!p.dataset.hl) { p.innerHTML = hl(p.textContent).replace(/\n$/, ''); p.dataset.hl = 1; } });
-  }
-  function ringSVG(p, done) {
-    var c = 2 * Math.PI * 6.5, d = (p * c).toFixed(2);
-    if (done) return '<svg class="ring done" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="6.5"/><path d="M5 8.3l2 2 4-4.3"/></svg>';
-    return '<svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="6.5"/>' + (p > 0 ? '<circle class="fg" cx="8" cy="8" r="6.5" stroke-dasharray="' + d + ' ' + c.toFixed(2) + '"/>' : '') + '</svg>';
+  /** 본문 HTML 의 옛 표시(honey·warn·task·ref·code…)를 공통 부품으로 */
+  function dress(root) {
+    [['honey', 'tip', 'bulb'], ['warn', 'warn', 'warn'], ['task', 'ok', 'quiz']].forEach(function (t) {
+      $$('div.' + t[0], root).forEach(function (d) { var b = d.querySelector(':scope > b:first-child'); if (b && b.nextSibling) b.insertAdjacentHTML('afterend', '<br>'); d.innerHTML = ic(t[2]) + '<div>' + d.innerHTML + '</div>'; d.className = 'gg-callout gg-' + t[1]; });
+    });
+    $$('table.ref, table.mini', root).forEach(function (t) { var w = document.createElement('div'); w.className = 'gg-table'; w.tabIndex = 0; w.setAttribute('role', 'group'); t.parentNode.insertBefore(w, t); w.appendChild(t); });
+    $$('.anat, .erd', root).forEach(function (n) { n.className = 'ox-fig'; n.tabIndex = 0; n.setAttribute('role', 'group'); });
+    $$('.anat-cap, .cap, .sub', root).forEach(function (n) { n.className = 'gg-small gg-muted'; });
+    $$('.anat-notes', root).forEach(function (n) { n.className = 'gg-stack-s gg-small'; $$('.sw', n).forEach(function (i) { i.remove(); }); });
+    $$('pre.code', root).forEach(function (p) { p.innerHTML = hl(p.textContent).replace(/\n$/, ''); p.className = 'gg-code'; p.tabIndex = 0; });
+    $$('h4', root).forEach(function (h) { var n = document.createElement('h2'); n.innerHTML = h.innerHTML; h.replaceWith(n); });
   }
 
   /* ERD (SCOTT) */
@@ -221,28 +220,28 @@
       { t: 'salgrade', x: 520, y: 30, cols: [['grade', 'PK'], ['losal'], ['hisal']] }
     ];
     var W = 170, H = 26, R = 22, s = '<svg viewBox="0 0 720 280" role="img" aria-label="SCOTT 스키마 ERD: dept 1 대 N emp, emp.mgr 자기 참조, sal은 salgrade 범위와 비등가 조인">';
-    s += '<defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 6 L11 0 M0 6 L11 6 M0 6 L11 12" fill="none" stroke="var(--good)" stroke-width="1.4"/></marker></defs>';
+    s += '<defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 6 L11 0 M0 6 L11 6 M0 6 L11 12" fill="none" stroke="var(--gg-ink3)" stroke-width="1.4"/></marker></defs>';
     boxes.forEach(function (b) {
       var h = H + b.cols.length * R;
-      s += '<rect x="' + b.x + '" y="' + b.y + '" width="' + W + '" height="' + h + '" rx="8" fill="var(--paper)" stroke="var(--edge)" stroke-width="2"/>';
-      s += '<rect x="' + b.x + '" y="' + b.y + '" width="' + W + '" height="' + H + '" rx="8" fill="var(--sky-soft)"/><rect x="' + b.x + '" y="' + (b.y + H - 8) + '" width="' + W + '" height="8" fill="var(--sky-soft)"/>';
-      s += '<text x="' + (b.x + 12) + '" y="' + (b.y + 18) + '" font-family="var(--f-mono)" font-size="13" font-weight="700" fill="var(--ink)">' + b.t + '</text>';
+      s += '<rect x="' + b.x + '" y="' + b.y + '" width="' + W + '" height="' + h + '" rx="8" fill="var(--gg-surface)" stroke="var(--gg-line2)" stroke-width="1"/>';
+      s += '<rect x="' + b.x + '" y="' + b.y + '" width="' + W + '" height="' + H + '" rx="8" fill="var(--gg-accent-s)"/><rect x="' + b.x + '" y="' + (b.y + H - 8) + '" width="' + W + '" height="8" fill="var(--gg-accent-s)"/>';
+      s += '<text x="' + (b.x + 12) + '" y="' + (b.y + 18) + '" font-family="var(--gg-f-mono)" font-size="13" font-weight="700" fill="var(--gg-ink)">' + b.t + '</text>';
       b.cols.forEach(function (c, i) {
         var y = b.y + H + i * R + 15;
-        s += '<text x="' + (b.x + 12) + '" y="' + y + '" font-family="var(--f-mono)" font-size="12" fill="var(--ink)">' + c[0] + '</text>';
-        if (c[1]) s += '<text x="' + (b.x + W - 12) + '" y="' + y + '" text-anchor="end" font-family="var(--f-mono)" font-size="10" font-weight="700" fill="' + (c[1] === 'PK' ? 'var(--tang)' : 'var(--good)') + '">' + c[1] + '</text>';
+        s += '<text x="' + (b.x + 12) + '" y="' + y + '" font-family="var(--gg-f-mono)" font-size="12" fill="var(--gg-ink)">' + c[0] + '</text>';
+        if (c[1]) s += '<text x="' + (b.x + W - 12) + '" y="' + y + '" text-anchor="end" font-family="var(--gg-f-mono)" font-size="12" font-weight="700" fill="' + (c[1] === 'PK' ? 'var(--gg-accent)' : 'var(--gg-ink2)') + '">' + c[1] + '</text>';
       });
     });
     // dept.deptno(y=30+26+11=67) -> emp.deptno (y=30+26+7*22+11=221)
-    s += '<path d="M190 67 H230 V221 H268" fill="none" stroke="var(--good)" stroke-width="1.6" marker-end="url(#crow)"/>';
-    s += '<text x="196" y="61" font-family="var(--f-mono)" font-size="11" fill="var(--ink-2)">1</text><text x="250" y="215" font-family="var(--f-mono)" font-size="11" fill="var(--ink-2)">N</text>';
+    s += '<path d="M190 67 H230 V221 H268" fill="none" stroke="var(--gg-ink3)" stroke-width="1.6" marker-end="url(#crow)"/>';
+    s += '<text x="196" y="61" font-family="var(--gg-f-mono)" font-size="12" fill="var(--gg-ink2)">1</text><text x="250" y="215" font-family="var(--gg-f-mono)" font-size="12" fill="var(--gg-ink2)">N</text>';
     // emp.mgr (y=30+26+3*22+11=133) -> emp.empno (67) self loop on right side
-    s += '<path d="M440 133 H470 V67 H442" fill="none" stroke="var(--good)" stroke-width="1.6" stroke-dasharray="0"/>';
-    s += '<text x="476" y="104" font-family="var(--f-body)" font-size="11" fill="var(--ink-2)">mgr → empno</text>';
+    s += '<path d="M440 133 H470 V67 H442" fill="none" stroke="var(--gg-ink3)" stroke-width="1.6" stroke-dasharray="0"/>';
+    s += '<text x="476" y="104" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">mgr → empno</text>';
     // emp.sal (y=30+26+5*22+11=177) ~ salgrade losal/hisal (89,111)
-    s += '<path d="M440 177 H500 V100 H518" fill="none" stroke="var(--ink-2)" stroke-width="1.4" stroke-dasharray="4 4"/>';
-    s += '<text x="520" y="190" font-family="var(--f-body)" font-size="11" fill="var(--ink-2)">sal BETWEEN losal AND hisal</text>';
-    s += '<text x="520" y="206" font-family="var(--f-body)" font-size="11" fill="var(--ink-2)">(FK 없는 비등가 조인)</text>';
+    s += '<path d="M440 177 H500 V100 H518" fill="none" stroke="var(--gg-ink2)" stroke-width="1.4" stroke-dasharray="4 4"/>';
+    s += '<text x="520" y="190" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">sal BETWEEN losal AND hisal</text>';
+    s += '<text x="520" y="206" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">(FK 없는 비등가 조인)</text>';
     return s + '</svg>';
   }
 

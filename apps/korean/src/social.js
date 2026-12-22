@@ -8,11 +8,11 @@ ja:{tab:'レッスン',next:'予定のレッスン',noNext:'まだ予約はあ�
  added:n=>`${n}枠を追加しました`,overlap:'重なる時間・過去の時間は追加されませんでした',noSlots:'開いている時間はありません',booked:'予約済み',del:'削除',cancel:'予約キャンセル',cancelC:'もう一度押すとキャンセル',
  lessonNo:'授業の回',prep:n=>`第${n}回を予習する`,save:'保存',noPh:'例）12',pickT:'予約する時間を選ぶ',pickNone:'いま予約できる時間がありません。チャットで相談してみましょう',confirm:t=>`${t} で予約する`,bookedT:'予約しました！',taken:'その時間は予約できませんでした',
  chatPh:'メッセージを入力',closed:'このマッチングは終了しました',waitT:'先生の返事を待っています',reqBanner:'レッスンの申し込みが届きました',
- sys:{request:'レッスンを申し込みました',accepted:'マッチングしました 🎉',declined:'今回は見送りになりました',canceled:'申し込みが取り消されました',ended:'マッチングが終了しました',book:t=>`📅 ${t} に予約しました`,unbook:t=>`🗓 ${t} の予約が取り消されました`},
+ sys:{request:'レッスンを申し込みました',accepted:'マッチングしました ',declined:'今回は見送りになりました',canceled:'申し込みが取り消されました',ended:'マッチングが終了しました',book:t=>`${t} に予約しました`,unbook:t=>`${t} の予約が取り消されました`},
  newMsg:'新しいメッセージが届きました',newReq:'新しいレッスンの申し込みが届きました',updated:'予定が更新されました',err:'読み込めませんでした',retry:'もう一度',today:'今日',tomorrow:'明日',
- photo:'写真を変更',photoDel:'写真を削除',photoErr:'画像を読み込めませんでした',uploading:'アップロード中…',testOf:t=>`実力テスト：ステップ${t.step}（${t.score}/${t.total}）`,noTest:'実力テスト未受験',
- openSlots:'時間を開ける',teacherOf:n=>`${n} 先生`,hint:'実力テストを受けておくと、先生があなたのレベルに合わせて準備できます',past:'過去のマッチング',read:'既読',you:'あなた',
- nextCard:'次のレッスン',goChat:'チャットを開く',msgs:'件の未読'},
+ photo:'写真を変更',photoDel:'写真を削除',photoErr:'画像を読み込めませんでした',uploading:'アップロード中…',testOf:t=>`実力テスト：ステップ${t.step}（${t.score}/${t.total}）`,
+ openSlots:'時間を開ける',teacherOf:n=>`${n} 先生`,hint:'実力テストを受けておくと、先生があなたのレベルに合わせて準備できます',past:'過去のマッチング',read:'既読',
+ nextCard:'次のレッスン',msgs:'件の未読'},
 ko:{tab:'레슨',next:'예정된 레슨',noNext:'아직 예약이 없어요',myT:'내 선생님',myS:'내 학생',find:'선생님 찾기',findS:'마음에 드는 선생님께 레슨을 신청해 보세요',noTeachers:'아직 등록된 선생님이 없어요',noMine:'아직 선생님이 없어요. 아래 "선생님 찾기"에서 신청해 보세요',
  reqs:'새 신청',noReqs:'새 신청이 없어요',apply:'신청하기',applyPh:'선생님께 보낼 메시지 (선택)\n예) 여행 회화를 연습하고 싶어요',send:'보내기',applied:'신청했어요! 선생님의 답을 기다려요',
  st:{pending:'신청 중',accepted:'매칭됨',declined:'거절됨',ended:'종료',canceled:'취소됨'},chat:'채팅',book:'예약하기',accept:'수락',decline:'거절',cancelReq:'신청 취소',end:'매칭 종료',endC:'한 번 더 누르면 종료돼요',
@@ -20,11 +20,11 @@ ko:{tab:'레슨',next:'예정된 레슨',noNext:'아직 예약이 없어요',myT
  added:n=>`${n}개를 추가했어요`,overlap:'겹치거나 지난 시간은 추가되지 않았어요',noSlots:'열린 시간이 없어요',booked:'예약됨',del:'삭제',cancel:'예약 취소',cancelC:'한 번 더 누르면 취소돼요',
  lessonNo:'수업 회차',prep:n=>`제${n}회 예습하기`,save:'저장',noPh:'예) 12',pickT:'예약할 시간 고르기',pickNone:'지금 예약할 수 있는 시간이 없어요. 채팅으로 상의해 보세요',confirm:t=>`${t}로 예약하기`,bookedT:'예약했어요!',taken:'그 시간은 예약할 수 없었어요',
  chatPh:'메시지 입력',closed:'이 매칭은 종료됐어요',waitT:'선생님의 답을 기다리고 있어요',reqBanner:'레슨 신청이 왔어요',
- sys:{request:'레슨을 신청했어요',accepted:'매칭됐어요 🎉',declined:'이번에는 거절됐어요',canceled:'신청이 취소됐어요',ended:'매칭이 종료됐어요',book:t=>`📅 ${t} 예약했어요`,unbook:t=>`🗓 ${t} 예약이 취소됐어요`},
+ sys:{request:'레슨을 신청했어요',accepted:'매칭됐어요 ',declined:'이번에는 거절됐어요',canceled:'신청이 취소됐어요',ended:'매칭이 종료됐어요',book:t=>`${t} 예약했어요`,unbook:t=>`${t} 예약이 취소됐어요`},
  newMsg:'새 메시지가 왔어요',newReq:'새 레슨 신청이 왔어요',updated:'일정이 바뀌었어요',err:'불러오지 못했어요',retry:'다시 시도',today:'오늘',tomorrow:'내일',
- photo:'사진 바꾸기',photoDel:'사진 삭제',photoErr:'이미지를 읽지 못했어요',uploading:'올리는 중…',testOf:t=>`실력 테스트: 스텝 ${t.step} (${t.score}/${t.total})`,noTest:'실력 테스트 미응시',
- openSlots:'시간 열기',teacherOf:n=>`${n} 선생님`,hint:'실력 테스트를 해 두면 선생님이 내 수준에 맞춰 준비할 수 있어요',past:'지난 매칭',read:'읽음',you:'나',
- nextCard:'다음 레슨',goChat:'채팅 열기',msgs:'개 안 읽음'}
+ photo:'사진 바꾸기',photoDel:'사진 삭제',photoErr:'이미지를 읽지 못했어요',uploading:'올리는 중…',testOf:t=>`실력 테스트: 스텝 ${t.step} (${t.score}/${t.total})`,
+ openSlots:'시간 열기',teacherOf:n=>`${n} 선생님`,hint:'실력 테스트를 해 두면 선생님이 내 수준에 맞춰 준비할 수 있어요',past:'지난 매칭',read:'읽음',
+ nextCard:'다음 레슨',msgs:'개 안 읽음'}
 };
 const S_=()=>SO[LANG];
 const SOC={matches:null,teachers:null,schedule:null,slots:null,sum:{unread:0,requests:0,next:null},err:false,busy:0};
@@ -43,9 +43,7 @@ const sseOn=()=>authed()&&AUTH==='in';
 let sumT=0;
 async function loadSummary(){if(!lessonsOn())return;try{SOC.sum=await api('GET','/summary');paintBadge()}catch(e){}}
 function sumSoon(){clearTimeout(sumT);sumT=setTimeout(loadSummary,250)}
-function paintBadge(){
-  {const me=$('#tabs a[href="#/me"]');if(me){let b=me.querySelector('.tbadge');const n=SOC.sum.applies||0;if(!n){if(b)b.remove()}else{if(!b){b=document.createElement('b');b.className='tbadge';me.appendChild(b)}b.textContent=n}}}const a=$('#tabs a[href="#/lessons"]');if(!a)return;const n=(SOC.sum.unread||0)+(SOC.sum.requests||0)+(SOC.sum.todo||0);
-  let b=a.querySelector('.tbadge');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('b');b.className='tbadge';a.appendChild(b)}b.textContent=n>99?'99+':n}
+function paintBadge(){paintBar()}
 let ES=null,esOk=false;
 function sseStart(){if(ES||!sseOn()||!window.EventSource)return;
   ES=new EventSource('/api/events');ES.onopen=()=>{esOk=true};ES.onerror=()=>{esOk=false};
@@ -55,7 +53,7 @@ function onEvent(d){
   const r=route();sumSoon();
   if(d.t==='role'){roleChanged();return}
   if(d.t==='apply'){toast(APX().applies(1));if(r.v==='admin'){ADC.users=null;ADM.stats=null;render(true)}return}
-  if(r.v==='chat'&&d.matchId===r.id){if(d.t==='read')$$('#cmsgs .cm.me').forEach(x=>x.classList.add('rd'));else chatPull();return}
+  if(r.v==='chat'&&d.matchId===r.id){if(d.t==='read')$$('#cmsgs .gg-me').forEach(x=>x.classList.add('rd'));else chatPull();return}
   if(r.v==='notes'&&d.matchId===r.id){loadNotes(r.id);return}
   if(r.v==='lessons'||r.v==='book'){loadHub(true);return}
   if(d.t==='msg')toast(S_().newMsg);else if(d.t==='match')toast(S_().newReq);else if(d.t==='slot')toast(S_().updated);
@@ -76,72 +74,45 @@ async function loadHub(silent){
 }
 
 /* ---------- 공통 조각 ---------- */
-const stPill=s=>`<span class="spill s-${s}">${S_().st[s]}</span>`;
-const testLine=t=>t?`<span class="tline">🧪 ${esc(S_().testOf(t))}</span>`:'';
-function peerHead(p,extra=''){const a=A();return `<div class="ph2">${avatar(p)}<div class="pi"><b>${esc(p.name)}</b>${p.role==='student'?`<small>${esc([a.levels[p.level]||'',p.goal].filter(Boolean).join(' · '))}</small>${testLine(p.test)}`:`<small>${esc(p.bio||'')}</small>`}</div>${extra}</div>`}
+const stPill=s=>badge(S_().st[s],s==='accepted'?'ok':s==='pending'?'warn':'');
+
+function peerHead(p,extra=''){const a=A();return `<div class="gg-hstack ko-peer">${avatar(p)}<span class="gg-row-main"><b>${esc(p.name)}</b><small>${p.role==='student'?esc([a.levels[p.level]||'',p.goal].filter(Boolean).join(', '))+(p.test?'<br>'+esc(S_().testOf(p.test)):''):esc(p.bio||'')}</small></span>${extra}</div>`}
 function lessonItem(s){const o=S_(),t=isTeacherMe(),soon=s.start-Date.now()/1000<36*3600;
-  return `<div class="card lsn ${soon?'soon':''}" data-id="${s.id}">
-    <div class="lw"><b>${fDay(s.start)}</b><span>${fTime(s.start)} · ${s.dur}${o.min}</span>${modeChip(s)}</div>
-    ${s.mode==='offline'&&s.place?`<a class="plrow" href="${gmap(s.place)}" target="_blank" rel="noopener"><b>📍 ${esc(s.place.name)}</b><small>${esc(s.place.addr||'')} · ${PX().map} ↗</small></a>`
-      :s.url?`<a class="btn ${soon?'pink':''} block" href="${esc(s.url)}" target="_blank" rel="noopener">💻 ${PX().enter}</a>`:''}
-    ${peerHead(s.with,`${t&&s.with?`<a class="btn sm" href="#/student/${s.with.id}" aria-label="${S2().sp}">📊</a>`:''}${s.matchId?`<a class="btn sm" href="#/chat/${s.matchId}">💬</a>`:''}`)}
-    ${t?`<form class="lno" data-id="${s.id}"><label>${o.lessonNo}<input name="no" type="number" min="1" max="290" inputmode="numeric" value="${s.lessonNo||''}" placeholder="${o.noPh}"></label><button class="btn sm" type="submit">${o.save}</button></form>`
-       :s.lessonNo?`<a class="btn sm mint block" href="#/l/${s.lessonNo}">📖 ${o.prep(s.lessonNo)}</a>`:''}
-    <div class="lsf"><button class="lnk" data-ics="${s.id}">📆 ${BX().ics}</button><button class="lnk danger" data-cancel="${s.id}">${o.cancel}</button></div></div>`}
-function emptyCard(txt){return `<div class="card empty2">${txt}</div>`}
+  return `<div class="gg-card gg-stack" data-id="${s.id}"><div class="gg-stack-s"><h3 class="gg-h3">${fDay(s.start)} ${fTime(s.start)}</h3><div class="ko-badges">${badge(s.dur+o.min)}${modeChip(s)}</div></div>
+    ${peerHead(s.with,(t&&s.with?ibtn('chart',S2().sp,{href:'#/student/'+s.with.id}):'')+(s.matchId?ibtn('chat',o.chat,{href:'#/chat/'+s.matchId}):''))}
+    ${s.mode==='offline'&&s.place?list([placeRow(s.place)]):s.url?btn(PX().enter,{v:soon?'primary':'',block:true,icon:'video',href:s.url,target:'_blank',rel:'noopener'}):''}
+    ${t?`<form class="gg-hstack lno ko-inline" data-id="${s.id}">${field(o.lessonNo,input({name:'no',type:'number',min:1,max:290,inputmode:'numeric',value:s.lessonNo||'',placeholder:o.noPh}))}${btn(o.save,{type:'submit'})}</form>`:s.lessonNo?btn(o.prep(s.lessonNo),{block:true,icon:'book',href:'#/l/'+s.lessonNo}):''}
+    <div class="gg-btns">${btn(BX().ics,{sm:true,icon:'calendar','data-ics':s.id})}${btn(o.cancel,{sm:true,v:'danger','data-cancel':s.id})}</div></div>`}
+const emptyCard=txt=>callout('info','',txt);
 
 /* ---------- 레슨 허브 ---------- */
 function vLessons(){
-  const o=S_();
-  if(SOC.matches===null){if(!SOC.busy)loadHub();return `<div class="h2 first"><span>${o.tab}</span></div>${SOC.err?`<div class="card empty2">${o.err}<button class="btn sm" id="hubRetry">${o.retry}</button></div>`:'<div class="card"><div class="dl-bar"><i style="width:40%"></i></div></div>'}`}
+  const o=S_(),head=U.pagehead({title:o.tab});
+  if(SOC.matches===null){if(!SOC.busy&&!SOC.err)loadHub();return head+(SOC.err?errBox('hubRetry'):spin())}
   if(!SOC.busy&&Date.now()-(SOC.at||0)>3000)setTimeout(()=>loadHub(true),0);
   const t=isTeacherMe(),ms=SOC.matches,act=ms.filter(m=>m.status==='accepted'),pend=ms.filter(m=>m.status==='pending'),old=ms.filter(m=>!['accepted','pending'].includes(m.status));
-  const mrow=m=>`<a class="card mrow" href="#/chat/${m.id}">${peerHead(m.peer)}<div class="mr">${stPill(m.status)}${m.unread?`<b class="ub2">${m.unread}</b>`:''}</div>
-    ${m.last&&m.last.kind!=='sys'?`<p class="ml">${esc(m.last.body)}</p>`:''}${m.next?`<p class="mn2">📅 ${esc(fWhen(m.next.start,m.next.dur))}</p>`:''}</a>`;
-  let h=`<div class="h2 first"><span>${o.tab}</span></div>${pushCard()}`+todoBlock();
-  if(t){
-    h+=`<div class="h2"><span>📨 ${o.reqs}</span>${pend.length?`<span class="tag">${pend.length}</span>`:''}</div>`;
-    h+=pend.length?pend.map(m=>`<div class="card req">${peerHead(m.peer)}${tagChips(m.peer.ptags,6)}${m.last&&m.last.kind!=='sys'?`<p class="ml q">${esc(m.last.body)}</p>`:''}
-      <div class="rbtn"><button class="btn mint" data-act="accept" data-id="${m.id}">${o.accept}</button><button class="btn" data-act="decline" data-id="${m.id}">${o.decline}</button><a class="btn sm" href="#/chat/${m.id}">💬</a></div></div>`).join(''):emptyCard(o.noReqs);
-  }
-  h+=`<div class="h2"><span>📅 ${o.next}</span>${SOC.schedule.length>1?`<button class="lnk" data-ics="all">📆 ${BX().icsAll}</button>`:''}</div>`+(SOC.schedule.length?SOC.schedule.map(lessonItem).join(''):emptyCard(o.noNext));
-  h+=`<div class="h2"><span>${t?'🎒 '+o.myS:'🧑‍🏫 '+o.myT}</span></div>`;
-  const mine=t?act:[...act,...pend];
-  h+=mine.length?mine.map(m=>mrow(m)+(!t&&m.status==='accepted'?`<a class="btn block sky bk" href="#/book/${m.id}">📅 ${o.book}</a>`:t?`<a class="btn block bk" href="#/student/${m.peer.id}">📊 ${S2().sp}</a>`:'')).join(''):emptyCard(t?(LANG==='ko'?'아직 매칭된 학생이 없어요':'まだマッチングした生徒はいません'):o.noMine);
-  if(t)h+=slotsEditor();
-  else{
-    if(!ME.test)h+=`<a class="card hint" href="#/test">🧪 ${o.hint}</a>`;
-    const p=PX(),fl=SOC.tf||'all',tl=SOC.teachers.filter(x=>fl==='all'||x.modes===fl||x.modes==='both').sort((a,b)=>commonN(b.ptags)-commonN(a.ptags)||(b.rating||0)-(a.rating||0));
-    h+=`<div class="h2"><span>🔍 ${o.find}</span></div><p class="note" style="margin:0 2px 10px">${o.findS}</p>
-      <div class="fchips tfil">${[['all',p.all],['online','💻 '+p.online],['offline','📍 '+p.offline]].map(([k,v])=>`<button data-tf="${k}" class="${fl===k?'on':''}">${v}</button>`).join('')}</div>`;
-    h+=tl.length?tl.map(x=>`<div class="card tcard">${peerHead(x,x.freeSlots?`<span class="spill s-free">${o.free(x.freeSlots)}</span>`:'')}
-      ${tagChips(x.ptags,5)}${commonN(x.ptags)?`<span class="cmn">💞 ${PFX().common(commonN(x.ptags))}</span>`:''}${(x.gallery||[]).length?`<div class="gal sm">${x.gallery.slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>`:''}
-      <div class="mchips">${x.video?'<span class="mchip">🎬</span>':''}${modesBadges(x.modes)}${(x.places||[]).slice(0,2).map(pl=>`<span class="mchip pl">📍 ${esc(pl.name)}</span>`).join('')}${(x.tags||[]).slice(0,3).map(t=>`<span class="mchip tg">#${esc(t)}</span>`).join('')}</div>
-      <a class="lnk" href="#/teacher/${x.id}">${x.rating!=null?stars(x.rating)+' '+x.rating+' ('+x.reviews+') · ':''}${p.profile} ›</a>
-      ${x.match?`<a class="btn block" href="#/chat/${x.match.id}">💬 ${o.chat} · ${o.st[x.match.status]}</a>`
-        :`<details class="apply"><summary class="btn pink block">${o.apply}</summary><form class="apf" data-id="${x.id}"><textarea name="message" maxlength="1000" rows="3" placeholder="${esc(o.applyPh)}"></textarea><button class="btn pink block" type="submit">${o.send}</button></form></details>`}</div>`).join(''):emptyCard(o.noTeachers);
-  }
-  if(old.length)h+=`<details class="old"><summary>${o.past} (${old.length})</summary>${old.map(mrow).join('')}</details>`;
-  return h;
-}
+  const mrow=m=>row({href:'#/chat/'+m.id,lead:avatar(m.peer),title:esc(m.peer.name),sub:(m.last&&m.last.kind!=='sys'&&typeof m.last.body==='string'?`<span class="gg-truncate ko-block">${esc(m.last.body)}</span>`:'')+(m.next?`${o.nextCard}: ${esc(fWhen(m.next.start))}`:''),end:stPill(m.status)+(m.unread?`<span class="gg-dot">${m.unread}</span>`:'')});
+  const mine=t?act:[...act,...pend],p=PX(),fl=SOC.tf||'all';
+  return head+pushCard()+todoBlock()
+    +(t?sect(o.reqs,pend.length?`<div class="gg-stack">${pend.map(m=>`<div class="gg-card gg-stack">${peerHead(m.peer,ibtn('chat',o.chat,{href:'#/chat/'+m.id}))}${tagChips(m.peer.ptags,6)}${m.last&&m.last.kind!=='sys'?`<p>${esc(m.last.body)}</p>`:''}${btns(btn(o.accept,{v:'primary','data-act':'accept','data-id':m.id}),btn(o.decline,{'data-act':'decline','data-id':m.id}))}</div>`).join('')}</div>`:emptyCard(o.noReqs),{note:pend.length||''}):'')
+    +sect(o.next,SOC.schedule.length?`<div class="gg-stack">${SOC.schedule.map(lessonItem).join('')}${SOC.schedule.length>1?btn(BX().icsAll,{icon:'calendar','data-ics':'all'}):''}</div>`:emptyCard(o.noNext))
+    +sect(t?o.myS:o.myT,mine.length?list(mine.map(mrow)):emptyCard(t?tr('아직 매칭된 학생이 없어요','まだマッチングした生徒はいません'):o.noMine))
+    +(t?slotsEditor():findTeacher())
+    +(old.length?sect('',acc([{title:o.past,sub:tr(`${old.length}건`,`${old.length}件`),body:list(old.map(mrow))}])):'')}
 function slotsEditor(){
   const o=S_(),d=new Date(Date.now()+864e5),ds=`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
   const free=(SOC.slots||[]).filter(s=>!s.booked),by={};free.forEach(s=>{const k=fDay(s.start);(by[k]=by[k]||[]).push(s)});
   const p=PX(),pls=(ME&&ME.places)||[],md=SOC.mode||((ME&&ME.modes)==='offline'?'offline':'online');
-  return `<div class="h2" id="slots"><span>🕒 ${o.slotsT}</span></div><p class="note" style="margin:0 2px 10px">${o.slotsS}</p>
-  <form class="card slf" id="slf"><div class="mseg"><span>${p.modeQ}</span><div class="seg2">${['online','offline'].map(k=>`<label><input type="radio" name="mode" value="${k}" ${md===k?'checked':''}><span>${k==='online'?'💻 '+p.online:'📍 '+p.offline}</span></label>`).join('')}</div></div>
-    ${md==='offline'?`<div class="plpick"><span>${p.places}</span><div class="plc">${pls.map((pl,i)=>`<label class="plchip"><input type="radio" name="pi" value="${i}" ${i===(SOC.pi||0)?'checked':''}><span>📍 ${esc(pl.name)}</span><button type="button" data-pdel="${i}" aria-label="${p.del}">×</button></label>`).join('')}<button type="button" class="btn sm" id="plAdd">${p.addPlace}</button></div>${pls.length?`<div class="mapbox sm" id="slMap"></div>`:''}</div>`
-      :`<label class="wide"><span>${p.url}</span><input name="url" type="url" inputmode="url" placeholder="${esc(ME&&ME.meetUrl?ME.meetUrl:p.urlPh)}"></label>`}<label><span>${o.date}</span><input type="date" name="date" value="${ds}" min="${new Date().toISOString().slice(0,10)}" required></label>
-    <label><span>${o.time}</span><input type="time" name="time" value="19:00" step="300" required></label>
-    <label><span>${o.dur}</span><select name="dur">${[30,45,50,60,90].map(n=>`<option value="${n}" ${n===60?'selected':''}>${n}${o.min}</option>`).join('')}</select></label>
-    <label><span>${o.repeat}</span><select name="rep"><option value="1">${o.once}</option>${[2,4,8,12].map(n=>`<option value="${n}">${o.weeks(n)}</option>`).join('')}</select></label>
-    <button class="btn sky block" type="submit">＋ ${o.add}</button></form>
-  ${free.length?`<div class="card sll">${Object.entries(by).map(([k,ls])=>`<div class="sld"><b>${k}</b><div>${ls.map(s=>`<span class="slc ${s.mode}">${fTime(s.start)}<small>${s.dur}${o.min} ${s.mode==='offline'&&s.place?'📍'+esc(s.place.name):'💻'}</small><button data-del="${s.id}" aria-label="${o.del}">×</button></span>`).join('')}</div></div>`).join('')}</div>`:emptyCard(o.noSlots)}`;
-}
+  return sect(o.slotsT,`<div class="gg-stack"><p class="gg-muted">${o.slotsS}</p><form class="gg-card gg-stack" id="slf"><div class="gg-field"><span class="gg-label">${p.modeQ}</span>${options('mode',[['online',p.online],['offline',p.offline]],md)}</div>
+    ${md==='offline'?`<div class="gg-stack-s"><span class="gg-label gg-small"><b>${p.places}</b></span>${pls.map((pl,i)=>`<div class="gg-hstack"><label class="gg-option gg-grow"><input type="radio" name="pi" value="${i}"${i===(SOC.pi||0)?' checked':''}><b>${esc(pl.name)}</b></label>${ibtn('trash',p.del,{'data-pdel':i})}</div>`).join('')}${btn(p.addPlace,{id:'plAdd',icon:'plus'})}${pls.length?'<div class="ko-map" id="slMap"></div>':''}</div>`
+      :field(p.url,input({name:'url',type:'url',inputmode:'url',placeholder:'https://'}),p.urlPh)}
+    <div class="gg-grid">${field(o.date,input({type:'date',name:'date',value:ds,min:new Date().toISOString().slice(0,10),required:true}))}${field(o.time,input({type:'time',name:'time',value:'19:00',step:300,required:true}))}${field(o.dur,select({name:'dur'},[30,45,50,60,90].map(n=>[n,n+o.min]),60))}${field(o.repeat,select({name:'rep'},[[1,o.once],...[2,4,8,12].map(n=>[n,o.weeks(n)])],1))}</div>
+    ${btn(o.add,{v:'primary',type:'submit',block:true})}</form>
+  ${free.length?list(Object.entries(by).flatMap(([k,ls])=>ls.map(s=>`<div class="gg-row"><span class="gg-row-main"><b>${k} ${fTime(s.start)}</b><small>${s.dur}${o.min}, ${s.mode==='offline'&&s.place?esc(s.place.name):p.online}</small></span>${ibtn('trash',o.del,{'data-del':s.id})}</div>`))):emptyCard(o.noSlots)}</div>`,{id:'slots'})}
 const arm={};
 function armed(key,el,msg){if(arm[key]&&Date.now()-arm[key]<4000){delete arm[key];return true}arm[key]=Date.now();el.textContent=msg;return false}
 function bindLessons(){
-  const o=S_(),app=$('#app');bindPush();
+  const o=S_(),app=$('#app');bindPush();bindApplyBtn();
   const rb=$('#hubRetry');if(rb)rb.onclick=()=>loadHub();
   app.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>{const l=b.dataset.ics==='all'?SOC.schedule:SOC.schedule.filter(s=>s.id===+b.dataset.ics);dlICS(l,'guruguru-lessons.ics')});
   app.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('POST','/matches/'+b.dataset.id,{action:b.dataset.act});if(b.dataset.act==='accept')location.hash='#/chat/'+b.dataset.id;else loadHub()}catch(e){toast(A().err);b.disabled=false}});
@@ -161,10 +132,10 @@ function bindLessons(){
     if($('#slMap'))miniMap($('#slMap'),ME.places||[]);}
   if(f)f.onsubmit=async e=>{e.preventDefault();const [y,mo,d]=f.date.value.split('-').map(Number),[hh,mi]=f.time.value.split(':').map(Number),dur=+f.dur.value,rep=+f.rep.value,slots=[];
     for(let i=0;i<rep;i++){const dt=new Date(y,mo-1,d+7*i,hh,mi,0,0);slots.push({start:Math.floor(dt.getTime()/1000),dur})}
-    const btn=f.querySelector('button');btn.disabled=true;
+    const btn=f.querySelector('[type=submit]');btn.disabled=true;
     const md=(f.querySelector('[name=mode]:checked')||{}).value||'online',pl=md==='offline'?(ME.places||[])[(f.querySelector('[name=pi]:checked')||{}).value|0]:null;
     if(md==='offline'&&!pl){toast(PX().noPlace);btn.disabled=false;return}
-    try{const r=await api('POST','/slots',{slots,mode:md,place:pl,url:f.url?f.url.value.trim():''});SOC.slots=r.slots;toast(o.added(r.made)+(r.skipped?' · '+o.overlap:''));render(true)}
+    try{const r=await api('POST','/slots',{slots,mode:md,place:pl,url:f.url?f.url.value.trim():''});SOC.slots=r.slots;toast(o.added(r.made)+(r.skipped?', '+o.overlap:''));render(true)}
     catch(err){btn.disabled=false;toast(err.status===400?o.overlap:A().err)}};
 }
 
@@ -174,20 +145,17 @@ async function loadBook(id){BK={id,slots:null,sel:0,err:false};
   try{const m=SOC.matches&&SOC.matches.find(x=>x.id===id)||await api('GET','/matches/'+id);BK.m=m;BK.slots=(await api('GET','/slots?teacher='+m.peer.id)).slots}catch(e){BK.err=true}
   if(route().v==='book')render(true)}
 function vBook(id){
-  const o=S_();if(BK.id!==id){loadBook(id);BK.id=id}
-  if(BK.err)return emptyCard(o.err);
-  if(!BK.slots)return '<div class="card"><div class="dl-bar"><i style="width:40%"></i></div></div>';
+  const o=S_(),head=U.pagehead({back:'#/chat/'+id,title:o.book,sub:o.pickT});if(BK.id!==id){loadBook(id);BK.id=id}
+  if(BK.err)return head+errBox();if(!BK.slots)return head+spin();
   const by={};BK.slots.forEach(s=>{const k=fDay(s.start);(by[k]=by[k]||[]).push(s)});const sel=BK.slots.find(s=>s.id===BK.sel);
-  return `<div class="card bkh">${peerHead(BK.m.peer)}</div><div class="h2"><span>${o.pickT}</span></div>
-    ${BK.slots.length?Object.entries(by).map(([k,ls])=>`<div class="card bkd"><b>${k}</b><div class="bks">${ls.map(s=>`<button class="slb ${s.mode} ${s.id===BK.sel?'on':''}" data-s="${s.id}">${fTime(s.start)}<small>${s.dur}${o.min}</small><em>${s.mode==='offline'&&s.place?'📍 '+esc(s.place.name):'💻 '+PX().online}</em></button>`).join('')}</div></div>`).join('')
-      :`<div class="card empty2">${o.pickNone}<a class="btn sm" href="#/chat/${id}">💬 ${o.chat}</a></div>`}
-    ${sel&&sel.mode==='offline'&&sel.place?`<div class="card tmap"><div class="mapbox" id="bkMap"></div><a class="plrow" href="${gmap(sel.place)}" target="_blank" rel="noopener"><b>📍 ${esc(sel.place.name)}</b><small>${esc(sel.place.addr||'')}</small></a></div>`:''}
-    ${sel?`<div class="lbar"><div class="in"><button class="btn pink" id="bkGo">${esc(o.confirm(fWhen(sel.start,sel.dur)))}</button></div></div>`:''}`;
-}
+  return head+`<div class="gg-card">${peerHead(BK.m.peer)}</div>`
+    +(BK.slots.length?Object.entries(by).map(([k,ls])=>sect(k,`<div class="gg-options">${ls.map(s=>`<button type="button" class="gg-option${s.id===BK.sel?' on':''}" aria-pressed="${s.id===BK.sel}" data-s="${s.id}"><b>${fTime(s.start)}</b><small>${s.dur}${o.min}, ${s.mode==='offline'&&s.place?esc(s.place.name):PX().online}</small></button>`).join('')}</div>`)).join(''):empty('calendar',o.pickNone,'',btn(o.chat,{icon:'chat',href:'#/chat/'+id})))
+    +(sel&&sel.mode==='offline'&&sel.place?sect(PX().map,`<div class="gg-stack-s"><div class="ko-map" id="bkMap"></div>${list([placeRow(sel.place)])}</div>`):'')
+    +(sel?actionbar(btn(o.confirm(fWhen(sel.start,sel.dur)),{v:'primary',id:'bkGo'})):'')}
 function bindBook(id){
-  $$('.slb').forEach(b=>b.onclick=()=>{BK.sel=+b.dataset.s;render(true)});
+  $$('#app [data-s]').forEach(b=>b.onclick=()=>{BK.sel=+b.dataset.s;render(true)});
   const sel=BK.slots&&BK.slots.find(s=>s.id===BK.sel);if(sel&&sel.place&&$('#bkMap'))miniMap($('#bkMap'),[sel.place]);
-  const g=$('#bkGo');if(g)g.onclick=async()=>{g.disabled=true;try{await api('POST',`/slots/${BK.sel}/book`);toast(S_().bookedT);confetti(innerWidth/2,innerHeight-120,16);SOC.matches=null;location.hash='#/chat/'+id}
+  const g=$('#bkGo');if(g)g.onclick=async()=>{g.disabled=true;try{await api('POST',`/slots/${BK.sel}/book`);toast(S_().bookedT);SOC.matches=null;location.hash='#/chat/'+id}
     catch(e){toast(S_().taken);loadBook(id)}};
 }
 
@@ -196,57 +164,48 @@ let CH={id:0,last:0,m:null,busy:false};
 function sysText(b){const s=S_().sys;if(!b)return '';if(b.t==='credits')return BX().sysC(b.n);if(b.t==='book'||b.t==='unbook')return s[b.t](fWhen(b.start,b.dur));return s[b.t]||''}
 function msgHTML(x){
   if(x.kind==='voice')return voiceHTML(x);
-  if(x.kind==='sys')return `<div class="cs">${esc(sysText(x.body))}</div>`;
-  const me=x.from===ME.id;
-  return `<div class="cm ${me?'me':''} ${me&&x.read?'rd':''}" data-id="${x.id}"><div class="cb">${esc(x.body).replace(/\n/g,'<br>')}</div><time>${fTime(x.at)}${me?`<i class="rk">${S_().read}</i>`:''}</time></div>`}
-function vChat(id){
-  return `<div class="chat" id="chat"><div id="chead" class="chead"></div><div class="cmsgs" id="cmsgs"><div class="card"><div class="dl-bar"><i style="width:40%"></i></div></div></div>
-  <div id="cfoot" class="cfoot"></div></div>`;
-}
+  if(x.kind==='sys')return `<p class="ko-sys">${esc(sysText(x.body))}</p>`;
+  return bubble(x,nl(x.body))}
+function vChat(){return `<div id="chead">${U.pagehead({back:'#/lessons',title:S_().chat})}</div><div class="gg-dialogue" id="cmsgs" role="log">${spin()}</div><div class="ko-gap"></div><div id="cfoot"></div>`}
 function chatHead(){
-  const o=S_(),m=CH.m,t=m.side==='teacher';
-  $('#chead').innerHTML=`<div class="card chc">${peerHead(m.peer,stPill(m.status))}
-    ${m.status==='accepted'?`<div class="cact">${t?`<a class="btn sm sky" href="#/lessons">🕒 ${o.openSlots}</a><a class="btn sm" href="#/student/${m.peer.id}">📊 ${S2().sp}</a>`:`<a class="btn sm sky" href="#/book/${m.id}">📅 ${o.book}</a>`}${m.next?`<span class="mn2">📅 ${esc(fWhen(m.next.start,m.next.dur))}</span>`:''}<a class="btn sm" href="#/notes/${m.id}">📒 ${NOX().t}</a><button class="lnk danger" id="chEnd">${o.end}</button></div>`:''}
-    ${m.status==='ended'?`<div class="cact"><a class="btn sm" href="#/notes/${m.id}">📒 ${NOX().t}</a></div>`:''}
-    ${m.status==='pending'&&t?`<div class="cact"><b class="rq">📨 ${o.reqBanner}</b><button class="btn sm mint" data-ca="accept">${o.accept}</button><button class="btn sm" data-ca="decline">${o.decline}</button></div>`:''}
-    ${m.status==='pending'&&!t?`<div class="cact"><span class="mn2">⏳ ${o.waitT}</span><button class="lnk danger" data-ca="cancel">${o.cancelReq}</button></div>`:''}${chatExtras()}</div>`;
+  const o=S_(),m=CH.m,t=m.side==='teacher',ok=m.status==='accepted';
+  $('#chead').innerHTML=U.pagehead({back:'#/lessons',titleHTML:esc(m.peer.name),sub:o.st[m.status],end:ibtn('settings',BX().more,{id:'chMore'})})+`<div class="gg-stack ko-chead">
+    ${m.next?callout('info',o.nextCard,esc(fWhen(m.next.start,m.next.dur))):''}
+    ${ok?btns(t?btn(o.openSlots,{sm:true,icon:'clock',href:'#/lessons'}):btn(o.book,{sm:true,v:'soft',icon:'calendar',href:'#/book/'+m.id}),btn(NOX().t,{sm:true,icon:'file',href:'#/notes/'+m.id}),t?btn(S2().sp,{sm:true,icon:'chart',href:'#/student/'+m.peer.id}):''):m.status==='ended'?btns(btn(NOX().t,{sm:true,icon:'file',href:'#/notes/'+m.id})):''}
+    ${m.status==='pending'?t?callout('tip',o.reqBanner)+btns(btn(o.accept,{v:'primary','data-ca':'accept'}),btn(o.decline,{'data-ca':'decline'})):callout('info',o.waitT)+btns(btn(o.cancelReq,{sm:true,v:'danger','data-ca':'cancel'})):''}</div>`;
   $$('#chead [data-ca]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('POST','/matches/'+m.id,{action:b.dataset.ca});SOC.matches=null;chatPull(true)}catch(e){toast(A().err);b.disabled=false}});
-  const e=$('#chEnd');if(e)e.onclick=async()=>{if(!armed('end'+m.id,e,o.endC))return;try{await api('POST','/matches/'+m.id,{action:'end'});SOC.matches=null;chatPull(true)}catch(err){toast(A().err)}};
-  bindChatExtras();
+  $('#chMore').onclick=chatMore;
   const open=['pending','accepted'].includes(m.status)&&!m.blocked,f=$('#cfoot');
-  if(!open)f.innerHTML=`<p class="cclosed">${m.blocked?BX().blockedT:o.closed}</p>`;
-  else if(!f.querySelector('form')){f.innerHTML=`<form class="cin" id="cin"><textarea name="b" rows="1" maxlength="1000" placeholder="${o.chatPh}" enterkeyhint="send"></textarea><button class="btn pink" type="submit" aria-label="${o.send}">➤</button></form>`;bindChatInput()}
-  recButtonBind();
+  if(!open)f.innerHTML=callout('info','',m.blocked?BX().blockedT:o.closed);
+  else if(!f.querySelector('form')){f.innerHTML=`<div class="gg-actionbar"><form class="gg-actionbar-in" id="cin"><textarea class="gg-input" name="b" rows="1" maxlength="1000" placeholder="${o.chatPh}" aria-label="${o.chatPh}" enterkeyhint="send"></textarea>${btn(o.send,{v:'primary',fit:true,type:'submit'})}</form></div>`;bindChatInput()}
+  recButtonBind();syncFocus();
 }
 async function chatPull(full){
   const r=route();if(r.v!=='chat'||CH.busy)return;const id=r.id;CH.busy=true;
   try{const d=await api('GET',`/matches/${id}/messages${full||!CH.last?'':'?after='+CH.last}`);if(route().v!=='chat'||route().id!==id)return;
-    const box=$('#cmsgs'),stick=box.scrollHeight-box.scrollTop-box.clientHeight<80||!CH.last;
+    const box=$('#cmsgs'),de=document.documentElement,stick=de.scrollHeight-scrollY-innerHeight<120||!CH.last;
     if(full||!CH.last)box.innerHTML='';
-    const stChanged=!CH.m||CH.m.status!==d.match.status||JSON.stringify(CH.m.next)!==JSON.stringify(d.match.next);CH.m=d.match;if(stChanged||full)chatHead();
+    const ch=!CH.m||CH.m.status!==d.match.status||JSON.stringify(CH.m.next)!==JSON.stringify(d.match.next);CH.m=d.match;if(ch||full)chatHead();
     if(d.messages.length){box.insertAdjacentHTML('beforeend',d.messages.map(msgHTML).join(''));CH.last=d.messages.at(-1).id}
     if(stick)scrollChat();sumSoon()}
-  catch(e){if(!CH.last)$('#cmsgs').innerHTML=emptyCard(S_().err)}
+  catch(e){if(!CH.last&&$('#cmsgs'))$('#cmsgs').innerHTML=errBox()}
   finally{CH.busy=false}
 }
-const scrollChat=()=>{const b=$('#cmsgs');if(b)b.scrollTop=b.scrollHeight;scrollTo(0,document.body.scrollHeight)};
+const scrollChat=()=>scrollTo(0,document.documentElement.scrollHeight);
 function bindChat(id){CH={id,last:0,m:null,busy:false};chatPull(true)}
 function bindChatInput(){
-  const f=$('#cin'),ta=f.b;
+  const f=$('#cin'),ta=f.b,send=f.querySelector('[type=submit]');
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};ta.oninput=grow;
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();f.requestSubmit()}};
-  f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v)return;const btn=f.querySelector('button');btn.disabled=true;
+  f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v)return;send.disabled=true;
     try{await api('POST',`/matches/${CH.id}/messages`,{body:v});ta.value='';grow();await chatPull()}catch(err){toast(err.status===409?S_().closed:A().err)}
-    btn.disabled=false;ta.focus()};
+    send.disabled=false;ta.focus()};
 }
 
 /* ---------- 홈 카드 ---------- */
 function nextLessonCard(){
-  if(!lessonsOn())return '';const o=S_(),n=SOC.sum.next,u=(SOC.sum.unread||0)+(SOC.sum.requests||0);
-  if(!n&&!u)return '';
-  return `<a class="card nlc" href="${n&&n.matchId?'#/chat/'+n.matchId:'#/lessons'}"><span class="ic">📅</span><div><small>${n?o.nextCard:o.tab}</small>
-    <b>${n?esc(fWhen(n.start,n.dur)):''}${n&&n.with?` · ${esc(n.with.role==='teacher'?o.teacherOf(n.with.name):n.with.name)}`:''}</b>
-    ${u?`<span class="ub2">${u}${o.msgs}</span>`:''}</div><span class="go">›</span></a>`}
+  if(!lessonsOn())return '';const o=S_(),n=SOC.sum.next,u=(SOC.sum.unread||0)+(SOC.sum.requests||0);if(!n&&!u)return '';
+  return sect('',list([row({href:n&&n.matchId?'#/chat/'+n.matchId:'#/lessons',lead:ic('calendar'),title:n?o.nextCard:o.tab,sub:n?`${esc(fWhen(n.start,n.dur))}${n.with?'<br>'+esc(n.with.role==='teacher'?o.teacherOf(n.with.name):n.with.name):''}`:'',end:u?`<span class="gg-dot" aria-label="${u}${o.msgs}">${u}</span>`:''})]))}
 
 /* ---------- 프로필 사진 ---------- */
 async function uploadAvatar(file){
@@ -260,7 +219,7 @@ async function uploadAvatar(file){
   try{const r=await fetch('/api/me/avatar',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw 0;setMe(await r.json());toast(A().saved);render(true)}
   catch(e){toast(A().err)}
 }
-function avatarEdit(u){const o=S_();return `<label class="avbtn" title="${o.photo}">${avatar(u,'lg')}<span class="avcam">📷</span><input type="file" id="avIn" accept="image/*" hidden></label>`}
+const avatarEdit=u=>`<label class="ko-avatar" title="${S_().photo}">${avatar(u,'gg-lg')}<span>${ic('pen')}</span><input class="gg-sr" type="file" id="avIn" accept="image/*" aria-label="${S_().photo}"></label>`;
 function bindAvatar(){
   const i=$('#avIn');if(i)i.onchange=()=>uploadAvatar(i.files[0]);
   const d=$('#avDel');if(d)d.onclick=async()=>{try{setMe(await api('DELETE','/me/avatar'));render(true)}catch(e){toast(A().err)}};
@@ -268,37 +227,25 @@ function bindAvatar(){
 
 /* ======================= 실력 테스트 ======================= */
 const TS={ja:{title:'実力テスト',lead:'いまのレベルをチェックして、どこから始めればいいかをお知らせします。ステップごとに4問・最大28問（約5分）。',start:'テストを始める',retake:'もう一度受ける',idk:'わからない',
-  stepQ:(s,k)=>`ステップ${s} · ${k} / 4`,resT:'テスト結果',rec:n=>`おすすめ：ステップ${n}から`,allClear:'全ステップクリア！すばらしい実力です',go:n=>`ステップ${n}を始める`,saved:'結果を保存しました（申し込んだ先生にも表示されます）',
-  last:(t,d)=>`前回：ステップ${t.step}（${t.score}/${t.total}・${d}）`,homeT:'実力テスト',homeS:'5分でレベルチェック・どこから始めるかが分かります',pass:'クリア',fail:'もう少し',quit:'やめる',score:'正解'},
+  stepQ:(s,k)=>`ステップ${s}、${k} / 4`,rec:n=>`おすすめ：ステップ${n}から`,allClear:'全ステップクリア！すばらしい実力です',go:n=>`ステップ${n}を始める`,saved:'結果を保存しました（申し込んだ先生にも表示されます）',
+  last:(t,d)=>`前回：ステップ${t.step}（${t.score}/${t.total}・${d}）`,homeT:'実力テスト',homeS:'5分でレベルチェック・どこから始めるかが分かります',pass:'クリア',fail:'もう少し',score:'正解'},
  ko:{title:'실력 테스트',lead:'지금 실력을 확인하고 어디서부터 시작하면 좋을지 알려 드려요. 스텝마다 4문제, 최대 28문제(약 5분).',start:'테스트 시작',retake:'다시 하기',idk:'모르겠어요',
-  stepQ:(s,k)=>`스텝 ${s} · ${k} / 4`,resT:'테스트 결과',rec:n=>`추천: 스텝 ${n}부터`,allClear:'모든 스텝 통과! 훌륭한 실력이에요',go:n=>`스텝 ${n} 시작하기`,saved:'결과를 저장했어요 (신청한 선생님에게도 보여요)',
-  last:(t,d)=>`지난번: 스텝 ${t.step} (${t.score}/${t.total} · ${d})`,homeT:'실력 테스트',homeS:'5분 만에 레벨 체크 · 어디서 시작할지 알려 드려요',pass:'통과',fail:'조금 더',quit:'그만두기',score:'정답'}};
+  stepQ:(s,k)=>`스텝 ${s}, ${k} / 4`,rec:n=>`추천: 스텝 ${n}부터`,allClear:'모든 스텝 통과! 훌륭한 실력이에요',go:n=>`스텝 ${n} 시작하기`,saved:'결과를 저장했어요 (신청한 선생님에게도 보여요)',
+  last:(t,d)=>`지난번: 스텝 ${t.step} (${t.score}/${t.total}, ${d})`,homeT:'실력 테스트',homeS:'5분 만에 레벨 체크, 어디서 시작할지 알려 드려요',pass:'통과',fail:'조금 더',score:'정답'}};
 const TT=()=>TS[LANG];
 let TST=null;
 const myTest=()=>authed()&&ME.test?ME.test:store.get('test',null);
 function stepPool(n){const ls=L.filter(l=>stepOfLesson(l.no)===n);const pool=[];ls.forEach(l0=>{const l=V(l0);(l.quiz||[]).forEach(q=>{if(q&&q.o&&q.o.length>1)pool.push(q)})});return pool}
 function pick(arr,k){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)}
 function testStart(){TST={step:0,k:0,qs:pick(stepPool(0),4),ok:0,res:[],ans:null,done:false,score:0,total:0}}
-function testCard(){const t=TT(),r=myTest();
-  return `<a class="card ttc" href="#/test"><span class="ic">🧪</span><div><b>${t.homeT}</b><small>${r?esc(t.last(r,new Date(r.at*1000).toLocaleDateString(loc()))):t.homeS}</small></div><span class="go">›</span></a>`}
+const testCard=()=>{const t=TT(),r=myTest();return row({href:'#/test',lead:ic('target'),title:t.homeT,sub:r?esc(t.last(r,new Date(r.at*1000).toLocaleDateString(loc()))):t.homeS})};
 function vTest(){
   const t=TT(),r=myTest();
-  if(!TST)return `<section class="card lhero tsh" style="--c:var(--purple)"><span class="g">🧪</span><span class="no">${t.title}</span><h1>${t.title}</h1><div class="sub">${t.lead}</div></section>
-    ${r?`<div class="card empty2">${esc(t.last(r,new Date(r.at*1000).toLocaleDateString(loc())))}<a class="btn sm" href="#/s/${r.step}">${t.go(r.step)}</a></div>`:''}
-    <button class="btn pink block cta2" id="tsGo">▶ ${r?t.retake:t.start}</button>`;
-  if(TST.done){const rec=TST.rec,ok=TST.res.every(x=>x.pass);
-    return `<section class="card result tres"><div class="stars">🧪</div><p class="rt">${t.resT}</p><div class="sc">${TST.score}<span> / ${TST.total}</span></div>
-      <p class="rr">${ok?t.allClear:t.rec(rec)}</p>
-      <div class="tbars">${TST.res.map(x=>`<div class="tb ${x.pass?'ok':'ng'}"><span>STEP ${x.step}</span><i style="--w:${x.ok/4*100}%"></i><b>${x.ok}/4</b></div>`).join('')}</div>
-      ${TST.saved?`<p class="note">${t.saved}</p>`:''}
-      <div class="btns"><a class="btn pink block" href="#/s/${rec}">${t.go(rec)}</a><button class="btn block" id="tsAgain">${t.retake}</button></div></section>`}
+  if(!TST)return U.pagehead({back:'#/',title:t.title,sub:t.lead})+(r?sect('',list([row({href:'#/s/'+r.step,title:t.go(r.step),sub:esc(t.last(r,new Date(r.at*1000).toLocaleDateString(loc())))})])):'')+sect('',btn(r?t.retake:t.start,{v:'primary',block:true,id:'tsGo'}));
+  if(TST.done)return result(TST.score/TST.total*100,TST.res.every(x=>x.pass)&&TST.res.length===7?t.allClear:t.rec(TST.rec),tr(`${TST.total}문제 중 ${TST.score}문제 맞았어요`,`${TST.total}問中 ${TST.score}問 正解`),btn(t.go(TST.rec),{v:'primary',href:'#/s/'+TST.rec})+btn(t.retake,{id:'tsAgain'})+btn(tr('끝내기','終わる'),{v:'ghost',id:'tsQuit'}))
+      +sect(S2().byStep,table([tr('스텝','ステップ'),t.score,tr('결과','結果')],TST.res.map(x=>[stepName(x.step),`${x.ok} / 4`,badge(x.pass?t.pass:t.fail,x.pass?'ok':'warn')]),true)+(TST.saved?`<p class="gg-caption ko-mt">${t.saved}</p>`:''));
   const q=TST.qs[TST.k],ans=TST.ans;
-  return `<div class="qwrap"><div class="qhead"><div class="bar"><i style="width:${(TST.step*4+TST.k)/28*100}%"></i></div><b>${t.stepQ(TST.step,TST.k+1)}</b></div>
-    <div class="card qcard"><span class="qn" style="--c:${cv(SCOL[TST.step])}">STEP ${TST.step}</span><div class="qq">${esc(q.q)}</div>
-    <div class="opts">${q.o.map((x,j)=>{let c='';if(ans!=null){c=j===q.a?'ok':j===ans?'ng':'dim'}return `<button class="opt ${c}" data-j="${j}" ${ans!=null?'disabled':''}${isKo(x)?' lang="ko"':''}><span class="l">${'ABCD'[j]}</span><span class="ot">${esc(x)}</span></button>`}).join('')}</div>
-    <button class="btn block ghost idk" data-j="-1" ${ans!=null?'disabled':''}>🤔 ${t.idk}</button></div>
-    <button class="lnk" id="tsQuit">${t.quit}</button></div>`;
-}
+  return qhead(TST.step*4+TST.k,28).replace('data-q="exit"','id="tsQuit"')+`<div class="gg-question"><small>${t.stepQ(TST.step,TST.k+1)}</small>${esc(q.q)}</div>`+answers(q.o,j=>ans==null?'':j===q.a?'ok':j===ans?'ng':'dim',ans!=null)+'<div class="ko-gap"></div>'+actionbar(btn(t.idk,{'data-j':-1,disabled:ans!=null}))}
 async function testFinish(){
   const res=TST.res,last=res[res.length-1];TST.rec=last.pass?Math.min(6,last.step+(last.step<6?1:0)):last.step;
   TST.score=res.reduce((a,x)=>a+x.ok,0);TST.total=res.length*4;TST.done=true;
@@ -307,14 +254,27 @@ async function testFinish(){
   if(route().v==='test')render(true);
 }
 function bindTest(){
-  const g=$('#tsGo');if(g)g.onclick=()=>{testStart();render(true)};
-  const a=$('#tsAgain');if(a)a.onclick=()=>{testStart();render(true);scrollTo(0,0)};
-  const qt=$('#tsQuit');if(qt)qt.onclick=()=>{TST=null;render(true)};
+  const go=()=>{testStart();render(true);scrollTo(0,0)},g=$('#tsGo')||$('#tsAgain');if(g)g.onclick=go;
+  const qt=$('#tsQuit');if(qt)qt.onclick=()=>{const end=TST.done;TST=null;if(end)homeBack();else render(true)};
   if(!TST||TST.done)return;
-  $$('#app .opt,#app .idk').forEach(b=>b.onclick=()=>{if(TST.ans!=null)return;const j=+b.dataset.j,q=TST.qs[TST.k];TST.ans=j<0?-1:j;
+  const choose=j=>{const q=TST.qs[TST.k];if(TST.ans!=null||j>=q.o.length)return;const run=TST;TST.ans=j;
     if(j===q.a){TST.ok++;buzz(15)}else buzz([30,40,30]);render(true);
-    setTimeout(()=>{if(!TST||route().v!=='test')return;TST.ans=null;TST.k++;
+    setTimeout(()=>{if(TST!==run||route().v!=='test')return;TST.ans=null;TST.k++;
       if(TST.k>=TST.qs.length){const pass=TST.ok>=3;TST.res.push({step:TST.step,ok:TST.ok,pass});
         if(pass&&TST.step<6){TST.step++;TST.k=0;TST.ok=0;TST.qs=pick(stepPool(TST.step),4)}else return testFinish()}
-      render(true)},j===q.a?550:1100)});
+      render(true);scrollTo(0,0)},j===q.a?550:1100)};
+  $$('#app [data-j]').forEach(b=>b.onclick=()=>choose(+b.dataset.j));ACT={pick:choose};
 }
+
+function findTeacher(){
+  const o=S_(),p=PX(),fl=SOC.tf||'all',tl=(SOC.teachers||[]).filter(x=>fl==='all'||x.modes===fl||x.modes==='both').sort((a,b)=>commonN(b.ptags)-commonN(a.ptags)||(b.rating||0)-(a.rating||0));
+  return sect(o.find,`<div class="gg-stack"><p class="gg-muted">${o.findS}</p>${ME.test?'':list([row({href:'#/test',lead:ic('target'),title:TT().title,sub:o.hint})])}${chips([['all',p.all],['online',p.online],['offline',p.offline]],'data-tf',fl)}
+    ${tl.length?tl.map(x=>`<div class="gg-card gg-stack">${peerHead(x,x.freeSlots?badge(o.free(x.freeSlots),'ok'):'')}
+      ${x.rating!=null?`<p class="gg-small">${stars(x.rating)} ${x.rating} (${BX().revN(x.reviews)})</p>`:''}<div class="ko-badges">${modesBadges(x.modes)}${(x.places||[]).slice(0,2).map(pl=>badge(pl.name)).join('')}${(x.tags||[]).slice(0,3).map(t=>badge(t)).join('')}${commonN(x.ptags)?badge(PFX().common(commonN(x.ptags)),'accent'):''}</div>
+      ${tagChips(x.ptags,5)}${(x.gallery||[]).length?`<div class="ko-gal">${x.gallery.slice(0,3).map(u=>`<span><img src="${esc(u)}" alt="" loading="lazy"></span>`).join('')}</div>`:''}
+      ${btns(btn(p.profile,{href:'#/teacher/'+x.id}),x.match?btn(`${o.chat} (${o.st[x.match.status]})`,{icon:'chat',href:'#/chat/'+x.match.id}):btn(o.apply,{v:'soft','data-apply':x.id}))}</div>`).join(''):emptyCard(o.noTeachers)}</div>`)}
+const bubble=(x,html)=>{const me=x.from===ME.id;return `<div class="gg-bubble${me?' gg-me':''}${me&&x.read?' rd':''}" data-id="${x.id}">${html}<small>${fTime(x.at)}${me?`<span class="ko-rd"> ${S_().read}</span>`:''}</small></div>`};
+function bindApplyBtn(){$$('[data-apply]').forEach(b=>b.onclick=()=>{const s=U.sheet({title:S_().apply,html:applyForm(b.dataset.apply)});applySubmit(s.el.querySelector('form'),s.close)})}
+function applySubmit(f,done){f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;
+  try{const m=await api('POST','/matches',{teacherId:+f.dataset.id,message:f.message.value});toast(S_().applied);if(done)done();location.hash='#/chat/'+m.id}
+  catch(err){b.disabled=false;toast(err.status===429?A().err+' (429)':A().err);loadHub()}}}

@@ -5,7 +5,6 @@
 // OUT_DIR=dist/<id> · BUILD_ENV · BUILD_VERSION 환경 변수와 함께 실행됩니다.
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { loadApps, root } from './apps.mjs';
 
@@ -38,13 +37,6 @@ const hub = f => fs.readFileSync(path.join(root, 'hub', f), 'utf8');
 fs.cpSync(path.join(root, 'hub', 'public'), dist, { recursive: true });
 fs.cpSync(path.join(root, 'shared'), path.join(dist, 'shared'), { recursive: true });
 
-// 마스코트는 한국어 앱의 그림을 빌드 때 SVG 로 그려 넣음
-const mascot = (stage, cls) => {
-  const ctx = { LANG: 'ja', esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) };
-  const src = p => fs.readFileSync(path.join(root, 'apps', 'korean', 'src', p), 'utf8');
-  vm.runInNewContext(`${src('kana.js')}\n${src('mascot.js')}\n;globalThis.__out = mascotSVG(${stage}, ${JSON.stringify(cls)});`, ctx);
-  return ctx.__out;
-};
 const pub = a => ({ id: a.id, path: `/${a.id}/`, category: a.category, name: a.name, title: a.title, desc: a.desc, audience: a.audience, glyph: a.glyph, color: a.color });
 const legacy = apps.find(a => a.legacyRoot);
 const cats = JSON.parse(hub('categories.json'));
@@ -53,12 +45,10 @@ fs.writeFileSync(path.join(dist, 'index.html'), hub('template.html')
   .replace('/*__APPS__*/[]', () => JSON.stringify(apps.map(pub)))
   .replace('/*__CATS__*/[]', () => JSON.stringify(cats))
   .replace('/*__HUB__*/', () => hub('hub.js'))
-  .replace("/*__LEGACY__*/'/korean/'", () => JSON.stringify(legacy ? `/${legacy.id}/` : '/'))
-  .replace('<!--__MASCOT__-->', () => mascot(3, 'big'))
-  .replace('<!--__MASCOT_MINI__-->', () => mascot(3, 'mini')));
+  .replace("/*__LEGACY__*/'/korean/'", () => JSON.stringify(legacy ? `/${legacy.id}/` : '/')));
 
 // 사이트 전체 서비스 워커
-const shell = ['/', '/manifest.webmanifest', '/shared/gg.js', '/icons/icon-192.png', '/icons/favicon.svg', ...apps.map(a => `/${a.id}/`)];
+const shell = ['/', '/manifest.webmanifest', '/shared/gg.css', '/shared/ui.js', '/shared/gg.js', '/icons/icon-192.png', '/icons/favicon.svg', ...apps.map(a => `/${a.id}/`)];
 fs.writeFileSync(path.join(dist, 'sw.js'), hub('sw.js').replace('__VERSION__', BUILD).replace('__SHELL__', JSON.stringify(shell)));
 
 // 짧은 주소: guruguru.app/<name>/ → 앱 안의 화면 (app.json 의 redirects)

@@ -5,9 +5,9 @@ import type { Lesson, Level } from '../types';
 export type PdfKind = 'full' | 'notes' | 'worksheet';
 
 export const PDF_KINDS: { kind: PdfKind; label: string; desc: string }[] = [
-  { kind: 'full', label: '전체 합본', desc: '학습 노트 · 예문 · 워크시트 · 정답' },
-  { kind: 'notes', label: '학습 노트', desc: '이론 · 활용표 · 주의할 점 · 예문' },
-  { kind: 'worksheet', label: '워크시트', desc: '번역 연습 · 퀴즈 · 정답' },
+  { kind: 'full', label: '전체 합본', desc: '학습 노트, 예문, 워크시트, 정답' },
+  { kind: 'notes', label: '학습 노트', desc: '이론, 활용표, 주의할 점, 예문' },
+  { kind: 'worksheet', label: '워크시트', desc: '번역 연습, 퀴즈, 정답' },
 ];
 
 const KIND_NAME: Record<PdfKind, string> = { full: '전체합본', notes: '학습노트', worksheet: '워크시트' };
@@ -54,5 +54,5 @@ export function pdfMeta(m: PdfManifest | null | undefined, file: string) {
   const e = m?.[file];
   if (!e) return '';
   const size = e.bytes >= 1e6 ? `${(e.bytes / 1e6).toFixed(1)}MB` : `${Math.round(e.bytes / 1e3)}KB`;
-  return `${e.pages}쪽 · ${size}`;
+  return `${e.pages}쪽, ${size}`;
 }
