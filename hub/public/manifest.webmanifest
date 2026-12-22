@@ -1,23 +1,56 @@
 {
  "name": "ぐるぐる guruguru",
  "short_name": "ぐるぐる",
- "description": "ひとつのアカウントで、韓国語・日本語・データベースを学ぶ。",
+ "description": "ひとつのアカウントで、韓国語、日本語、漢字、JLPT、データベース、クラウドを学ぶ。",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#faf6f0",
- "theme_color": "#fbe29a",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "lang": "ja",
  "icons": [
-  { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-  { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-  { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-  { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/icon-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
  ],
  "shortcuts": [
-  { "name": "韓国語 / 한국어", "url": "/korean/" },
-  { "name": "日本語文法 / 일본어 문법", "url": "/japanese/" },
-  { "name": "Oracle DB", "url": "/oracle/" }
+  {
+   "name": "韓国語 / 한국어",
+   "url": "/korean/"
+  },
+  {
+   "name": "日本語文法 / 일본어 문법",
+   "url": "/japanese/"
+  },
+  {
+   "name": "JLPT",
+   "url": "/jlpt/"
+  },
+  {
+   "name": "漢字 / 한자",
+   "url": "/kanji/"
+  }
  ]
 }

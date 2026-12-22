@@ -8,7 +8,13 @@
     "build:dev": "node scripts/build.mjs --env=dev",
     "check": "node scripts/check.mjs",
     "test": "node scripts/test.mjs",
-    "serve": "node scripts/serve.mjs 5173"
+    "serve": "node scripts/serve.mjs 5173",
+    "storybook": "npm --prefix design run storybook",
+    "storybook:build": "npm --prefix design run build",
+    "icons": "npm --prefix design run icons --",
+    "audit": "npm --prefix design run audit --"
   },
-  "engines": { "node": ">=22.13" }
+  "engines": {
+    "node": ">=22.13"
+  }
 }

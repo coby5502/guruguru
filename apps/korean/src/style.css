@@ -1,0 +1,71 @@
+/* 한국어 앱에만 있는 모양. 나머지는 전부 /shared/gg.css. 값은 토큰만 쓴다. */
+.ko-gap{height:var(--gg-8)}
+.ko-mt{margin-top:var(--gg-3)}
+.ko-nw{white-space:nowrap}
+.ko-block{display:block}
+.ko-peer{flex-wrap:nowrap}
+.ko-badges{display:flex;flex-wrap:wrap;gap:var(--gg-1)}
+.ko-inline{align-items:flex-end;flex-wrap:nowrap}
+.ko-inline .gg-field{flex:1}
+.ko-inline .gg-btn{flex:none}
+.ko-fs{margin:0;padding:0;border:0;min-width:0}
+.ko-img{display:block;width:100%;max-height:480px;object-fit:contain;border-radius:var(--gg-r-m);background:var(--gg-sunken)}
+audio{width:100%;min-width:220px;height:var(--gg-hit)}
+
+/* 글자표 */
+.ko-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--gg-2)}
+.ko-tile{display:grid;justify-items:center;gap:var(--gg-1);padding:var(--gg-3) var(--gg-2);border:1px solid var(--gg-line);border-radius:var(--gg-r-m);background:var(--gg-surface);color:inherit;font:inherit;cursor:pointer}
+.ko-tile b{font-size:var(--gg-t-2xl);line-height:var(--gg-lh-tight)}
+.ko-tile span{color:var(--gg-accent)}
+.ko-tile small{font-size:var(--gg-t-xs);color:var(--gg-ink2);text-align:center}
+.ko-tile:active,.ko-tile.playing,.ko-say.playing,.gg-bubble.playing{background:var(--gg-accent-s)}
+.ko-say{min-height:var(--gg-hit);padding:0 var(--gg-1);border:0;border-radius:var(--gg-r-s);background:none;color:var(--gg-accent);font:inherit;text-align:left;cursor:pointer}
+
+/* 정답 가리기 */
+.ko-sheet:not(.show) .ko-ans{visibility:hidden}
+.ko-dr .ko-ans{color:var(--gg-ink)}
+.ko-dr[aria-expanded=false] .ko-ans,.ko-dr[aria-expanded=true] .ko-hint{display:none}
+#dlg .gg-bubble{font:inherit;border:0;text-align:left;cursor:pointer}
+#dlg.no-tr .ko-tr{display:none}
+
+/* 프로필 양식: 고른 역할의 칸만 */
+#pf:not([data-role=student]) .only-s,#pf:not([data-role=teacher]) .only-t{display:none}
+.ko-pick{cursor:pointer}
+.ko-pick:has(:checked){background:var(--gg-accent-s);border-color:var(--gg-accent);color:var(--gg-accent)}
+.ko-pick:has(:focus-visible),label.gg-btn:has(:focus-visible),.ko-avatar:has(:focus-visible){outline:2px solid var(--gg-accent);outline-offset:2px}
+.ko-avatar{position:relative;flex:none;cursor:pointer}
+.ko-avatar>span:last-of-type{position:absolute;right:calc(-1 * var(--gg-1));bottom:calc(-1 * var(--gg-1));display:grid;place-items:center;width:var(--gg-6);height:var(--gg-6);border:1px solid var(--gg-line);border-radius:var(--gg-r-full);background:var(--gg-surface)}
+.ko-avatar>span:last-of-type svg{width:var(--gg-3);height:var(--gg-3)}
+.ko-gbtn{display:grid;justify-items:center;min-height:var(--gg-hit);width:100%;color-scheme:light}
+.ko-rate{grid-template-columns:repeat(5,1fr)}
+.ko-rate .gg-option{justify-items:center;padding-inline:var(--gg-1)}
+
+/* 별점 */
+.ko-stars{display:inline-flex;vertical-align:-2px;color:var(--gg-line2)}
+.ko-stars svg{width:var(--gg-4);height:var(--gg-4)}
+.ko-stars .on{color:var(--gg-warn);fill:currentColor}
+
+/* 사진·지도·막대 */
+.ko-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gg-2)}
+.ko-gal>*{position:relative;display:block;aspect-ratio:1;border-radius:var(--gg-r-m);overflow:hidden;background:var(--gg-sunken)}
+.ko-gal img{width:100%;height:100%;object-fit:cover;display:block}
+.ko-gal .gg-icon-btn{position:absolute;right:0;bottom:0;background:var(--gg-surface)}
+.ko-map{height:240px;border:1px solid var(--gg-line);border-radius:var(--gg-r-m);overflow:hidden;background:var(--gg-sunken);isolation:isolate}
+.ko-pin{color:var(--gg-accent)}
+.ko-pin svg{width:32px;height:32px;fill:currentColor}
+.ko-kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--gg-3)}
+.ko-kpi b,.ko-kpi small{display:block}
+.ko-kpi small{color:var(--gg-ink2)}
+.ko-bars{display:flex;align-items:flex-end;gap:var(--gg-1);height:180px;overflow-x:auto}
+.ko-bars>div{flex:1;min-width:var(--gg-8);height:100%;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;color:var(--gg-ink2);font-size:var(--gg-t-xs)}
+.ko-bars i{align-self:end;width:100%;min-height:2px;border-radius:var(--gg-r-s) var(--gg-r-s) 0 0;background:var(--gg-accent)}
+
+/* 채팅 */
+.ko-sys{align-self:center;margin:var(--gg-2) 0;font-size:var(--gg-t-xs);color:var(--gg-ink2);text-align:center}
+.ko-chead{margin-bottom:var(--gg-6)}
+.ko-rd{display:none}
+.rd .ko-rd{display:inline}
+#cin{align-items:flex-end}
+#cin textarea{flex:1;min-height:var(--gg-hit);height:var(--gg-hit);resize:none}
+.ko-rec[aria-pressed=true]{background:var(--gg-ng-s);color:var(--gg-ng)}
+tr:has(.ko-say) td{vertical-align:middle}

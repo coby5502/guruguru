@@ -4,7 +4,7 @@
   "order": 10,
   "name": { "ja": "Oracle DB", "ko": "Oracle DB" },
   "title": { "ja": "Oracle 계단", "ko": "Oracle 계단" },
-  "desc": { "ja": "SQLの基礎からOCA・OCP・OCMまで。ブラウザでクエリを動かして学ぶ", "ko": "왕초보 SQL부터 OCA·OCP·OCM까지. 브라우저에서 쿼리를 돌려 보며 배워요" },
+  "desc": { "ja": "SQLの基礎からOCA、OCP、OCMまで。ブラウザでクエリを動かして学ぶ", "ko": "왕초보 SQL부터 OCA, OCP, OCM까지. 브라우저에서 쿼리를 돌려 보며 배워요" },
   "audience": { "ja": "韓国語で学ぶ", "ko": "한국어로 배워요" },
   "glyph": "DB",
   "color": "mint",

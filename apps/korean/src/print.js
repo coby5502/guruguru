@@ -62,10 +62,8 @@ if(typeof KO_EXT!=='undefined')Object.assign(KO,KO_EXT);
 /* ---------- PRINT DOCUMENTS ---------- */
 const DOCS=[['text','学習テキスト','学生用 · 日本語','📗','mint'],['guide','교사용 지도안','선생님용 · 한국어','📋','yellow'],['work','ワークシート','授業中の練習プリント','✏️','sky'],['hw','宿題プリント','復習＋音読チェック','🏠','pink']];
 const pdfUrl=(no,t)=>`pdf/l${no}-${t}.pdf`;
-function printCards(no){
-  const t=T();
-  return `<div class="prints">${(teachView()?[...docsFor()].sort((a,b)=>(b[0]==='guide')-(a[0]==='guide')):docsFor()).map(d=>`<div class="pc" style="--c:${cv(d[4])}"><div class="pt"><span class="ic">${d[3]}</span><div><b>${t.docs[d[0]][0]}</b><small>${t.docs[d[0]][1]}</small></div></div><div class="pa"><a class="btn" href="${pdfUrl(no,d[0])}" data-dl="${esc(lessonDl(no,d[0]))}">⬇ PDF</a><a class="btn" href="#/print/${no}/${d[0]}">${t.view}</a></div></div>`).join('')}</div><a class="btn block pall" href="${pdfUrl(no,'text')}" data-dl="${esc(lessonDlAll(no))}" data-label="${esc(t.no?t.no(no):'#'+no)} · ${DT().all}">⬇ ${DT().all}（PDF×${docsFor().length}）</a>`;
-}
+function printCards(no){const ds=teachView()?[...docsFor()].sort((a,b)=>(b[0]==='guide')-(a[0]==='guide')):docsFor();
+  return `<div class="gg-stack-s">${list(ds.map(d=>docRow(d,no)))}${btn(DT().all,{icon:'download',block:true,href:pdfUrl(no,'text'),'data-dl':lessonDlAll(no),'data-label':`${lessonName(no)} ${DT().all}`})}</div>`}
 const PAD=n=>String(n).padStart(2,'0');
 function tableKo(l,r,c,k){return c!=='—'&&isKo(c)&&!/^［/.test(c)&&!/ㄱ ㅋ|ㄷ ㅌ|ㅂ ㅍ/.test(c)&&!((l.no===2||l.no===3)&&k===0)&&!(l.table.left||[]).includes(k)}
 function traceItems(l){
@@ -198,25 +196,29 @@ function fitPages(root=document){
     if(per>0)gs.forEach(g=>{g.style.height=(g.offsetHeight+left/gs.length/per-1)+'px'});
   });
 }
+/* 인쇄 문서 전용 글꼴은 인쇄 화면을 열 때만 받는다 */
+let PF_=null;
+const printFonts=()=>PF_||(PF_=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+KR:wght@300;500;700;900&display=swap';l.onload=l.onerror=r;document.head.appendChild(l)})).then(()=>{document.body.offsetHeight;return document.fonts.ready});
+const printBar=(back,title,href,dl)=>`<div class="ptool">${ibtn('back',T().pBack,{href:back})}<b>${title}</b>${ibtn('download',tr('PDF 받기','PDFをダウンロード'),{href,'data-dl':dl})}${btn(T().pPrint,{v:'primary',sm:true,icon:'print',id:'pBtn'})}</div>`;
 function vPrintStep(sn,t){
   const d=DOCS.find(x=>x[0]===t)||DOCS[0];t=d[0];const r=STEP_RANGE[sn]||STEP_RANGE[0];
   const fn=t==='work'?docWork:t==='hw'?docHw:t==='guide'?docGuide:docText;
   const pages=L.filter(l=>l.no>=r[0]&&l.no<=r[1]).sort((a,b)=>a.no-b.no).map(l=>pagesHTML(l,d,t,fn(l))).join('');
-  return `<div class="ptool"><a href="#/s/${sn}" class="btn">${T().pBack}</a><b>${T().stepOf(sn)} ${d[1]}</b><a class="btn" href="${bundleUrl(sn,t)}" data-dl="${esc(bundleDl(sn,t))}">⬇ PDF</a><button class="btn pink" id="pBtn">${T().pPrint}</button></div><div class="pages">${pages}</div>`;
+  return `${printBar('#/s/'+sn,`${stepName(sn)} ${d[1]}`,bundleUrl(sn,t),bundleDl(sn,t))}<div class="pages">${pages}</div>`;
 }
 function vPrint(no,t){
   const l=L.find(x=>x.no===no)||L[0],d=DOCS.find(x=>x[0]===t)||DOCS[0];t=d[0];
   const parts=(t==='work'?docWork:t==='hw'?docHw:t==='guide'?docGuide:docText)(l);
   const pages=pagesHTML(l,d,t,parts);
-  return `<div class="ptool"><a href="#/l/${l.no}" class="btn">${T().pBack}</a><b>${t==='guide'?`제${l.no}회 `:`第${l.no}回 `}${d[1]}</b><a class="btn" href="${pdfUrl(l.no,t)}" data-dl="${esc(lessonDl(l.no,t))}">⬇ PDF</a><button class="btn pink" id="pBtn">${T().pPrint}</button></div><div class="pages">${pages}</div>`;
+  return `${printBar('#/l/'+l.no,`${t==='guide'?`제${l.no}회`:`第${l.no}回`} ${d[1]}`,pdfUrl(l.no,t),lessonDl(l.no,t))}<div class="pages">${pages}</div>`;
 }
 
 /* ---------- PDF ダウンロード（GoodNotes・ファイル保存向け） ---------- */
 const STEP_RANGE=[[1,8],[9,32],[33,72],[73,120],[121,170],[171,230],[231,290]];
 const bundleUrl=(s,t)=>`pdf/step${s}-${t}.pdf`;
 const DLT={
- ja:{prep:'PDFを準備中…',ready:'準備できました',share:'共有・アプリで開く',shareS:'GoodNotes・ファイルに保存など',save:'ダウンロード',saveS:'ブラウザに保存',fail:'ダウンロードに失敗しました。通信環境を確認してください。',close:'閉じる',all:'4種まとめて',bundle:'ステップまとめPDF',bundleS:'ステップごと・種類ごとに1つのPDF',size:'約',files:n=>`${n}ファイル`,lessons:'回ごとのPDF',ios:'iPhone・iPadでは「共有」→ GoodNotes を選ぶと直接読み込めます。'},
- ko:{prep:'PDF 준비 중…',ready:'준비 완료',share:'공유·앱에서 열기',shareS:'GoodNotes·파일에 저장 등',save:'다운로드',saveS:'브라우저에 저장',fail:'다운로드에 실패했습니다. 통신 환경을 확인해 주세요.',close:'닫기',all:'4종 한꺼번에',bundle:'스텝 묶음 PDF',bundleS:'스텝별·종류별로 하나의 PDF',size:'약',files:n=>`${n}개 파일`,lessons:'회차별 PDF',ios:'iPhone·iPad에서는 "공유" → GoodNotes를 고르면 바로 불러올 수 있어요.'}
+ ja:{prep:'PDFを準備中…',ready:'準備できました',share:'共有・アプリで開く',save:'ダウンロード',fail:'ダウンロードに失敗しました。通信環境を確認してください。',close:'閉じる',all:'4種まとめて',size:'約',files:n=>`${n}ファイル`,lessons:'回ごとのPDF',ios:'iPhone・iPadでは「共有」→ GoodNotes を選ぶと直接読み込めます。'},
+ ko:{prep:'PDF 준비 중…',ready:'준비 완료',share:'공유·앱에서 열기',save:'다운로드',fail:'다운로드에 실패했습니다. 통신 환경을 확인해 주세요.',close:'닫기',all:'4종 한꺼번에',size:'약',files:n=>`${n}개 파일`,lessons:'회차별 PDF',ios:'iPhone·iPad에서는 "공유" → GoodNotes를 고르면 바로 불러올 수 있어요.'}
 };
 const DT=()=>({...DLT[LANG],all:LANG==='ko'?`${docsFor().length}종 한꺼번에`:`${docsFor().length}種まとめて`});
 function pdfName(no,t){const d=DOCS.find(x=>x[0]===t);return t==='guide'?`구루구루_제${String(no).padStart(3,'0')}회_교사용지도안.pdf`:`ぐるぐる_第${String(no).padStart(3,'0')}回_${d[1]}.pdf`}
@@ -226,39 +228,29 @@ const dlAttr=list=>list.map(x=>x.join('|')).join(';');
 const lessonDl=(no,t)=>dlAttr([[pdfUrl(no,t),pdfName(no,t)]]);
 const lessonDlAll=no=>dlAttr(docsFor().map(d=>[pdfUrl(no,d[0]),pdfName(no,d[0])]));
 const bundleDl=(s,t)=>dlAttr([[bundleUrl(s,t),bundleName(s,t)]]);
-function bundleGrid(s){
-  const t=T(),dt=DT();
-  return `<div class="bgrid">${docsFor().map(d=>`<a class="bdl" style="--c:${cv(d[4])}" href="${bundleUrl(s,d[0])}" data-dl="${esc(bundleDl(s,d[0]))}"><span class="ic">${d[3]}</span><b>${t.docs[d[0]][0]}</b><small>${t.stepOf(s)}</small></a>`).join('')}</div>`;
-}
+function bundleGrid(s){return list(docsFor().map(d=>row({href:bundleUrl(s,d[0]),icon:'download','data-dl':bundleDl(s,d[0]),lead:ic('file'),title:T().docs[d[0]][0],sub:tr(`${stepName(s)} 묶음`,`${stepName(s)} まとめ`)})))}
 let dlBusy=false;
 async function startDl(spec,label){
   if(dlBusy)return;dlBusy=true;
-  const dt=DT(),items=spec.split(';').map(x=>{const [u,n]=x.split('|');return {u,n}});
-  const el=document.createElement('div');el.className='dl-ov';
-  el.innerHTML=`<div class="dl-box" role="dialog" aria-modal="true"><b class="dl-t">${esc(label||items[0].n)}</b><p class="dl-s">${dt.prep}</p><div class="dl-bar"><i></i></div><div class="dl-acts"></div><button class="btn sm dl-x">${dt.close}</button></div>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));
-  const close=()=>{el.classList.remove('show');setTimeout(()=>{el.remove();urls.forEach(u=>URL.revokeObjectURL(u))},250);dlBusy=false};
-  const urls=[];el.querySelector('.dl-x').onclick=close;el.onclick=e=>{if(e.target===el)close()};
-  const bar=el.querySelector('.dl-bar i');
+  const dt=DT(),items=spec.split(';').map(x=>{const [u,n]=x.split('|');return {u,n}}),urls=[];
+  const s=U.sheet({title:label||items[0].n,onClose:()=>{dlBusy=false;setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),4000)},html:`<div class="gg-stack"><p class="gg-muted" role="status">${dt.prep}</p>${U.bar(0,dt.prep)}<div class="gg-stack-s" data-acts></div></div>`});
+  const msg=s.el.querySelector('[role=status]'),bar=s.el.querySelector('.gg-bar'),acts=s.el.querySelector('[data-acts]'),set=p=>{bar.firstChild.style.width=p+'%';bar.setAttribute('aria-valuenow',Math.round(p))};
   try{
     const files=[];let k=0;
     for(const it of items){
-      const res=await fetch(it.u,{cache:'no-store'});if(!res.ok)throw new Error(res.status);
+      const res=await fetch(it.u,{cache:'no-store'});if(!res.ok||/html/.test(res.headers.get('content-type')||''))throw new Error(res.status);
       const total=+res.headers.get('content-length')||0;let got=0;const chunks=[];
-      if(res.body&&total){const rd=res.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;bar.style.width=((k+got/total)/items.length*100)+'%'}}
-      else{chunks.push(new Uint8Array(await res.arrayBuffer()))}
-      files.push(new File(chunks,it.n,{type:'application/pdf'}));k++;bar.style.width=(k/items.length*100)+'%';
+      if(res.body&&total){const rd=res.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;set((k+got/total)/items.length*100)}}
+      else chunks.push(new Uint8Array(await res.arrayBuffer()));
+      files.push(new File(chunks,it.n,{type:'application/pdf'}));k++;set(k/items.length*100);
     }
-    const mb=(files.reduce((a,f)=>a+f.size,0)/1048576).toFixed(1);
-    el.querySelector('.dl-s').textContent=`${dt.ready} · ${items.length>1?dt.files(items.length)+' · ':''}${dt.size}${mb}MB`;
-    const acts=el.querySelector('.dl-acts');
-    const canShare=navigator.canShare&&navigator.canShare({files});
-    if(canShare){const b=document.createElement('button');b.className='btn pink block';b.innerHTML=`${dt.share}<small>${dt.shareS}</small>`;
-      b.onclick=async()=>{try{await navigator.share({files,title:files.length>1?label:files[0].name})}catch(e){}};acts.appendChild(b)}
-    const s=document.createElement('button');s.className='btn block';s.innerHTML=`${dt.save}<small>${dt.saveS}</small>`;
-    s.onclick=()=>{files.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f);urls.push(u);const a=document.createElement('a');a.href=u;a.download='guruguru_'+items[i].u.split('/').pop();document.body.appendChild(a);a.click();a.remove()},i*400))};
-    acts.appendChild(s);
-    if(canShare&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)){const p=document.createElement('p');p.className='dl-n';p.textContent=dt.ios;acts.appendChild(p)}
-  }catch(e){el.querySelector('.dl-s').textContent=dt.fail;bar.parentNode.remove()}
+    msg.textContent=`${dt.ready}. ${items.length>1?dt.files(items.length)+', ':''}${dt.size} ${(files.reduce((a,f)=>a+f.size,0)/1048576).toFixed(1)}MB`;
+    const share=navigator.canShare&&navigator.canShare({files});
+    acts.innerHTML=(share?btn(dt.share,{v:'primary',block:true,'data-s':true}):'')+btn(dt.save,{v:share?'':'primary',block:true,icon:'download','data-v':true})+(share&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)?`<p class="gg-caption">${dt.ios}</p>`:'');
+    if(share)acts.querySelector('[data-s]').onclick=async()=>{try{await navigator.share({files,title:files.length>1?label:files[0].name})}catch(e){}};
+    acts.querySelector('[data-v]').onclick=()=>files.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f);urls.push(u);const a=document.createElement('a');a.href=u;a.download='guruguru_'+items[i].u.split('/').pop();document.body.appendChild(a);a.click();a.remove()},i*400));
+  }catch(e){msg.textContent=dt.fail;bar.remove()}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-dl]');if(!a)return;e.preventDefault();startDl(a.dataset.dl,a.dataset.label)});
+
+const docRow=(d,no)=>`<div class="gg-row">${ic('file')}<span class="gg-row-main"><b>${T().docs[d[0]][0]}</b><small>${T().docs[d[0]][1]}</small></span>${ibtn('print',tr('보기, 인쇄','見る、印刷'),{href:`#/print/${no}/${d[0]}`})}${ibtn('download',tr('PDF 받기','PDFをダウンロード'),{href:pdfUrl(no,d[0]),'data-dl':lessonDl(no,d[0])})}</div>`;

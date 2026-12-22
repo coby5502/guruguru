@@ -1,0 +1,5 @@
+/* 문제·보기 속 그림. 글자가 검은 투명 그림이 있어 바탕은 늘 밝게 */
+.aws-img { display: block; max-width: 100%; height: auto; margin-top: var(--gg-3); border: 1px solid var(--gg-line); border-radius: var(--gg-r-m); background: white; }
+
+/* 서비스 비교표(3~5칸): 폰에서 칸이 찌그러지지 않게 옆으로 밀기 */
+.aws-compare .gg-table table { min-width: calc(var(--gg-16) * 9); }

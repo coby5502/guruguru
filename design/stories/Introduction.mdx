@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="시작하기/원칙" />
+
+# ぐるぐる 디자인 시스템
+
+허브와 여섯 앱(한국어, 일본어 문법, JLPT, 한자, Oracle, AWS)이 같은 화면 틀과 부품을 씁니다. 값은 `shared/gg.css` 한 곳에만 있고, 이 Storybook 은 그 파일을 그대로 불러와 보여 줍니다.
+
+## 지키는 것
+
+1. **앱마다 다른 것은 강조색 하나.** `<html data-app="kanji">` 만 바꾸면 버튼, 링, 선택 상태가 함께 바뀝니다. 머리 높이, 폭, 간격, 글자 크기는 앱이 정하지 않습니다.
+2. **진도는 링으로.** 구루구루 도는 링이 이 서비스의 얼굴입니다. 홈의 큰 링, 코스 카드의 링, 결과 화면의 링이 같은 부품입니다. 다른 곳은 조용하게 둡니다.
+3. **한 화면에 할 일 하나.** 색을 채운 버튼(primary)은 화면마다 하나입니다.
+4. **그림자는 떠 있는 것에만.** 시트, 알림, 풀이 말풍선. 카드와 목록은 1px 선으로 나눕니다.
+5. **맞음과 틀림은 색만으로 말하지 않기.** 체크·엑스 아이콘과 글자를 함께 씁니다.
+
+## 화면 틀
+
+| | 폰 (0~767) | 태블릿 (768~959) | 넓은 화면 (960~) |
+|---|---|---|---|
+| 상단 바 | 56 | 64 | 64, 메뉴 표시 |
+| 하단 탭 | 60 | 60 | 없음 |
+| 좌우 여백 | 16 | 24 | 24 |
+| 본문 폭 | 전체 | 전체 | 목록 1040, 읽기 720 |
+| 구역 사이 | 40 | 40 | 40 |
+| 카드 사이 | 12 | 16 | 16 |
+
+## 쓰는 방법
+
+React 앱은 `@gg` 에서 가져옵니다.
+
+```tsx
+import { Shell, Main, Today, Button } from '@gg';
+```
+
+프레임워크 없는 앱은 같은 클래스를 쓰고, 반복되는 틀은 `/shared/ui.js` 가 그려 줍니다.
+
+```html
+<html lang="ko" data-app="oracle">
+<link rel="stylesheet" href="/shared/gg.css">
+<script src="/shared/ui.js"></script>
+<script>document.body.innerHTML = GGUI.topbar({ name: 'Oracle', glyph: 'DB', nav: [...] });</script>
+```
+
+## 새 부품을 더할 때
+
+`shared/gg.css` 에 클래스, `design/src` 에 컴포넌트, `design/stories` 에 스토리를 함께 넣습니다. 하나라도 빠지면 `npm test` 가 실패합니다. 앱이 정의되지 않은 `gg-` 클래스를 써도 실패합니다.

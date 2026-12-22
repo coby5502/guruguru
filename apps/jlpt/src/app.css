@@ -1,0 +1,9 @@
+/* JLPT 앱에만 있는 모양. 값은 공통 토큰만 */
+/* 문제 위의 지문·듣기와 문제 사이 */
+.jlpt-context { margin-bottom: var(--gg-5); }
+/* 글의 문법: 지문 속 빈칸 번호. 지금 푸는 칸은 채움 */
+.jlpt-blank { display: inline-block; min-width: var(--gg-10); padding: 0 var(--gg-2); border: 1px solid var(--gg-accent); border-radius: var(--gg-r-s); background: transparent; color: var(--gg-accent); font-size: var(--gg-t-sm); font-weight: 600; text-align: center; }
+mark.jlpt-blank { background: var(--gg-accent); color: var(--gg-on); }
+/* 결과 화면의 영역별 점수 (문단 안이라 span 으로) */
+.jlpt-score { display: grid; grid-template-columns: auto auto; gap: var(--gg-1) var(--gg-6); justify-content: center; text-align: left; font-variant-numeric: tabular-nums; }
+.jlpt-score > b { color: var(--gg-ink); text-align: right; }

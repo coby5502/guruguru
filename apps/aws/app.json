@@ -1,0 +1,15 @@
+{
+  "id": "aws",
+  "category": "dev",
+  "order": 20,
+  "name": { "ja": "AWS 認定", "ko": "AWS 자격증" },
+  "title": { "ja": "12試験の問題と解説", "ko": "12개 시험의 문제와 해설" },
+  "desc": { "ja": "Cloud PractitionerからSpecialtyまで。問題演習、時間つきの模擬試験、用語集、間違えやすいポイント", "ko": "Cloud Practitioner부터 Specialty까지. 문제 풀이, 시간을 재는 모의시험, 용어집, 헷갈리는 포인트" },
+  "audience": { "ja": "日本語と韓国語で学ぶ", "ko": "한국어와 일본어로 배워요" },
+  "glyph": "AWS",
+  "color": "sky",
+  "install": "npm ci --no-audit --no-fund",
+  "build": "npm run build",
+  "check": "npm run typecheck",
+  "test": "npm test"
+}

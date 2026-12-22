@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const COLORS = ['pink', 'yellow', 'mint', 'sky', 'purple', 'orange'];
+const COLORS = ['pink', 'red', 'orange', 'yellow', 'mint', 'sky', 'purple'];
 // 허브·공통 파일이 쓰는 최상위 경로는 앱 id 로 못 씀
 const RESERVED = ['api', 'shared', 'icons', 'admin', 'pdf', 'sw.js', 'index.html', 'privacy.html', 'terms.html', 'manifest.webmanifest'];
 
