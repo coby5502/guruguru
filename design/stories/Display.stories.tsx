@@ -11,8 +11,8 @@ export const RingStates: S = { name: 'Ring 상태', render: () => <Buttons><Ring
 export const BarStory: S = { name: 'Bar', render: () => <Stack>{[0, 35, 100].map((p) => <Bar key={p} pct={p} label="진행" />)}</Stack> };
 export const MarkStory: S = { name: 'Mark', render: () => <Buttons><Mark>가</Mark><Mark>N3</Mark><Mark size="lg">漢</Mark><Mark size="lg">DB</Mark><Mark soft>文</Mark><Mark soft size="lg" color="mint">SQL</Mark></Buttons> };
 /** 앱마다 캐릭터가 하나. 표정 넷은 점수와 상황에 맞춰 써요. 꾸밈이라 화면 읽기에서는 건너뜁니다 */
-export const MascotStory: StoryObj<typeof Mascot> = { name: 'Mascot', args: { app: 'korean', mood: 'happy', size: 'lg' }, argTypes: { app: { control: 'select', options: ['hub', 'korean', 'japanese', 'jlpt', 'kanji', 'oracle', 'aws'] }, mood: { control: 'inline-radio', options: ['happy', 'wow', 'sad', 'think'] }, size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] } }, render: (a) => <Mascot {...a} /> };
-const CAST: [AppId, string][] = [['korean', '구루구루'], ['japanese', '주먹밥'], ['jlpt', '다루마'], ['kanji', '붓'], ['oracle', '데이터 통'], ['aws', '구름']];
+export const MascotStory: StoryObj<typeof Mascot> = { name: 'Mascot', args: { app: 'korean', mood: 'happy', size: 'lg' }, argTypes: { app: { control: 'select', options: ['hub', 'korean', 'japanese', 'jlpt', 'bjt', 'kanji', 'oracle', 'aws'] }, mood: { control: 'inline-radio', options: ['happy', 'wow', 'sad', 'think'] }, size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] } }, render: (a) => <Mascot {...a} /> };
+const CAST: [AppId, string][] = [['korean', '구루구루'], ['japanese', '주먹밥'], ['jlpt', '다루마'], ['bjt', '서류 가방'], ['kanji', '붓'], ['oracle', '데이터 통'], ['aws', '구름']];
 const MOODS: [Mood, string][] = [['happy', '평소'], ['wow', '맞음·완료'], ['sad', '틀림'], ['think', '비어 있음·생각']];
 export const MascotCast: S = { name: 'Mascot 친구들과 표정', render: () => <Grid>{CAST.map(([app, name]) => <div key={app} data-app={app}><Card tone="tint"><Stack gap="s"><b>{name}</b><div className="sb-cast">{MOODS.map(([m, t]) => <div key={m}><Mascot app={app} mood={m} /><small>{t}</small></div>)}</div></Stack></Card></div>)}</Grid> };
 /** 레슨 첫머리의 요점과 목표. 한 화면에 하나 */

@@ -19,4 +19,8 @@ for (const p of ['/sw.js', '/manifest.webmanifest', '/shared/gg.js', '/icons/ico
 // 선생님 전용 지도안은 로그인 없이 열리면 안 됨 (NPM 규칙 확인)
 { const r = await fetch(base + '/korean/pdf/l1-guide.pdf', { method: 'HEAD' });
   if (r.status === 200) { console.error('✗ /korean/pdf/l1-guide.pdf 가 로그인 없이 열립니다 — NPM Advanced 설정을 확인하세요 (server/README.md)'); process.exit(1); } }
+// BJT 교재 자료도 로그인 없이 열리면 안 됨
+for (const p of ['/api/library/bjt/books.json', '/bjt/private/books.json']) {
+  const r = await fetch(base + p); if (r.ok && /json/.test(r.headers.get('content-type') || '')) { console.error(`✗ ${p} 가 로그인 없이 열립니다`); process.exit(1); }
+}
 console.log(`✓ ${base} · ${last}`);

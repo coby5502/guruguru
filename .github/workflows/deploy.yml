@@ -33,6 +33,7 @@ jobs:
       name: ${{ github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'development') }}
       url: ${{ (github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'development')) == 'production' && 'https://guruguru.app' || 'https://dev.guruguru.app' }}
     env:
+      HAS_BJT: ${{ secrets.BJT_SOURCE_KEY != '' }}   # 비공개 bjt-web 저장소를 읽는 배포 키 (없으면 교재 자료 없이 배포)
       TARGET: ${{ github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'development') }}
     steps:
       - name: Guard (production 은 main 에서만)
@@ -57,6 +58,19 @@ jobs:
           echo "BUILD_ID=$ENV-$VER" >> "$GITHUB_ENV"
           node scripts/build.mjs --env=$ENV --version=$VER
           node scripts/check.mjs
+
+      # 교재 자료는 이 저장소에 없음: 비공개 bjt-web 에서 받아 API 로만 올림 (dist/ 를 만든 뒤라 사이트에는 안 들어감)
+      - name: Fetch BJT library (private)
+        if: env.HAS_BJT == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: coby5502/bjt-web
+          ssh-key: ${{ secrets.BJT_SOURCE_KEY }}
+          persist-credentials: false
+          path: .bjt-web
+      - name: Convert BJT library
+        if: env.HAS_BJT == 'true'
+        run: node apps/bjt/scripts/convert.mjs .bjt-web
 
       - name: Set up SSH
         env:
@@ -88,6 +102,8 @@ jobs:
           if [ -z "$API_KEY" ]; then echo "API_DEPLOY_SSH_KEY 없음 — API 배포 건너뜀"; exit 0; fi
           export ORIGINS=$([ "$TARGET" = production ] && echo https://guruguru.app || echo https://dev.guruguru.app)
           mkdir -p api-out && cp server/server.mjs api-out/
+          # 개인 학습 자료(apps/<id>/private): 사이트(dist/)가 아니라 API 옆에 올려 관리자 계정에만 내보냄
+          for d in apps/*/private; do [ -d "$d" ] && mkdir -p "api-out/library/$(basename "$(dirname "$d")")" && cp -R "$d/." "api-out/library/$(basename "$(dirname "$d")")/"; done
           node -e 'const e=process.env;require("fs").writeFileSync("api-out/config.json",JSON.stringify({GOOGLE_CLIENT_ID:e.GOOGLE_CLIENT_ID||"",ADMIN_EMAILS:e.ADMIN_EMAILS||"",ORIGINS:e.ORIGINS},null,1))'
           [ -n "$GOOGLE_CLIENT_ID" ] || echo "::warning::GOOGLE_CLIENT_ID 변수가 없어 로그인이 꺼진 상태로 배포됩니다"
           printf '%s\n' "$API_KEY" > ~/.ssh/api_key && chmod 600 ~/.ssh/api_key

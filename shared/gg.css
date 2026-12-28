@@ -115,11 +115,12 @@
 [data-app='korean'], [data-color='pink'] { --gg-accent: var(--gg-pink); --gg-accent-s: var(--gg-pink-s); --gg-pop: var(--gg-pink-b); }
 [data-app='kanji'], [data-color='red'] { --gg-accent: var(--gg-red); --gg-accent-s: var(--gg-red-s); --gg-pop: var(--gg-red-b); }
 [data-app='jlpt'], [data-color='orange'] { --gg-accent: var(--gg-orange); --gg-accent-s: var(--gg-orange-s); --gg-pop: var(--gg-orange-b); }
-[data-color='yellow'] { --gg-accent: var(--gg-yellow); --gg-accent-s: var(--gg-yellow-s); --gg-pop: var(--gg-yellow-b); }
+[data-app='bjt'], [data-color='yellow'] { --gg-accent: var(--gg-yellow); --gg-accent-s: var(--gg-yellow-s); --gg-pop: var(--gg-yellow-b); }
 [data-app='oracle'], [data-color='mint'] { --gg-accent: var(--gg-mint); --gg-accent-s: var(--gg-mint-s); --gg-pop: var(--gg-mint-b); }
 [data-app='aws'], [data-color='sky'] { --gg-accent: var(--gg-sky); --gg-accent-s: var(--gg-sky-s); --gg-pop: var(--gg-sky-b); }
 [data-app='japanese'], [data-color='purple'] { --gg-accent: var(--gg-purple); --gg-accent-s: var(--gg-purple-s); --gg-pop: var(--gg-purple-b); }
 [data-app='korean'] { --gg-bg: var(--gg-pink-p); }
+[data-app='bjt'] { --gg-bg: var(--gg-yellow-p); }
 [data-app='kanji'] { --gg-bg: var(--gg-red-p); }
 [data-app='jlpt'] { --gg-bg: var(--gg-orange-p); }
 [data-app='oracle'] { --gg-bg: var(--gg-mint-p); }
