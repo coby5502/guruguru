@@ -8,13 +8,12 @@ const dist = path.resolve((process.argv.find(a => a.startsWith('--out=')) || '')
 const errs = [];
 const must = f => { if (!fs.existsSync(path.join(dist, f))) errs.push(`missing: ${f}`); };
 
-['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/icon-maskable-192.png', 'icons/favicon.svg', 'icons/favicon-32.png'].forEach(must);
+['index.html'].forEach(must);
 
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 if (/\/\*__(LESSONS|SYLLABUS|STYLE|PRINTCSS|UI|PRINT|KANA|APP|AUDIO)__\*\//.test(html)) errs.push('unreplaced placeholder in index.html');
 const js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 try { new vm.Script(js); } catch (e) { errs.push(`index.html script syntax: ${e.message}`); }
-try { JSON.parse(fs.readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8')); } catch (e) { errs.push(`manifest JSON: ${e.message}`); }
 
 // lessons + audio + pdf coverage
 const ctx = {};

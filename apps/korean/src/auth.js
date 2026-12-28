@@ -80,7 +80,7 @@ async function onCredential(r){
 /* ---------- 화면: 로그인 · 프로필 입력 ---------- */
 function vLogin(err){
   const a=A();
-  return `<div class="gg-result">${U.mark('가',{size:'lg'})}<h1>${a.loginT}</h1><p>${a.loginP}</p>${err?callout('ng','',a.loginErr):''}<div id="gbtn" class="ko-gbtn">${spin()}</div>
+  return `<div class="gg-result">${mascotSVG(3)}<h1>${a.loginT}</h1><p>${a.loginP}</p>${err?callout('ng','',a.loginErr):''}<div id="gbtn" class="ko-gbtn">${spin()}</div>
     <p class="gg-caption">${a.loginNote}</p><div class="gg-btns">${btn(tr('개인정보 처리방침','プライバシー'),{sm:true,v:'ghost',href:'/privacy.html',target:'_blank'})}${btn(tr('이용 약관','利用規約'),{sm:true,v:'ghost',href:'/terms.html',target:'_blank'})}</div></div>`;
 }
 function profileForm(u,first){
@@ -144,7 +144,7 @@ async function logout(){try{await api('POST','/auth/logout')}catch(e){}
 /* ---------- 선생님 홈 ---------- */
 function teacherHero(){
   const m=TMx(),st=store.get('tlast',0),l0=L.find(x=>x.no===st)||L[0],l=V(l0),n=stepOfLesson(l.no);
-  return `<section class="gg-today">${U.ring({pct:l.no/L.length*100,size:'lg',label:String(l.no),aria:lessonName(l.no)})}<div class="gg-today-text"><h1>${esc(l.title)}</h1><p>${st?m.recent:m.next}, ${stepName(n)} ${esc(ST(n).name)}</p></div>${btns(btn(m.prep,{v:'primary',href:`#/l/${l.no}/plan`}),btn(m.guidePdf,{icon:'download',href:pdfUrl(l.no,'guide'),'data-dl':lessonDl(l.no,'guide')}))}</section>`}
+  return U.today({pct:l.no/L.length*100,label:String(l.no),art:mascotSVG(8),title:esc(l.title),note:`${st?m.recent:m.next}, ${stepName(n)} ${esc(ST(n).name)}`,btns:btn(m.prep,{v:'primary',href:`#/l/${l.no}/plan`})+btn(m.guidePdf,{icon:'download',href:pdfUrl(l.no,'guide'),'data-dl':lessonDl(l.no,'guide')})})}
 
 /* ---------- 라우트 가드 ---------- */
 function authGate(r){

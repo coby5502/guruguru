@@ -10,7 +10,7 @@ const env: Decorator = (Story, { globals, parameters }) => {
   if (parameters.layout === 'fullscreen') return <Story key={globals.lang} />;
   return <div className="sb-pad" key={globals.lang}><Story /></div>;
 };
-const preview: Preview = {
+export default {
   decorators: [env],
   tags: ['autodocs'],
   initialGlobals: { app: 'korean', theme: 'light', lang: 'ko' },
@@ -23,8 +23,6 @@ const preview: Preview = {
     layout: 'padded',
     controls: { expanded: true },
     a11y: { test: 'error' },
-    options: { storySort: { order: ['시작하기', '기초', '틀', '컨트롤', '정보', '학습', '떠 있는 것', '화면', '프레임워크 없이'] } },
     viewport: { options: { phone: { name: '폰 390', styles: { width: '390px', height: '844px' } }, tablet: { name: '태블릿 768', styles: { width: '768px', height: '1024px' } }, desktop: { name: '데스크톱 1440', styles: { width: '1440px', height: '900px' } } } },
   },
-};
-export default preview;
+} satisfies Preview;

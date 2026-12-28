@@ -5,9 +5,13 @@
  *  GGUI.ring({ pct, size, label, icon, color })  진도 링. size: 'sm' | 'md' | 'lg'
  *  GGUI.bar(pct, label)                          가로 진도
  *  GGUI.mark(glyph, { size, soft })              앱·단계 표식
+ *  GGUI.mascot({ app, mood, size })             앱 캐릭터. mood: happy | wow | sad | think
+ *  GGUI.today({ pct, title, note, btns })        홈 첫 화면 (title·note·btns 는 HTML)
+ *  GGUI.say(html) · GGUI.block(title, html, end) 캐릭터 말풍선 · 학습 블록
  *  GGUI.topbar({ app, name, glyph, home, nav, streak, lang, theme })   상단 바
  *  GGUI.tabbar(items)                            하단 탭 (items: [{ href, label, icon, on, dot }])
  *  GGUI.pagehead({ back, title, sub, end })      하위 화면 머리
+ *  GGUI.install() 홈 화면에 추가 안내 (앱 주소 뒤에 ?install=1 을 붙여도 열림)
  *  GGUI.toast(msg) · GGUI.sheet({ title, html }) · GGUI.toggleTheme() · GGUI.initTheme()
  */
 (function (root) {
@@ -82,7 +86,7 @@
   var clampPct = function (p) { return Math.max(0, Math.min(100, Math.round(p || 0))); };
   function icon(n, cls) {
     var c = [FILL[n] ? 'gg-fillable' : '', cls || ''].filter(Boolean).join(' ');
-    return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (c ? ' class="' + c + '"' : '') + '>' + (P[n] || '') + '</svg>';
+    return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (c ? ' class="' + c + '"' : '') + '>' + (P[n] || '') + '</svg>';
   }
   function ring(o) {
     var p = clampPct(o.pct), cls = 'gg-ring' + (o.size && o.size !== 'md' ? ' gg-ring-' + o.size : '') + (p >= 100 ? ' gg-full' : '');
@@ -90,6 +94,66 @@
   }
   function bar(pct, label) { var p = clampPct(pct); return '<div class="gg-bar" role="progressbar" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(label || '') + '"><i style="width:' + p + '%"></i></div>'; }
   function mark(g, o) { o = o || {}; return '<span class="gg-mark' + (String(g).length > 1 ? ' gg-2ch' : '') + (o.size === 'lg' ? ' gg-lg' : '') + (o.soft ? ' gg-soft' : '') + '" aria-hidden="true">' + esc(g) + '</span>'; }
+  /* ---------- 캐릭터: 앱마다 하나. 표정 happy(기본) · wow(맞음·완료) · sad(틀림) · think(빈 화면·고민) ---------- */
+  var K = '#2a2040';
+  function spiral(cx, cy, r, turns, start) { var d = '', i, t, a, q; for (i = 0; i <= 40; i++) { t = i / 40; a = start + t * turns * Math.PI * 2; q = r * (1 - t * 0.92); d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(1) + ' ' + (cy + Math.sin(a) * q).toFixed(1); } return d; }
+  function P_(d, fill, w) { return '<path d="' + d + '" fill="' + (fill || 'none') + '" stroke="' + K + '" stroke-width="' + (w || 3.2) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function O_(x, y, rx, ry, fill, w) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' + (w === 0 ? '' : ' stroke="' + K + '" stroke-width="' + (w || 3.2) + '"') + '/>'; }
+  /** 얼굴: 가운데 x, 눈 높이 y, 눈 사이 반폭 g */
+  function face(x, y, g, mood) {
+    var L = x - g, R = x + g, s = O_(L - 8, y + 9, 5, 3.2, '#ff7fa8', 0) + O_(R + 8, y + 9, 5, 3.2, '#ff7fa8', 0);
+    if (mood === 'wow') return s + P_('M' + (L - 5) + ' ' + (y + 2) + 'q5 -8 10 0M' + (R - 5) + ' ' + (y + 2) + 'q5 -8 10 0') + P_('M' + (x - 7) + ' ' + (y + 6) + 'h14q0 12 -7 12t-7 -12z', '#e4486f', 2.6);
+    function eye(cx, up) { return O_(cx, y, 4, 5, K, 0) + '<circle cx="' + (cx + 1.3) + '" cy="' + (y - (up ? 2.6 : 1.8)) + '" r="1.6" fill="#fff"/>'; }
+    if (mood === 'sad') return s + eye(L) + eye(R) + P_('M' + (L - 6) + ' ' + (y - 7) + 'l8 -3M' + (R + 6) + ' ' + (y - 7) + 'l-8 -3', '', 2.6) + P_('M' + (x - 5) + ' ' + (y + 13) + 'q5 -6 10 0', '', 2.8) + P_('M' + (R + 9) + ' ' + (y + 4) + 'q5 7 0 9t0 -9z', '#82c7ff', 2);
+    if (mood === 'think') return s + eye(L, 1) + eye(R, 1) + P_('M' + (R - 5) + ' ' + (y - 9) + 'q4 -4 9 -1', '', 2.6) + P_('M' + (x - 3) + ' ' + (y + 10) + 'h7', '', 2.8);
+    return s + eye(L) + eye(R) + P_('M' + (x - 5.5) + ' ' + (y + 6) + 'q5.5 7 11 0', '', 2.8);
+  }
+  function arms(l, r, y, mood, c) {   // 만세 / 내린 팔
+    return mood === 'wow' ? P_('M' + l + ' ' + y + 'q-12 -4 -13 -17M' + r + ' ' + y + 'q12 -4 13 -17', '', 8.5) + '<path d="M' + l + ' ' + y + 'q-12 -4 -13 -17M' + r + ' ' + y + 'q12 -4 13 -17" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/>'
+      : P_('M' + l + ' ' + y + 'q-10 3 -9 12M' + r + ' ' + y + 'q10 3 9 12', '', 8.5) + '<path d="M' + l + ' ' + y + 'q-10 3 -9 12M' + r + ' ' + y + 'q10 3 9 12" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  var feet = function (x, y, g, c) { return O_(x - g, y, 9, 5.5, c) + O_(x + g, y, 9, 5.5, c); };
+  var ART = {
+    guru: function (m) {
+      return P_('M92 84c18 2 22 -20 10 -26', '', 10) + '<path d="M92 84c18 2 22 -20 10 -26" fill="none" stroke="#ff94c2" stroke-width="4" stroke-linecap="round"/>' + P_(spiral(100, 48, 9, 1.7, 1.6), '', 3.4) +
+        '<g transform="rotate(-24 36 32)">' + O_(36, 32, 9, 13, '#ff94c2') + '</g><g transform="rotate(24 84 32)">' + O_(84, 32, 9, 13, '#ff94c2') + '</g>' + feet(60, 103, 20, '#ff94c2') + arms(25, 95, 74, m, '#ff94c2') +
+        '<circle cx="60" cy="66" r="38" fill="#ff94c2" stroke="' + K + '" stroke-width="3.2"/>' + O_(60, 84, 21, 14, '#ffd3e5', 0) + '<path d="' + spiral(60, 84, 10, 2, 0) + '" fill="none" stroke="#d63f82" stroke-width="3" stroke-linecap="round"/>' + '<path d="' + spiral(60, 40, 7, 1.6, 3) + '" fill="none" stroke="#d63f82" stroke-width="3" stroke-linecap="round"/>' + face(60, 60, 15, m);
+    },
+    japanese: function (m) {
+      return feet(60, 105, 18, '#b7a2ff') + arms(24, 96, 80, m, '#ffffff') + P_('M60 14c9 0 15 7 21 18l20 41c8 17 0 30 -17 30H36c-17 0 -25 -13 -17 -30l20 -41c6 -11 12 -18 21 -18z', '#ffffff') +
+        P_('M42 103V84q0 -5 5 -5h26q5 0 5 5v19z', '#4b3f78') + '<path d="M49 86v11M56 86v11" stroke="#7a6cae" stroke-width="2.4" stroke-linecap="round"/>' + O_(44, 40, 2, 3, '#e6e0f2', 0) + O_(74, 34, 2, 3, '#e6e0f2', 0) + face(60, 58, 14, m) +
+        '<g transform="rotate(14 72 17)">' + P_('M72 20c-9 -10 -20 -5 -17 3s12 5 17 -1c5 6 14 9 17 1s-8 -13 -17 -3z', '#b7a2ff', 2.8) + O_(72, 21, 4, 4, '#ffd84a', 2.4) + '</g>';
+    },
+    oracle: function (m) {
+      return feet(60, 107, 18, '#2fb98d') + arms(24, 96, 72, m, '#58dfb4') + P_('M24 28v66c0 8 16 14 36 14s36 -6 36 -14V28z', '#58dfb4') + P_('M24 44c0 8 16 14 36 14s36 -6 36 -14', '', 3) + P_('M24 90c0 8 16 14 36 14s36 -6 36 -14', '', 3) +
+        O_(60, 28, 36, 13, '#b9f5e0') + O_(60, 28, 20, 6, '#58dfb4', 2.6) + '<path d="M32 62v18" stroke="#c9f9e9" stroke-width="5" stroke-linecap="round"/><circle cx="86" cy="96" r="2.8" fill="#ffd84a" stroke="' + K + '" stroke-width="1.8"/><circle cx="77" cy="99.5" r="2.8" fill="#ff94c2" stroke="' + K + '" stroke-width="1.8"/>' + face(60, 73, 14, m);
+    },
+    jlpt: function (m) {
+      return P_('M60 12c30 0 44 22 44 48 0 30 -16 48 -44 48S16 90 16 60c0 -26 14 -48 44 -48z', '#ff8a4a') + P_('M60 34c-10 -10 -34 -4 -32 20 1 18 16 24 32 24s31 -6 32 -24c2 -24 -22 -30 -32 -20z', '#fff6e6') +
+        P_('M36 41q8 -7 17 -1M67 40q9 -6 17 1', '', 4) + face(60, 55, 15, m) + '<path d="M28 88q8 4 9 14M92 88q-8 4 -9 14M22 78q13 2 18 12M98 78q-13 2 -18 12" fill="none" stroke="#ffd84a" stroke-width="3.4" stroke-linecap="round"/>' + O_(60, 93, 13, 11, '#ffd84a', 2.8) + '<text x="60" y="98" text-anchor="middle" font-size="14" font-weight="800" font-family="M PLUS Rounded 1c,Hiragino Sans,sans-serif" fill="' + K + '">合</text>';
+    },
+    kanji: function (m) {
+      return feet(60, 108, 14, '#e4574b') + arms(36, 84, 78, m, '#ff8f84') + P_('M38 46C36 30 48 22 54 6c2 -5 8 -5 9 0 2 10 6 12 12 20 5 7 8 13 7 20z', '#fff6e6') + P_('M54 6c2 -5 8 -5 9 0 2 10 6 12 12 20 -10 -4 -20 -4 -29 1C50 19 52 12 54 6z', K) + '<path d="M56 12q-1 5 -4 9" stroke="#7a6d9c" stroke-width="2.6" stroke-linecap="round"/>' +
+        P_('M36 56h48v40q0 11 -11 11H47q-11 0 -11 -11z', '#ff8f84') + P_('M35 45h50q4 0 4 4v5q0 4 -4 4H35q-4 0 -4 -4v-5q0 -4 4 -4z', '#ffd84a') + '<path d="M43 66v20" stroke="#ffc4bd" stroke-width="4" stroke-linecap="round"/>' + face(60, 76, 11, m) + O_(98, 104, 12, 5, K, 0);
+    },
+    aws: function (m) {
+      return feet(60, 100, 18, '#4ea6f5') + arms(20, 100, 72, m, '#cfe9ff') + P_('M34 96c-16 0 -24 -10 -24 -21 0 -12 9 -20 20 -21C31 36 44 24 60 24c14 0 25 8 29 21 13 0 22 10 22 25 0 16 -10 26 -26 26z', '#cfe9ff') + '<path d="M38 50q3 -13 16 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M34 90h50q14 0 19 -10" fill="none" stroke="#82c7ff" stroke-width="5" stroke-linecap="round"/>' + face(60, 66, 15, m) +
+        P_('M91 8L79 26h9l-4 14 15 -20h-9z', '#ffd84a', 2.8);
+    }
+  };
+  ART.hub = ART.korean = ART.guru;
+  function mascotArt(app, mood) { return O_(60, 113, 30, 4, 'rgba(42,32,64,.16)', 0) + '<g class="gg-bob">' + (ART[app] || ART.guru)(mood || 'happy') + '</g>'; }
+  function appId() { return (typeof document !== 'undefined' && document.documentElement.dataset.app) || 'hub'; }
+  function mascot(o) { o = o || {}; return '<svg viewBox="0 0 120 120" aria-hidden="true" class="gg-mascot' + (o.size && o.size !== 'md' ? ' gg-' + o.size : '') + '">' + mascotArt(o.app || appId(), o.mood) + '</svg>'; }
+  /** 홈 첫 화면. title·note·btns 는 HTML. art 로 캐릭터 그림을 바꿀 수 있음(한국어 앱의 진화) */
+  function today(o) { return '<section class="gg-today"' + (o.color ? ' data-color="' + esc(o.color) + '"' : '') + '>' + (o.art || mascot({ app: o.app, mood: o.pct >= 100 ? 'wow' : 'happy' })) + '<div class="gg-today-text"><h1>' + o.title + '</h1>' + (o.note ? '<p>' + o.note + '</p>' : '') + '</div>' + ring({ pct: o.pct, size: 'lg', label: o.label }) + (o.btns ? '<div class="gg-btns">' + o.btns + '</div>' : '') + '</section>'; }
+  /** 캐릭터 말풍선. html 은 HTML */
+  function say(html, o) { o = o || {}; return '<div class="gg-say">' + (o.art || mascot(o)) + '<div class="gg-say-text">' + html + '</div></div>'; }
+  /** 학습 블록. title·html·end 는 HTML */
+  function block(title, html, end) { return '<section class="gg-panel"><div class="gg-panel-head"><h2>' + title + '</h2>' + (end ? '<div>' + end + '</div>' : '') + '</div>' + html + '</section>'; }
+  /** 점수에 맞는 표정 */
+  function moodOf(pct) { return pct >= 60 ? 'wow' : pct >= 30 ? 'happy' : 'sad'; }
+
   var TX = {
     ko: { hub: '모든 앱 보기', theme: '밝기 바꾸기', lang: '日本語に切り替え', back: '뒤로', close: '닫기', menu: '주 메뉴', streak: function (n) { return n + '일 연속 학습'; } },
     ja: { hub: 'アプリ一覧', theme: '明るさを切り替え', lang: '한국어로 바꾸기', back: '戻る', close: '閉じる', menu: 'メインメニュー', streak: function (n) { return n + '日連続'; } }
@@ -116,6 +180,29 @@
   function paintTheme() {
     var c = getComputedStyle(document.documentElement).getPropertyValue('--gg-bg').trim();
     if (c) document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.content = c; });
+  }
+  /** 화면 언어에 맞는 이름으로 홈 화면에 추가되도록 manifest 를 바꿔 끼움 */
+  function paintApp() {
+    var l = document.documentElement.lang === 'ja' ? 'ja' : 'ko', m = document.querySelector('link[rel=manifest]'), a = document.querySelector('meta[name=apple-mobile-web-app-title]');
+    if (m) { var h = m.getAttribute('href').replace(/manifest\.(ko|ja)\./, 'manifest.' + l + '.'); if (h !== m.getAttribute('href')) m.setAttribute('href', h); }
+    if (a && a.dataset[l]) { a.content = a.dataset[l]; var n = document.querySelector('meta[name=application-name]'); if (n) n.content = a.content; }
+  }
+  /** 홈 화면에 추가 안내. 브라우저가 바로 설치할 수 있으면 버튼, 아니면 누르는 순서 */
+  var installEvt = null;
+  function install() {
+    var ja = document.documentElement.lang === 'ja', a = document.querySelector('meta[name=apple-mobile-web-app-title]'), img = document.querySelector('link[rel=apple-touch-icon]');
+    var ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), phone = ios || /Android/.test(ua), name = esc(a ? a.content : document.title);
+    var steps = ios ? (ja ? ['Safariの共有ボタンを押します（見えないときは「…」の中）', '「ホーム画面に追加」を選びます', '「追加」を押します'] : ['Safari의 공유 버튼을 눌러요(안 보이면 ‘…’ 안에 있어요)', '‘홈 화면에 추가’를 골라요', '‘추가’를 눌러요'])
+      : /Android/.test(ua) ? (ja ? ['ブラウザのメニュー（︙）を開きます', '「ホーム画面に追加」か「アプリをインストール」を選びます'] : ['브라우저 메뉴(︙)를 열어요', '‘홈 화면에 추가’ 또는 ‘앱 설치’를 골라요'])
+        : (ja ? ['ChromeやEdgeはアドレスバー右のインストールアイコンを押します', 'MacのSafariは「ファイル」から「Dockに追加」を選びます'] : ['Chrome이나 Edge는 주소창 오른쪽의 설치 아이콘을 눌러요', 'Mac의 Safari는 ‘파일’에서 ‘Dock에 추가’를 골라요']);
+    var s = sheet({ title: ja ? 'ホーム画面に追加' : '홈 화면에 추가', html: '<div class="gg-stack"><div class="gg-install">' + (img ? '<img src="' + esc(img.getAttribute('href')) + '" alt="">' : '') + '<div><b>' + name + '</b><small>' + (ja ? 'この名前とアイコンで追加されます' : '이 이름과 아이콘으로 추가돼요') + '</small></div></div><div data-act></div></div>' });
+    var box = s.el.querySelector('[data-act]');
+    function draw() {
+      if (!installEvt) { box.innerHTML = '<div class="gg-prose">' + (phone ? '<ol>' : '<ul>') + steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + (phone ? '</ol></div>' : '</ul></div>'); return; }
+      box.innerHTML = '<button type="button" class="gg-btn gg-primary gg-block">' + (ja ? '追加する' : '추가하기') + '</button>';
+      box.firstChild.onclick = function () { var e = installEvt; installEvt = null; e.prompt(); e.userChoice.then(function (r) { if (r.outcome === 'accepted') s.close(); else draw(); }); };
+    }
+    draw(); install.redraw = draw;
   }
   function initTheme() { try { var t = JSON.parse(localStorage.getItem('kk-theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) {} }
   function toggleTheme() { var t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('kk-theme', JSON.stringify(t)); } catch (e) {} paintTheme(); }
@@ -146,6 +233,13 @@
     initTheme();
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gg=theme]'); if (b) toggleTheme(); });
     addEventListener('load', paintTheme);
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (install.redraw) install.redraw(); });
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(paintApp).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    addEventListener('load', function () {
+      paintApp();
+      if (!/[?&]install=1/.test(location.search)) return;      // 허브의 '홈 화면에 추가' 에서 넘어옴. 주소는 앱 첫 화면으로 되돌림
+      history.replaceState(history.state, '', location.pathname + location.hash); install();
+    });
   }
-  root.GGUI = { icons: P, fillable: FILL, esc: esc, icon: icon, ring: ring, bar: bar, mark: mark, streak: streak, hubButton: hubButton, langButton: langButton, themeButton: themeButton, topbar: topbar, tabbar: tabbar, pagehead: pagehead, toast: toast, sheet: sheet, toggleTheme: toggleTheme, initTheme: initTheme, isDark: isDark, text: L };
+  root.GGUI = { icons: P, fillable: FILL, esc: esc, icon: icon, ring: ring, bar: bar, mark: mark, mascot: mascot, mascotArt: mascotArt, appId: appId, moodOf: moodOf, install: install, today: today, say: say, block: block, streak: streak, hubButton: hubButton, langButton: langButton, themeButton: themeButton, topbar: topbar, tabbar: tabbar, pagehead: pagehead, toast: toast, sheet: sheet, toggleTheme: toggleTheme, initTheme: initTheme, isDark: isDark, text: L };
 })(typeof window !== 'undefined' ? window : globalThis);

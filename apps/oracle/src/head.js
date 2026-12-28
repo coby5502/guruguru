@@ -97,7 +97,7 @@
     var n = rs.values.length, MAX = 300;
     var h = '<div class="gg-stack-s"><p class="gg-small gg-muted">' + (cap ? cap + ' ' : '') + n + '행' + (n > MAX ? ' (처음 ' + MAX + '행만 표시)' : '') + '</p>';
     if (!rs.columns.length) return h + '</div>';
-    h += '<div class="gg-table" tabindex="0" role="group" aria-label="실행 결과 표"><table><thead><tr>' + rs.columns.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    h += '<div class="gg-table" tabindex="0" role="group" aria-label="실행 결과 표"><table><thead><tr>' + rs.columns.map(function (c, i) { return '<th scope="col"' + (n && rs.values.every(function (r) { return r[i] === null || typeof r[i] === 'number'; }) ? ' class="num"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
     rs.values.slice(0, MAX).forEach(function (r) { h += '<tr>' + r.map(function (v) { return '<td' + (typeof v === 'number' ? ' class="num"' : '') + '>' + cellHTML(v) + '</td>'; }).join('') + '</tr>'; });
     if (!n) h += '<tr><td colspan="' + rs.columns.length + '">선택된 행이 없어요</td></tr>';
     return h + '</tbody></table></div></div>';
@@ -128,19 +128,24 @@
     }
     return out + '\n';
   }
+  var curEd = null;   // 화면에 있는 편집기 (테이블 패널에서 이름을 눌러 넣을 때)
+  /** 여러 줄로 정리한 SQL 상자 + 복사 */
+  function sqlBox(title, sql) { return '<div class="ox-sql"><div class="ox-sql-top"><b>' + title + '</b><button type="button" class="gg-btn gg-sm" data-copy>' + ic('file') + '복사</button></div><pre class="gg-code" tabindex="0">' + hl(ENG.fmtSQL(sql)).replace(/\n$/, '') + '</pre></div>'; }
   /** opts: value, label, buttons(HTML), id, onRun, onAct(이름), onInput(값) */
   function makeEditor(host, opts) {
-    host.innerHTML = '<div class="ox-ed"><div class="ox-ed-in"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + esc(opts.label || 'SQL 입력') + '"' + (opts.id ? ' id="' + opts.id + '"' : '') + '></textarea></div>' +
+    host.innerHTML = '<div class="ox-ed"><div class="ox-ed-top" aria-hidden="true"><i></i><i></i><i></i><span>' + esc(opts.label || 'SQL') + '</span><kbd>' + (/Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + Enter 로 실행</kbd></div><div class="ox-ed-in"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft" placeholder="' + esc(opts.placeholder || '여기에 SQL을 써 보세요') + '" aria-label="' + esc(opts.label || 'SQL 입력') + '"' + (opts.id ? ' id="' + opts.id + '"' : '') + '></textarea></div>' +
       '<div class="ox-ed-bar">' + (opts.buttons || '') + '<button class="gg-btn gg-sm" data-act="run" type="button">' + ic('play') + '실행</button></div></div><div class="ox-res" aria-live="polite"></div>';
     var ta = $('textarea', host), pre = $('pre', host), res = $('.ox-res', host);
-    function sync() { pre.innerHTML = hl(ta.value); ta.style.height = 'auto'; ta.style.height = Math.max(128, ta.scrollHeight) + 'px'; }
+    // 높이는 pre 가 정하고 textarea 는 같은 칸을 꽉 채움 → 글자와 커서가 항상 같은 자리
+    function sync() { pre.innerHTML = hl(ta.value); }
+    /** 커서 자리에 글자 넣기. 되돌리기(⌘Z)가 되게 브라우저의 입력으로 처리 */
+    function insert(t) { ta.focus(); if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); } }
     ta.value = opts.value || ''; sync();
-    if (document.fonts) document.fonts.ready.then(function () { if (ta.isConnected) sync(); });
     ta.addEventListener('input', function () { sync(); if (opts.onInput) opts.onInput(ta.value); });
-    ta.addEventListener('scroll', function () { pre.scrollTop = ta.scrollTop; });
     ta.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); opts.onRun && opts.onRun(); }
-      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); var s = ta.selectionStart, en = ta.selectionEnd; ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en); ta.selectionStart = ta.selectionEnd = s + 2; sync(); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('  '); }
+      else if (e.key === 'Enter' && !e.isComposing) { var ind = ta.value.slice(0, ta.selectionStart).split('\n').pop().match(/^ */)[0]; if (ind) { e.preventDefault(); insert('\n' + ind); } }   // 들여쓰기 이어 가기
     });
     host.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b || !host.contains(b)) return;
@@ -148,7 +153,7 @@
       if (a === 'run') opts.onRun && opts.onRun();
       else opts.onAct && opts.onAct(a, b);
     });
-    return { get: function () { return ta.value; }, set: function (v) { ta.value = v; sync(); }, res: res, ta: ta };
+    return curEd = { get: function () { return ta.value; }, set: function (v) { ta.value = v; sync(); }, insert: insert, res: res, ta: ta };
   }
   function withEngine(res, fn) {
     if (SQL) return fn();
@@ -208,7 +213,9 @@
     $$('.anat, .erd', root).forEach(function (n) { n.className = 'ox-fig'; n.tabIndex = 0; n.setAttribute('role', 'group'); });
     $$('.anat-cap, .cap, .sub', root).forEach(function (n) { n.className = 'gg-small gg-muted'; });
     $$('.anat-notes', root).forEach(function (n) { n.className = 'gg-stack-s gg-small'; $$('.sw', n).forEach(function (i) { i.remove(); }); });
-    $$('pre.code', root).forEach(function (p) { p.innerHTML = hl(p.textContent).replace(/\n$/, ''); p.className = 'gg-code'; p.tabIndex = 0; });
+    $$('pre.code', root).forEach(function (p) { p.innerHTML = hl(ENG.fmtSQL(p.textContent)).replace(/\n$/, ''); p.className = 'gg-code'; p.tabIndex = 0; });
+    // 문장 속의 긴 쿼리도 여러 줄로
+    $$('code', root).forEach(function (c) { var t = c.textContent; if (c.closest('pre') || c.classList.contains('ox-line') || t.length < 45) return; var f = ENG.fmtSQL(t); if (f.indexOf('\n') > 0) { c.innerHTML = hl(f).replace(/\n$/, ''); c.className = 'ox-line'; } });
     $$('h4', root).forEach(function (h) { var n = document.createElement('h2'); n.innerHTML = h.innerHTML; h.replaceWith(n); });
   }
 

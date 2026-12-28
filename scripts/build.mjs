@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { loadApps, root } from './apps.mjs';
+import { HUB, pwa } from './pwa.mjs';
 
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
 const ENV = arg('env', process.env.BUILD_ENV || 'prod');
@@ -48,7 +49,7 @@ fs.writeFileSync(path.join(dist, 'index.html'), hub('template.html')
   .replace("/*__LEGACY__*/'/korean/'", () => JSON.stringify(legacy ? `/${legacy.id}/` : '/')));
 
 // 사이트 전체 서비스 워커
-const shell = ['/', '/manifest.webmanifest', '/shared/gg.css', '/shared/ui.js', '/shared/gg.js', '/icons/icon-192.png', '/icons/favicon.svg', ...apps.map(a => `/${a.id}/`)];
+const shell = ['/', '/manifest.webmanifest', '/shared/gg.css', '/shared/ui.js', '/shared/gg.js', '/icons/icon-192.png', ...apps.flatMap(a => [`/${a.id}/`, `/${a.id}/icons/icon-192.png`])];
 fs.writeFileSync(path.join(dist, 'sw.js'), hub('sw.js').replace('__VERSION__', BUILD).replace('__SHELL__', JSON.stringify(shell)));
 
 // 짧은 주소: guruguru.app/<name>/ → 앱 안의 화면 (app.json 의 redirects)
@@ -58,7 +59,11 @@ for (const a of apps) for (const [name, to] of Object.entries(a.redirects || {})
   fs.writeFileSync(path.join(dist, name, 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>${name}</title><script>location.replace(${JSON.stringify(target)})</script><a href="${target}">${name}</a>`);
 }
 
-/* ---------- 3. 모든 페이지에 빌드 표시 · dev 는 검색 제외 ---------- */
+/* ---------- 3. 앱마다 다른 이름·아이콘으로 홈 화면에 추가 ---------- */
+pwa(HUB, dist, { dev: ENV !== 'prod', apps });
+for (const a of apps) if (!ONLY.length || ONLY.includes(a.id)) pwa(a, path.join(dist, a.id), { dev: ENV !== 'prod' });
+
+/* ---------- 4. 모든 페이지에 빌드 표시 · dev 는 검색 제외 ---------- */
 for (const f of [path.join(dist, 'index.html'), ...apps.map(a => path.join(dist, a.id, 'index.html'))]) {
   if (!fs.existsSync(f)) continue;
   let html = fs.readFileSync(f, 'utf8');

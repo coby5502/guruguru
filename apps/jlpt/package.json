@@ -8,8 +8,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "test": "node --test test/*.test.mjs",
-    "convert": "node scripts/convert.mjs",
-    "icons": "node scripts/icons.mjs"
+    "convert": "node scripts/convert.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

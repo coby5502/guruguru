@@ -14,7 +14,7 @@ audio{width:100%;min-width:220px;height:var(--gg-hit)}
 
 /* 글자표 */
 .ko-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--gg-2)}
-.ko-tile{display:grid;justify-items:center;gap:var(--gg-1);padding:var(--gg-3) var(--gg-2);border:1px solid var(--gg-line);border-radius:var(--gg-r-m);background:var(--gg-surface);color:inherit;font:inherit;cursor:pointer}
+.ko-tile{display:grid;justify-items:center;gap:var(--gg-1);padding:var(--gg-3) var(--gg-2);border:var(--gg-bd);border-radius:var(--gg-r-m);background:var(--gg-surface);box-shadow:var(--gg-stick-s);color:inherit;font:inherit;cursor:pointer}
 .ko-tile b{font-size:var(--gg-t-2xl);line-height:var(--gg-lh-tight)}
 .ko-tile span{color:var(--gg-accent)}
 .ko-tile small{font-size:var(--gg-t-xs);color:var(--gg-ink2);text-align:center}
@@ -25,16 +25,16 @@ audio{width:100%;min-width:220px;height:var(--gg-hit)}
 .ko-sheet:not(.show) .ko-ans{visibility:hidden}
 .ko-dr .ko-ans{color:var(--gg-ink)}
 .ko-dr[aria-expanded=false] .ko-ans,.ko-dr[aria-expanded=true] .ko-hint{display:none}
-#dlg .gg-bubble{font:inherit;border:0;text-align:left;cursor:pointer}
+#dlg .gg-bubble{font:inherit;text-align:left;cursor:pointer}
 #dlg.no-tr .ko-tr{display:none}
 
 /* 프로필 양식: 고른 역할의 칸만 */
 #pf:not([data-role=student]) .only-s,#pf:not([data-role=teacher]) .only-t{display:none}
 .ko-pick{cursor:pointer}
-.ko-pick:has(:checked){background:var(--gg-accent-s);border-color:var(--gg-accent);color:var(--gg-accent)}
-.ko-pick:has(:focus-visible),label.gg-btn:has(:focus-visible),.ko-avatar:has(:focus-visible){outline:2px solid var(--gg-accent);outline-offset:2px}
+.ko-pick:has(:checked){background:var(--gg-pop);color:var(--gg-on-pop)}
+.ko-pick:has(:focus-visible),label.gg-btn:has(:focus-visible),.ko-avatar:has(:focus-visible){outline:3px solid var(--gg-accent);outline-offset:3px}
 .ko-avatar{position:relative;flex:none;cursor:pointer}
-.ko-avatar>span:last-of-type{position:absolute;right:calc(-1 * var(--gg-1));bottom:calc(-1 * var(--gg-1));display:grid;place-items:center;width:var(--gg-6);height:var(--gg-6);border:1px solid var(--gg-line);border-radius:var(--gg-r-full);background:var(--gg-surface)}
+.ko-avatar>span:last-of-type{position:absolute;right:calc(-1 * var(--gg-1));bottom:calc(-1 * var(--gg-1));display:grid;place-items:center;width:var(--gg-6);height:var(--gg-6);border:var(--gg-bd);border-radius:var(--gg-r-full);background:var(--gg-surface)}
 .ko-avatar>span:last-of-type svg{width:var(--gg-3);height:var(--gg-3)}
 .ko-gbtn{display:grid;justify-items:center;min-height:var(--gg-hit);width:100%;color-scheme:light}
 .ko-rate{grid-template-columns:repeat(5,1fr)}
@@ -50,7 +50,7 @@ audio{width:100%;min-width:220px;height:var(--gg-hit)}
 .ko-gal>*{position:relative;display:block;aspect-ratio:1;border-radius:var(--gg-r-m);overflow:hidden;background:var(--gg-sunken)}
 .ko-gal img{width:100%;height:100%;object-fit:cover;display:block}
 .ko-gal .gg-icon-btn{position:absolute;right:0;bottom:0;background:var(--gg-surface)}
-.ko-map{height:240px;border:1px solid var(--gg-line);border-radius:var(--gg-r-m);overflow:hidden;background:var(--gg-sunken);isolation:isolate}
+.ko-map{height:240px;border:var(--gg-bd);border-radius:var(--gg-r-m);overflow:hidden;background:var(--gg-sunken);isolation:isolate}
 .ko-pin{color:var(--gg-accent)}
 .ko-pin svg{width:32px;height:32px;fill:currentColor}
 .ko-kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--gg-3)}
@@ -58,7 +58,7 @@ audio{width:100%;min-width:220px;height:var(--gg-hit)}
 .ko-kpi small{color:var(--gg-ink2)}
 .ko-bars{display:flex;align-items:flex-end;gap:var(--gg-1);height:180px;overflow-x:auto}
 .ko-bars>div{flex:1;min-width:var(--gg-8);height:100%;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;color:var(--gg-ink2);font-size:var(--gg-t-xs)}
-.ko-bars i{align-self:end;width:100%;min-height:2px;border-radius:var(--gg-r-s) var(--gg-r-s) 0 0;background:var(--gg-accent)}
+.ko-bars i{align-self:end;width:100%;min-height:2px;border-radius:var(--gg-r-s) var(--gg-r-s) 0 0;border:var(--gg-bd);border-bottom:0;background:var(--gg-pop)}
 
 /* 채팅 */
 .ko-sys{align-self:center;margin:var(--gg-2) 0;font-size:var(--gg-t-xs);color:var(--gg-ink2);text-align:center}
@@ -73,3 +73,19 @@ tr:has(.ko-say) td{vertical-align:middle}
 /* 채팅: 대화가 길어도 상대 이름과 뒤로 가기가 보이게 */
 #chead{display:contents}
 #chead .gg-pagehead{position:sticky;top:0;z-index:5;background:var(--gg-bg);padding-block:var(--gg-2)}
+
+/* 캐릭터: 진화 카드 · 도감 */
+.ko-evo{display:grid;gap:var(--gg-1) var(--gg-2);grid-template-columns:auto minmax(0,1fr);align-items:center;width:100%;text-align:left;background:var(--gg-accent-s);cursor:pointer}
+.ko-evo>:nth-child(n+3){grid-column:1/-1}
+.ko-evo .gg-bar{margin-top:var(--gg-1)}
+.ko-evo small{font-size:var(--gg-t-xs);color:var(--gg-ink2)}
+.ko-dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:var(--gg-3)}
+.ko-dex>div{display:grid;justify-items:center;gap:2px;padding:var(--gg-3) var(--gg-1);border:var(--gg-bd);border-radius:var(--gg-r-m);background:var(--gg-accent-s);text-align:center}
+.ko-dex .gg-mascot{width:80px;height:80px}
+.ko-dex b{font-size:var(--gg-t-sm);line-height:var(--gg-lh-tight)}
+.ko-dex small{font-size:var(--gg-t-xs);color:var(--gg-ink2)}
+.ko-dex .on{background:var(--gg-yellow-b);color:var(--gg-on-pop)}
+.ko-dex .on small{color:inherit}
+.ko-dex .off{border-style:dashed;background:var(--gg-sunken)}
+.ko-dex .off .gg-mascot{filter:brightness(0);opacity:.22}
+.ko-born{box-shadow:none}

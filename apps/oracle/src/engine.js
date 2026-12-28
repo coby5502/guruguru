@@ -76,6 +76,52 @@ var ENG = (function () {
     var a = normFill(val), b = String(val).trim().replace(/\s+/g, ' ').toLowerCase();
     return step.ans.some(function (p) { var re = new RegExp(p, 'i'); return re.test(a) || re.test(b); });
   }
-  return { set: function (s) { SQL = s; }, ready: function () { return !!SQL; }, freshDB: freshDB, runAll: runAll, lastSet: lastSet, gradeSQL: gradeSQL, gradeFill: gradeFill };
+  /** 한 줄 SQL 을 절마다 줄을 나눠 보기 좋게. 빈칸만 바꾸고 글자는 그대로 (이미 여러 줄이면 손대지 않음) */
+  function fmtSQL(src) {
+    src = String(src).trim();
+    if (/\n/.test(src) || !/^(SELECT|WITH|INSERT|UPDATE|DELETE|CREATE|MERGE|ALTER)\b/i.test(src)) return src;
+    var tk = src.match(/--[^\n]*|'(?:[^']|'')*'|"[^"]*"|\s+|[A-Za-z_][\w$#]*|[\s\S]/g).map(function (t) { return /^\s+$/.test(t) ? ' ' : t; });
+    var up = tk.map(function (t) { return t.toUpperCase(); }), out = '', st = [{ ind: 0, sub: true }], i;
+    function next(k, n) { for (n = n || 1; n > 0; n--) do k++; while (tk[k] === ' '); return up[k] || ''; }
+    function prevIs(re) { for (var k = i - 1; k >= 0 && tk[k] === ' '; k--); return re.test(up[k] || ''); }
+    function pad(n) { return new Array(n + 1).join(' '); }
+    function nl(n) { out = out.replace(/ +$/, ''); if (out && !/\n$/.test(out)) out += '\n'; out += pad(n); }
+    // i 번째에서 같은 깊이의 끝(다음 절)까지 글자 수와 쉼표 수
+    function span(k, stop) { var d = 0, n = 0, c = 0; for (; k < tk.length; k++) { if (tk[k] === '(') d++; else if (tk[k] === ')') { if (!d) break; d--; } else if (!d && (tk[k] === ';' || stop.test(up[k]))) break; if (!d && tk[k] === ',') c++; n += tk[k].length; } return { n: n, c: c }; }
+    for (i = 0; i < tk.length; i++) {
+      var f = st[st.length - 1], t = tk[i], u = up[i];
+      if (t === '(') {
+        var nx = next(i), kind = /^(SELECT|WITH)$/.test(nx) ? 'q' : f.table && st.length === 1 && span(i + 1, /^$/).n > 40 ? 'cols' : '';
+        out += t; st.push({ ind: kind ? f.ind + 2 : f.ind, sub: kind === 'q', cols: kind === 'cols', open: f.ind, brk: !!kind });
+        if (kind) { nl(f.ind + 2); while (tk[i + 1] === ' ') i++; }
+        continue;
+      }
+      if (t === ')' && st.length > 1) { st.pop(); if (f.brk) nl(f.open); out += t; continue; }
+      if (t === ',' && (f.cols || f.list)) { out += t; nl(f.ind + (f.list || 0)); while (tk[i + 1] === ' ') i++; continue; }
+      if (t === ',' && f.with) { out += t; nl(f.ind); while (tk[i + 1] === ' ') i++; continue; }
+      if (t === ';') { out += t; st = [{ ind: 0, sub: true }]; if (next(i)) { nl(0); while (tk[i + 1] === ' ') i++; } continue; }
+      if (t === ' ') { if (!/(^|\s)$/.test(out)) out += ' '; continue; }
+      if (f.sub) {
+        var join = /^(JOIN|LEFT|RIGHT|FULL|INNER|CROSS|NATURAL)$/.test(u) && (u === 'JOIN' ? !prevIs(/^(LEFT|RIGHT|FULL|INNER|CROSS|NATURAL|OUTER)$/) : /^(JOIN|OUTER|LEFT|RIGHT|FULL|INNER)$/.test(next(i)) && !prevIs(/^NATURAL$/));
+        var clause = /^(FROM|WHERE|HAVING|FETCH|OFFSET|UNION|INTERSECT|MINUS|EXCEPT|VALUES|SET|START|CONNECT)$/.test(u) || (/^(GROUP|ORDER)$/.test(u) && next(i) === 'BY') || join;
+        if (u === 'FROM' && f.del) clause = false;
+        if (u === 'SET' && !f.upd) clause = false;
+        if (u === 'START' && next(i) !== 'WITH') clause = false;
+        if (u === 'SELECT') {
+          if (f.with || f.sel || f.table || f.ins) nl(f.ind);
+          f.sel = true; f.with = f.table = f.ins = false; var sp = span(i + 1, /^(FROM|INTO)$/); f.list = sp.c && sp.n > 46 ? 7 : 0; f.cond = false;
+        } else if (u === 'WITH' && !f.sel) f.with = true;
+        else if (u === 'CREATE') f.table = true; else if (u === 'UPDATE') f.upd = true; else if (u === 'DELETE') f.del = true; else if (u === 'INSERT') f.ins = true;
+        else if (clause) {
+          nl(f.ind); f.list = 0; f.cond = /^(WHERE|HAVING)$/.test(u) || join; f.del = false;
+          if (u === 'SET') { var q = span(i + 1, /^WHERE$/); if (q.c && q.n > 46) f.list = 4; }
+        } else if (/^(AND|OR)$/.test(u) && f.cond) { if (f.btw && u === 'AND') f.btw = false; else nl(f.ind + 2); }
+        if (u === 'BETWEEN') f.btw = true;
+      }
+      out += t;
+    }
+    return out.replace(/[ \t]+\n/g, '\n').trim();
+  }
+  return { fmtSQL: fmtSQL, set: function (s) { SQL = s; }, ready: function () { return !!SQL; }, freshDB: freshDB, runAll: runAll, lastSet: lastSet, gradeSQL: gradeSQL, gradeFill: gradeFill };
 })();
 if (typeof module !== 'undefined') module.exports = ENG;

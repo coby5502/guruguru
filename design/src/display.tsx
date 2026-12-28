@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Icon, Ring, cx, type Color, type IconName, type Kids } from './core';
+import { Icon, Mascot, Ring, cx, type AppId, type Color, type IconName, type Kids, type Mood } from './core';
 
 /** 묶음 하나를 감싸는 면. 안에 다른 카드를 넣지 않아요 */
 export function Card({ tone = 'plain', flush, href, onClick, color, children }: Kids & { tone?: 'plain' | 'tint' | 'sunken'; flush?: boolean; href?: string; onClick?: () => void; color?: Color }) {
@@ -9,10 +9,15 @@ export function Card({ tone = 'plain', flush, href, onClick, color, children }: 
   return <div className={c} data-color={color}>{children}</div>;
 }
 
-/** 홈 첫 화면: 전체 진도 링 + 다음 할 일 하나. 모든 앱의 홈이 이걸로 시작 */
-export function Today({ pct, label, title, note, children }: Kids & { pct: number; label?: string; title: ReactNode; note?: ReactNode }) {
-  return <section className="gg-today"><Ring pct={pct} size="lg" label={label} /><div className="gg-today-text"><h1>{title}</h1>{note && <p>{note}</p>}</div>{children && <div className="gg-btns">{children}</div>}</section>;
+/** 홈 첫 화면: 캐릭터가 말풍선으로 다음 할 일을 말하고, 옆에 전체 진도 링. 모든 앱의 홈이 이걸로 시작 */
+export function Today({ pct, label, title, note, app, children }: Kids & { pct: number; label?: string; title: ReactNode; note?: ReactNode; app?: AppId }) {
+  return <section className="gg-today"><Mascot app={app} mood={pct >= 100 ? 'wow' : 'happy'} /><div className="gg-today-text"><h1>{title}</h1>{note && <p>{note}</p>}</div><Ring pct={pct} size="lg" label={label} />{children && <div className="gg-btns">{children}</div>}</section>;
 }
+
+/** 캐릭터 말풍선: 레슨의 요점·목표처럼 먼저 읽을 한마디 */
+export function Say({ app, mood = 'happy', children }: Kids & { app?: AppId; mood?: Mood }) { return <div className="gg-say"><Mascot app={app} mood={mood} /><div className="gg-say-text">{children}</div></div>; }
+/** 학습 블록: 색 라벨 + 내용. 나란히 놓으면 색이 돌아가요 */
+export function Block({ title, end, color, children }: Kids & { title: ReactNode; end?: ReactNode; color?: Color }) { return <section className="gg-panel" data-color={color}><div className="gg-panel-head"><h2>{title}</h2>{end && <div>{end}</div>}</div>{children}</section>; }
 
 /** 수치 2~4개 한 줄 */
 export function Stats({ items }: { items: { label: string; value: ReactNode }[] }) {
@@ -59,7 +64,7 @@ export function Accordion({ items }: { items: { id: string; title: ReactNode; su
 }
 export function Code({ children }: { children: string }) { return <pre className="gg-code" tabIndex={0}><code>{children}</code></pre>; }
 /** 빈 화면: 무엇이 비었는지 + 다음에 할 일 */
-export function Empty({ icon = 'info', title, children, action }: Kids & { icon?: IconName; title: string; action?: ReactNode }) { return <div className="gg-empty"><Icon name={icon} /><b>{title}</b>{children && <p>{children}</p>}{action}</div>; }
+export function Empty({ icon = 'info', title, children, action }: Kids & { icon?: IconName; title: string; action?: ReactNode }) { return <div className="gg-empty"><div className="gg-empty-pic"><Mascot mood="think" /><Icon name={icon} /></div><b>{title}</b>{children && <p>{children}</p>}{action}</div>; }
 export function Skeleton({ height = 16 }: { height?: number }) { return <div className="gg-skel" style={{ height }} aria-hidden="true" />; }
 export function Spinner({ label }: { label: string }) { return <div className="gg-spinner" role="status" aria-label={label} />; }
 /** 해설 본문. 제목·문단·목록·굵게 의 간격을 맞춤 */
