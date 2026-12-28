@@ -155,7 +155,9 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 function vHome(){
   const t=T(),tv=teachView(),nl=V(L[nextIdx()]),sn=stepOfLesson(nl.no),all=done.length>=L.length,due=srsDue().length;
   const w=ALLW[Math.floor(Date.now()/864e5)%ALLW.length],inst=!standalone()&&!store.get('hideInstall',false)&&(deferredPrompt||isIOS);
-  return (tv?teacherHero():`<section class="gg-today">${U.ring({pct:done.length/L.length*100,size:'lg'})}<div class="gg-today-text"><h1>${all?tr('모든 레슨을 끝냈어요','すべてのレッスンが終わりました'):esc(nl.title)}</h1><p>${all?tr('복습 카드로 기억을 다져 보세요','復習カードで記憶を固めましょう'):`${stepName(sn)} ${esc(ST(sn).name)}, ${lessonName(nl.no)}`}</p></div>${btns(all?'':btn(done.length?tr('이어서 하기','つづきから'):tr('시작하기','はじめる'),{v:'primary',href:'#/l/'+nl.no}),btn(tr('복습하기','復習する'),{v:all?'primary':'',href:'#/review'}))}</section>`
+  return (tv?teacherHero():U.today({pct:done.length/L.length*100,art:mascotSVG(evoStage(done.length)),title:all?tr('모든 레슨을 끝냈어요','すべてのレッスンが終わりました'):esc(nl.title),note:all?tr('복습 카드로 기억을 다져 보세요','復習カードで記憶を固めましょう'):`${stepName(sn)} ${esc(ST(sn).name)}, ${lessonName(nl.no)}`,
+        btns:(all?'':btn(done.length?tr('이어서 하기','つづきから'):tr('시작하기','はじめる'),{v:'primary',href:'#/l/'+nl.no}))+btn(tr('복습하기','復習する'),{v:all?'primary':'',href:'#/review'})})
+      +sect('',evoCard())
       +sect('',stats([[tr('끝낸 레슨','終えたレッスン'),done.length],[tr('복습할 카드','復習カード'),due],[tr('연속 학습','連続学習'),tr(`${streak()}일`,`${streak()}日`)]])))
     +sect('',accountRow())
     +(applyCard()?sect('',applyCard()):'')+nextLessonCard()
@@ -166,6 +168,7 @@ function vHome(){
 }
 function bindHome(){
   bindApply();bindSay($('#app'));
+  const ev=$('#evoBtn');if(ev)ev.onclick=openDex;
   const ib=$('#instBtn');if(ib)ib.onclick=async()=>{deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;render(true)};
   const ix=$('#instX');if(ix)ix.onclick=()=>{store.set('hideInstall',true);render(true)};
 }
@@ -194,7 +197,7 @@ function pLearn(l){
       if((l.no===2||l.no===3)&&k===0)return `<b${kol(c)}>${esc(c)}</b>`;
       if(lf.includes(k))return `<span lang="ja">${esc(c)}</span>`;
       if(c!=='—'&&isKo(c)&&!/^［/.test(c)&&!/ㄱ ㅋ|ㄷ ㅌ|ㅂ ㅍ/.test(c)){const sv=(l.no===6||l.no===7)&&k===1?r[0]:c.replace(/［.*$/,'').replace(/（.*$/,'');return /[가-힣]/.test(sv)?`<button type="button" class="ko-say" lang="ko" data-say="${esc(sv)}">${esc(c)}</button>`:`<span lang="ko">${esc(c)}</span>`}
-      return esc(c)}))))+`<p class="gg-caption">${tr('한국어를 누르면 소리가 나요','韓国語を押すと音声が流れます')}</p>`}
+      return esc(c)})))+`<p class="gg-caption">${tr('한국어를 누르면 소리가 나요','韓国語を押すと音声が流れます')}</p>`)}
   if(l.sheet)h+=blk(t.test,`<div class="gg-stack ko-sheet" id="sheet">${l.sheet.map(s=>`<div class="gg-stack-s"><h3 class="gg-h3">${s.t}</h3><p class="gg-muted">${s.d}</p>${table(null,s.items.map((x,i)=>[i+1,`<span lang="ko">${esc(x[0])}</span>`,`<span class="ko-ans" lang="ja">${esc(x[1])}</span>`]))}</div>`).join('')}</div>`,btn(t.showA,{sm:true,id:'ansBtn'}));
   return h+pDialog(l)+points(l)+pDrill(l)+pTip(l)+pSpeak(l)+blk(t.hwT,bullets(l.homework.map(esc)));
 }
@@ -355,10 +358,10 @@ function lessonQuiz(no,items){
   const l=V(L.find(x=>x.no===no)),tv=teachView(),back=()=>{QL=null;tqPlay=false;const h=tv?`#/l/${no}/quiz`:`#/l/${no}/learn`;if(location.hash===h)render(true);else location.hash=h};
   return newQuiz(items||l.quiz.map((q,i)=>({...q,i})),{no,part:!!items,onExit:back,onRetry:(its,wrong)=>{QL=lessonQuiz(no,wrong?its:null)},
     onAnswer:(i,ok,it)=>{if(tv)return;if(!ok)srsAdd(`q:${no}:${it.i}`);markDay()},
-    onFinish:q=>{if(tv||q.part)return;const qb=store.get('qbest',{});qb[no]=Math.max(qb[no]||0,Math.round(q.end.filter(Boolean).length/q.items.length*100)/100);store.set('qbest',qb);srsAddWords(no);if(!done.includes(no)){done.push(no);store.set('done',done)}},
+    onFinish:q=>{if(tv||q.part)return;const qb=store.get('qbest',{});qb[no]=Math.max(qb[no]||0,Math.round(q.end.filter(Boolean).length/q.items.length*100)/100);store.set('qbest',qb);srsAddWords(no);if(!done.includes(no)){const was=evoStage(done.length);done.push(no);store.set('done',done);const now=evoStage(done.length);if(now>was)setTimeout(()=>showEvolution(now),900)}},
     after:()=>{const n=L.find(x=>x.no===no+1);return tv?'':sect('',list([n?row({href:'#/l/'+n.no,title:esc(V(n).title),sub:tr('다음 레슨','次のレッスン')}):row({href:'#/s/'+stepOfLesson(no),title:tr('레슨 목록으로','レッスン一覧へ')})]))}});
 }
-const goals=l=>blk(T().goal,bullets(l.goals.map(esc)));
+const goals=l=>U.say(`<h2 class="gg-h3">${T().goal}</h2>${bullets(l.goals.map(esc))}`,{art:mascotSVG(teachView()?8:evoStage(done.length))});
 const points=(l,ttl)=>blk(ttl||T().points,`<div class="gg-prose"><ul>${l.points.map(p=>`<li><strong>${esc(p[0])}</strong><br>${esc(p[1])}</li>`).join('')}</ul></div>`);
 function bindPrints(){$$('[data-docs]').forEach(b=>b.onclick=()=>{const no=+b.dataset.docs,s=U.sheet({title:lessonName(no)+' '+V(L.find(l=>l.no===no)).title,html:printCards(no)});s.el.querySelectorAll('a[href^="#/"]').forEach(a=>a.addEventListener('click',s.close))})}
 const WIDE={home:1,admin:1};

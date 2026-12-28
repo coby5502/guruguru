@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bar, Icon, Ring, cx, tr, type Kids } from './core';
+import { Bar, Icon, Mascot, Ring, cx, tr, ui, type Kids } from './core';
 import { Button, Buttons, IconButton } from './controls';
 import { ActionBar } from './layout';
 import { Accordion, Empty } from './display';
@@ -18,7 +18,7 @@ export function Answer({ n, state, multi, disabled, onClick, children }: Kids & 
 }
 /** 채점 결과와 해설 */
 export function Feedback({ ok, answer, children }: Kids & { ok: boolean; answer?: ReactNode }) {
-  return <div className={cx('gg-feedback', ok ? 'ok' : 'ng')} role="status"><b><Icon name={ok ? 'check' : 'x'} />{ok ? tr('맞았어요', '正解') : tr('틀렸어요', '不正解')}</b>{answer != null && <p><strong>{tr('정답', '正解')}</strong> {answer}</p>}{children}</div>;
+  return <div className={cx('gg-feedback', ok ? 'ok' : 'ng')} role="status"><b><Icon name={ok ? 'check' : 'x'} />{ok ? tr('맞았어요', '正解') : tr('틀렸어요', '不正解')}</b><Mascot mood={ok ? 'wow' : 'sad'} />{answer != null && <p><strong>{tr('정답', '正解')}</strong> {answer}</p>}{children}</div>;
 }
 export type QNavState = 'ans' | 'ok' | 'ng';
 /** 문항 번호 판 */
@@ -30,7 +30,7 @@ export const clock = (s: number) => { const p = (n: number) => String(n).padStar
 export function Timer({ seconds }: { seconds: number }) { return <span className={cx('gg-timer', seconds < 300 && 'low')} role="timer"><Icon name="clock" />{clock(seconds)}</span>; }
 /** 끝난 화면: 링 + 한마디 + 다음 행동 */
 export function Result({ pct, label, title, note, children }: Kids & { pct: number; label?: string; title: string; note?: ReactNode }) {
-  return <div className="gg-result"><Ring pct={pct} size="lg" label={label} /><h1>{title}</h1>{note && <p>{note}</p>}{children && <Buttons>{children}</Buttons>}</div>;
+  return <div className="gg-result"><Mascot mood={ui.moodOf(pct)} /><Ring pct={pct} size="lg" label={label} /><h1>{title}</h1>{note && <p>{note}</p>}{children && <Buttons>{children}</Buttons>}</div>;
 }
 /** 예문 한 줄: 원문 · 번역 · 듣기 · 보충 */
 export function Example({ src, tr: t, note, onSpeak }: { src: ReactNode; tr?: ReactNode; note?: ReactNode; onSpeak?: () => void }) {

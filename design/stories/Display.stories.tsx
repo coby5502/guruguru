@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Accordion, Avatar, Badge, Bar, Button, Buttons, Callout, Card, Code, Course, Dot, Empty, Grid, KeyValue, List, Mark, Prose, Ring, Row, Skeleton, Spinner, Stack, Stats, StepNo, Table, Today } from '../src';
+import { Accordion, Avatar, Badge, Bar, Block, Button, Buttons, Callout, Card, Code, Course, Dot, Empty, Grid, KeyValue, List, Mark, Mascot, Prose, Ring, Row, Say, Skeleton, Spinner, Stack, Stats, StepNo, Table, Today, type AppId, type Mood } from '../src';
 
 const meta: Meta = { title: '정보/정보 표시' };
 export default meta;
@@ -10,6 +10,15 @@ export const RingStory: StoryObj<typeof Ring> = { name: 'Ring', args: { pct: 42,
 export const RingStates: S = { name: 'Ring 상태', render: () => <Buttons><Ring pct={0} /><Ring pct={42} /><Ring pct={100} /><Ring pct={60} label="N3" /><Ring pct={100} icon="check" /><Ring pct={30} size="sm" /><Ring pct={30} color="sky" label="S3" /></Buttons> };
 export const BarStory: S = { name: 'Bar', render: () => <Stack>{[0, 35, 100].map((p) => <Bar key={p} pct={p} label="진행" />)}</Stack> };
 export const MarkStory: S = { name: 'Mark', render: () => <Buttons><Mark>가</Mark><Mark>N3</Mark><Mark size="lg">漢</Mark><Mark size="lg">DB</Mark><Mark soft>文</Mark><Mark soft size="lg" color="mint">SQL</Mark></Buttons> };
+/** 앱마다 캐릭터가 하나. 표정 넷은 점수와 상황에 맞춰 써요. 꾸밈이라 화면 읽기에서는 건너뜁니다 */
+export const MascotStory: StoryObj<typeof Mascot> = { name: 'Mascot', args: { app: 'korean', mood: 'happy', size: 'lg' }, argTypes: { app: { control: 'select', options: ['hub', 'korean', 'japanese', 'jlpt', 'kanji', 'oracle', 'aws'] }, mood: { control: 'inline-radio', options: ['happy', 'wow', 'sad', 'think'] }, size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] } }, render: (a) => <Mascot {...a} /> };
+const CAST: [AppId, string][] = [['korean', '구루구루'], ['japanese', '주먹밥'], ['jlpt', '다루마'], ['kanji', '붓'], ['oracle', '데이터 통'], ['aws', '구름']];
+const MOODS: [Mood, string][] = [['happy', '평소'], ['wow', '맞음·완료'], ['sad', '틀림'], ['think', '비어 있음·생각']];
+export const MascotCast: S = { name: 'Mascot 친구들과 표정', render: () => <Grid>{CAST.map(([app, name]) => <div key={app} data-app={app}><Card tone="tint"><Stack gap="s"><b>{name}</b><div className="sb-cast">{MOODS.map(([m, t]) => <div key={m}><Mascot app={app} mood={m} /><small>{t}</small></div>)}</div></Stack></Card></div>)}</Grid> };
+/** 레슨 첫머리의 요점과 목표. 한 화면에 하나 */
+export const SayStory: S = { name: 'Say', render: () => <Stack gap="l"><Say><p>て형에 いる를 붙이면 <strong>지금 하는 중</strong>이에요.</p></Say><Say app="oracle" mood="think"><p>부서가 없는 사원도 나오게 하려면 어떤 조인을 쓸까요?</p></Say></Stack> };
+/** 이론을 덩어리로 나눠 보여 줄 때. 나란히 놓으면 라벨 색이 돌아가고, color 로 고정할 수도 있어요 */
+export const BlockStory: S = { name: 'Block', render: () => <Stack gap="l"><Block title="기본 문장"><Table head={['한국어', '뜻']} rows={[['책상 위에 책이 있어요.', '机の上に本があります。'], ['방 안에 고양이가 없어요.', '部屋の中に猫はいません。']]} /></Block><Block title="헷갈리는 점" end={<Button size="sm">모두 보기</Button>}><Prose><ul><li>명사와 위치를 그대로 나란히 써요.</li><li>장소에는 에를 붙여요.</li></ul></Prose></Block><Block title="색 고정" color="mint"><p>color="mint"</p></Block></Stack> };
 /** 모든 앱 홈의 첫머리. 제목은 다음에 할 일, 버튼은 그 일 */
 export const TodayStory: S = { name: 'Today', render: () => <Stack gap="l"><Today pct={38} title="받침을 이어서 배워요" note="스텝 1의 9번째 레슨"><Button variant="primary">이어서 하기</Button><Button>복습 12</Button></Today><Today pct={0} title="첫 레슨을 시작해요" /></Stack> };
 export const CardStory: S = { name: 'Card', render: () => <Grid><Card>기본</Card><Card tone="tint">강조 바탕</Card><Card tone="sunken">가라앉은 면</Card><Card href="#x">링크 카드</Card><Card onClick={() => {}}>누르는 카드</Card><Card flush><Table rows={[['여백', '없음']]} /></Card></Grid> };

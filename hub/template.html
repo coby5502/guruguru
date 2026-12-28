@@ -7,20 +7,27 @@
 <meta name="description" content="ひとつのアカウントで、韓国語、日本語、漢字、JLPT、データベース、クラウドを学べる学習アプリ集。">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#ffffff">
-<meta name="application-name" content="ぐるぐる">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ぐるぐる">
 <meta property="og:title" content="ぐるぐる guruguru">
 <meta property="og:description" content="ひとつのアカウントで、いろんな学びを。">
 <meta property="og:image" content="/icons/icon-512.png">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/shared/gg.css">
+<style>
+/* 허브에만 있는 모양: 첫 방문 인사(캐릭터 여섯) · 앱 카드 */
+.hub-hello{display:grid;justify-items:center;gap:var(--gg-2);padding:var(--gg-6) var(--gg-4);border:var(--gg-bd);border-radius:var(--gg-r-xl);background:radial-gradient(rgba(255,255,255,.5) 3px,transparent 3.4px) 0 0/26px 26px,var(--gg-pop);box-shadow:var(--gg-stick-l);color:var(--gg-on-pop);text-align:center}
+.hub-hello h1{font-size:var(--gg-t-3xl)}
+.hub-crew{display:flex;justify-content:center;width:100%}
+.hub-crew .gg-mascot{flex:0 1 104px;width:auto;min-width:0;height:auto;aspect-ratio:1;margin-inline:-4px}
+.hub-crew .gg-mascot:nth-child(even) .gg-bob{animation-delay:-1.3s}
+.hub-app>.gg-mascot{width:84px;height:84px}
+.hub-app .gg-bar{margin-top:var(--gg-2)}
+.hub-app .gg-badge{margin-top:var(--gg-2)}
+.hub-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--gg-4) var(--gg-2); margin-top: var(--gg-4); }
+.hub-icons > * { display: grid; justify-items: center; align-content: start; gap: var(--gg-2); padding: var(--gg-2) 0; border-radius: var(--gg-r-m); font: 400 var(--gg-t-sm)/1.35 var(--gg-d); color: var(--gg-ink); text-align: center; }
+.hub-icons img { border-radius: 17px; box-shadow: 0 0 0 2px var(--gg-edge), 4px 4px 0 1px var(--gg-shade); transition: transform var(--gg-fast); }
+.hub-icons > :hover img { transform: translate(-1px, -2px) rotate(-3deg); }
+</style>
 <script>/* 예전 한국어 앱 주소(guruguru.app/#/…) → 그 앱으로. 화면을 그리기 전에 바로 이동 */
 if(/^#\/./.test(location.hash))location.replace(/*__LEGACY__*/'/korean/'+location.hash);</script>
 <script src="/shared/ui.js"></script>

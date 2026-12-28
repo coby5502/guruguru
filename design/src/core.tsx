@@ -5,6 +5,9 @@ import '../../shared/ui.js';
 type UI = {
   icons: Record<string, string>;
   fillable: Record<string, 1>;
+  mascotArt(app: string, mood?: Mood): string;
+  appId(): string;
+  moodOf(pct: number): Mood;
   toast(msg: string): void;
   toggleTheme(): void;
   isDark(): boolean;
@@ -20,6 +23,8 @@ export const ICONS = [
 ] as const;
 export type IconName = (typeof ICONS)[number];
 export type Color = 'pink' | 'red' | 'orange' | 'yellow' | 'mint' | 'sky' | 'purple';
+export type Mood = 'happy' | 'wow' | 'sad' | 'think';
+export type AppId = 'hub' | 'korean' | 'japanese' | 'jlpt' | 'kanji' | 'oracle' | 'aws';
 export type Lang = 'ko' | 'ja';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ') || undefined;
@@ -31,7 +36,7 @@ const pctOf = (p: number) => Math.max(0, Math.min(100, Math.round(p || 0)));
 /** 24×24 선 아이콘. 뜻은 옆의 글자나 버튼의 label 이 전하므로 항상 aria-hidden */
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
       className={cx(ui.fillable[name] && 'gg-fillable', className)} dangerouslySetInnerHTML={{ __html: ui.icons[name] }} />
   );
 }
@@ -49,6 +54,11 @@ export function Ring({ pct, size = 'md', label, icon, color, aria }: { pct: numb
       <span>{icon ? <Icon name={icon} /> : (label ?? `${p}%`)}</span>
     </span>
   );
+}
+
+/** 앱 캐릭터. app 을 안 주면 지금 앱(html data-app). 뜻은 옆의 글자가 전하므로 aria-hidden */
+export function Mascot({ app, mood = 'happy', size = 'md' }: { app?: AppId; mood?: Mood; size?: 'sm' | 'md' | 'lg' }) {
+  return <svg viewBox="0 0 120 120" aria-hidden="true" className={cx('gg-mascot', size !== 'md' && `gg-${size}`)} dangerouslySetInnerHTML={{ __html: ui.mascotArt(app ?? ui.appId(), mood) }} />;
 }
 
 /** 가로 진도 */

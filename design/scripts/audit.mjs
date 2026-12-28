@@ -31,7 +31,8 @@ const inspect = async () => {
   for (const e of document.querySelectorAll('a[href],button,select,input:not([type=radio]):not([type=checkbox]),summary')) {
     const b = e.getBoundingClientRect();
     if (!b.width || !e.checkVisibility({ visibilityProperty: true }) || e.closest('p,.gg-prose,[aria-hidden=true],.sb-errordisplay')) continue;
-    if (b.height < 43.5 || b.width < 43.5) small.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ').slice(0, 2).join('.')} ${Math.round(b.width)}×${Math.round(b.height)}`);
+    const min = matchMedia('(pointer: coarse)').matches || !e.matches('[data-dense]') ? 43.5 : 24;   // data-dense: 마우스로만 쓰는 넓은 화면의 촘촘한 목록 (WCAG 2.5.8 의 24px)
+    if (b.height < min || b.width < min) small.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ').slice(0, 2).join('.')} ${Math.round(b.width)}×${Math.round(b.height)}`);
   }
   return {
     v: res.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')} ${x.id === 'color-contrast' ? x.nodes[0].any[0]?.message.match(/contrast of [\d.]+ \(.*?\)/)?.[0] ?? '' : ''}`),

@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
-import { Button, Buttons, Callout, Card, Checkbox, Example, IconButton, List, Main, PageHead, Prose, Quiz, Row, Section, Stack, Switch, Table, Tabs } from '@gg';
+import { useEffect, useMemo, useState } from 'react';
+import { Block, Button, Buttons, Callout, Card, Checkbox, Example, IconButton, List, Main, PageHead, Prose, Quiz, Row, Say, Section, Stack, Switch, Table, Tabs } from '@gg';
 import { lessonMap, quizItems } from '../data';
 import { useStore } from '../lib/store';
 import { Jp, Rich, canSpeak, speak } from '../lib/text';
@@ -32,8 +32,9 @@ export function LessonPage({ id }: { id: string }) {
       <Stack gap="l">
         <Tabs<Tab> sticky label="레슨" value={tab} onChange={open} items={[{ id: 'theory', label: '이론' }, { id: 'examples', label: '예문', count: lesson.examples.length }, { id: 'quiz', label: '퀴즈', count: lesson.quiz.length }]} />
         {tab === 'theory' ? <>
-          <Prose><p><Rich text={lesson.summary} /></p><Theory blocks={lesson.theory} /></Prose>
-          {lesson.forms?.map((f, i) => <Stack key={i} gap="s"><h2 className="gg-h3">{f.title ?? '접속과 활용'}</h2><Table rowHead rows={f.rows.map((r) => [<Rich text={r.label} />, <><Jp text={r.value} />{r.note && <><br /><span className="gg-muted">{r.note}</span></>}</>])} /></Stack>)}
+          <Say><p><Rich text={lesson.summary} /></p></Say>
+          <Theory blocks={lesson.theory} />
+          {lesson.forms?.map((f, i) => <Block key={i} title={f.title ?? '접속과 활용'}><Table rowHead rows={f.rows.map((r) => [<Rich text={r.label} />, <><Jp text={r.value} />{r.note && <><br /><span className="gg-muted">{r.note}</span></>}</>])} /></Block>)}
           {!!lesson.points?.length && <Callout tone="warn" title="주의할 점"><Prose><ul>{lesson.points.map((p, i) => <li key={i}><Rich text={p} /></li>)}</ul></Prose></Callout>}
           <Button variant="primary" block onClick={() => open('examples')}>예문 보기</Button>
         </> : <>
@@ -58,5 +59,5 @@ export function LessonPage({ id }: { id: string }) {
 
 /** 이론: 도입 문단 + (소제목, 불릿) 블록 */
 function Theory({ blocks }: { blocks: TheoryBlock[] }) {
-  return <>{blocks.map((b, i) => typeof b === 'string' ? <p key={i}><Rich text={b} /></p> : <Fragment key={i}><h3><Rich text={b.h} /></h3><ul>{b.items.map((it, j) => <li key={j}><Rich text={it} /></li>)}</ul></Fragment>)}</>;
+  return <>{blocks.map((b, i) => typeof b === 'string' ? <Card key={i}><Prose><p><Rich text={b} /></p></Prose></Card> : <Block key={i} title={<Rich text={b.h} />}><Prose><ul>{b.items.map((it, j) => <li key={j}><Rich text={it} /></li>)}</ul></Prose></Block>)}</>;
 }
