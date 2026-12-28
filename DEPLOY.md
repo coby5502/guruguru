@@ -55,6 +55,14 @@ cd apps/japanese && npm run dev                 # 앱 하나만 개발 서버로
 - React + Vite. 부품은 `design/src`(`@gg`)에서 가져와요. 큰 데이터는 `public/` 의 JSON 이라 필요한 만큼만 받아요.
 - JLPT 청해 음원이 약 383MB 예요. 저장소, 빌드, 첫 배포 시간이 그만큼 늘어요.
 
+### BJT (`apps/bjt`)
+
+- 단어, 표현, 한자는 `public/data` 에 있어요. 교재 문제·음원·그림은 `private/` 에 생기고 git 에서 제외돼요. `node scripts/convert.mjs <bjt-web 폴더>` 로 둘 다 만들어요.
+- **교재 자료는 시판 교재를 옮긴 개인 학습용이에요. 이 저장소에 커밋하지 마세요.** 원본은 비공개 저장소 `bjt-web` 에 있어요.
+- 배포 때 Repository secret `BJT_SOURCE_KEY`(bjt-web 의 읽기 전용 배포 키)가 있으면 자료를 받아 API 코드 옆 `library/bjt/` 로 올려요. 없으면 시험 화면에 자료가 없다고 나와요.
+- 자료는 `ADMIN_EMAILS` 계정으로 로그인했을 때만 `/api/library/bjt/…` 로 열려요. `dist/` 에 들어가면 `npm run check` 가 막아요. Nginx 설정은 바꿀 것이 없어요.
+- 로컬에서 볼 때: `node scripts/serve.mjs 5173 --mock=in`(허용된 계정), `--mock=guest`(다른 계정), `--mock=out`(로그인 전)
+
 ## 서버
 
 - 사이트: cobyserver `~/sites/guruguru`(prod), `~/sites/guruguru-dev`(dev) → NPM → `cobyhub-web-gateway` :8083 / :8084

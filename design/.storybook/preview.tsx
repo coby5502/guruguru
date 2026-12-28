@@ -3,7 +3,7 @@ import '../../shared/gg.css';
 import '../../shared/ui.js';
 import './docs.css';
 
-const APPS = ['hub', 'korean', 'japanese', 'jlpt', 'kanji', 'oracle', 'aws'];
+const APPS = ['hub', 'korean', 'japanese', 'jlpt', 'bjt', 'kanji', 'oracle', 'aws'];
 const env: Decorator = (Story, { globals, parameters }) => {
   const r = document.documentElement;
   r.dataset.app = globals.app; r.dataset.theme = globals.theme; r.lang = globals.lang;

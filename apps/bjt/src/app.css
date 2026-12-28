@@ -1,0 +1,8 @@
+/* BJT 앱에만 있는 모양. 값은 공통 토큰만 */
+/* 문제 위의 듣기·사진·자료와 문제 사이 */
+.bjt-context { margin-bottom: var(--gg-5); }
+/* 교재 사진: 흑백 스캔이라 어두운 화면에서도 흰 바탕 그대로 */
+.bjt-photo { display: block; width: auto; max-width: 100%; max-height: 60vh; margin: 0 auto; border: var(--gg-bd); border-radius: var(--gg-r-s); background: #fff; }
+/* 결과 화면의 부문별 점수 (문단 안이라 span 으로) */
+.bjt-score { display: grid; grid-template-columns: auto auto; gap: var(--gg-1) var(--gg-6); justify-content: center; text-align: left; font-variant-numeric: tabular-nums; }
+.bjt-score > b { color: var(--gg-ink); text-align: right; }

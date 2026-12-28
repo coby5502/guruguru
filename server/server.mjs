@@ -6,6 +6,7 @@
 //   ADMIN_EMAILS      관리자 이메일 (쉼표 구분) — 선생님 승인 권한
 //   ORIGINS           허용 Origin (쉼표 구분, 예: https://guruguru.app)
 //   SITE_DIR          사이트 폴더(읽기 전용 마운트) — 교사용 지도안 PDF 를 선생님에게만 내보냄
+//   LIBRARY_DIR       관리자(ADMIN_EMAILS)만 보는 개인 자료 폴더 — 기본은 서버 코드 옆 library/
 //   ※ config.json(서버 코드 옆, CI 가 GitHub Environment 변수로 생성)이 있으면 그 값을 우선 사용
 //   PORT=8787  DB_PATH=/data/guruguru.db  COOKIE_SECURE=1  TRUST_PROXY=1
 import http from 'node:http';
@@ -26,6 +27,7 @@ const CFG = {
   secure: env('COOKIE_SECURE', '1') !== '0',
   trustProxy: env('TRUST_PROXY', '1') !== '0',
   site: env('SITE_DIR', '/site'),
+  library: env('LIBRARY_DIR') || path.join(import.meta.dirname, 'library'),
   cookie: 'gg_sid',
   sessionDays: 180,
 };
@@ -581,6 +583,25 @@ async function handle(req, res) {
   }
 
   if (p.startsWith('/api/') && !me && !p.startsWith('/api/admin/')) return send(res, 401, { error: 'login' });
+
+  // 개인 학습 자료(교재 문제·음원·그림): 사이트 폴더에는 없고, ADMIN_EMAILS 계정에만 내보냄. 음원은 부분 요청(Range)이 필요함
+  const lib = /^\/api\/library\/((?:[a-z0-9][A-Za-z0-9_-]*\/){1,3}[A-Za-z0-9][A-Za-z0-9_-]*\.(json|mp3|png))$/.exec(p);
+  if (lib) {
+    if (m !== 'GET' && m !== 'HEAD') return send(res, 405, { error: 'method' });
+    if (!isSuper(me)) return send(res, 403, { error: 'owner only' });
+    const f = path.join(CFG.library, lib[1]);
+    let st; try { st = fs.statSync(f); } catch { return send(res, 404, { error: 'not found' }); }
+    const head = { 'Content-Type': { json: 'application/json', mp3: 'audio/mpeg', png: 'image/png' }[lib[2]], 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+    const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (rg && (rg[1] || rg[2])) {
+      const a = rg[1] ? +rg[1] : Math.max(0, st.size - +rg[2]), b = rg[1] && rg[2] ? Math.min(+rg[2], st.size - 1) : st.size - 1;
+      if (a > b) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 });
+      return m === 'HEAD' ? res.end() : fs.createReadStream(f, { start: a, end: b }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'Content-Length': st.size });
+    return m === 'HEAD' ? res.end() : fs.createReadStream(f).pipe(res);
+  }
 
   // 프로필 사진: 브라우저에서 줄인 jpg/png/webp 를 그대로 올림
   if (p === '/api/me/avatar') {

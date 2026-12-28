@@ -24,7 +24,7 @@ export const ICONS = [
 export type IconName = (typeof ICONS)[number];
 export type Color = 'pink' | 'red' | 'orange' | 'yellow' | 'mint' | 'sky' | 'purple';
 export type Mood = 'happy' | 'wow' | 'sad' | 'think';
-export type AppId = 'hub' | 'korean' | 'japanese' | 'jlpt' | 'kanji' | 'oracle' | 'aws';
+export type AppId = 'hub' | 'korean' | 'japanese' | 'jlpt' | 'bjt' | 'kanji' | 'oracle' | 'aws';
 export type Lang = 'ko' | 'ja';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ') || undefined;

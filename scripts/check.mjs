@@ -47,6 +47,14 @@ for (const f of ['index.html', 'privacy.html', 'terms.html', ...apps.map(a => `$
   for (const [, u] of fs.readFileSync(path.join(dist, f), 'utf8').matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="(\/[^"?#]+\.\w+)/g)) if (!fs.existsSync(path.join(dist, u))) errs.push(`${f}: ${u} 가 없음`);
 }
 
+// 개인 자료(apps/<id>/private)는 사이트 폴더에 들어가면 안 됨: 누구나 열 수 있게 됩니다
+for (const a of apps) {
+  const priv = path.join(a.dir, 'private');
+  if (!fs.existsSync(priv)) continue;
+  const names = new Set(fs.readdirSync(priv, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => f.name));
+  for (const f of fs.readdirSync(path.join(dist, a.id), { recursive: true })) if (names.has(path.basename(f))) errs.push(`${a.id}: 개인 자료 ${f} 가 dist 에 들어 있음`);
+}
+
 for (const a of apps) {
   must(`${a.id}/index.html`);
   const html = fs.existsSync(path.join(dist, a.id, 'index.html')) ? fs.readFileSync(path.join(dist, a.id, 'index.html'), 'utf8') : '';

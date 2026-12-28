@@ -11,6 +11,7 @@
 | `/korean/` | かんこくご教室: 일본어 화자를 위한 한국어 | `apps/korean/` | 어학 |
 | `/japanese/` | ぶんぽうMASTER: 한국어 화자를 위한 일본어 문법 | `apps/japanese/` | 어학 |
 | `/jlpt/` | JLPT 준비: N3~N1 기출, 청해, 단어·문법·한자, 사전 | `apps/jlpt/` | 어학 |
+| `/bjt/` | BJT 준비: 비즈니스 단어·표현·경어, 교재 문제(허용된 계정만) | `apps/bjt/` | 어학 |
 | `/kanji/` | 한자: 한자검정과 JLPT 한자 쓰기, 간격 반복 복습 | `apps/kanji/` | 어학 |
 | `/oracle/` | Oracle 계단: SQL부터 OCA·OCP·OCM까지 | `apps/oracle/` | 개발 |
 | `/aws/` | AWS 자격증: 12개 시험 문제 풀이와 모의시험 | `apps/aws/` | 개발 |
