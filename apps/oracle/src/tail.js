@@ -8,14 +8,17 @@
     { id: 'play', href: '#play', label: '연습장', icon: 'terminal' }
   ];
   var keyHandler = null;
-  /** 화면 하나 그리기. read: 720 단, act: 하단 동작 바가 있는 집중 화면 */
+  /** 화면 하나 그리기. read: 720 단, act: 하단 동작 바가 있는 집중 화면, left·right: 넓은 화면의 양쪽 패널(HTML) */
   function screen(nav, html, o) {
     o = o || {};
     var items = NAV.map(function (n) { return { href: n.href, label: n.label, icon: n.icon, on: n.id === nav }; });
     $('#top').innerHTML = U.topbar({ name: 'Oracle 계단', glyph: 'DB', home: '#home', nav: items, streak: streak() });
     $('#tabs').innerHTML = U.tabbar(items);
     document.body.classList.toggle('gg-focus', !!o.act);
-    app.className = 'gg-main' + (o.read === false ? '' : ' gg-read');
+    var rails = o.left || o.right;
+    if (rails) html = '<div class="ox-tri">' + (o.left ? '<aside class="ox-rail ox-left" aria-label="' + (o.leftName || '바로 가기') + '">' + o.left + '</aside>' : '') + '<div class="ox-mid">' + html + '</div>' + (o.right ? '<aside class="ox-rail ox-right" aria-label="' + (o.rightName || '참고 자료') + '">' + o.right + '</aside>' : '') + '</div>';
+    app.className = 'gg-main' + (o.read === false || rails ? '' : ' gg-read');
+    curEd = null;
     app.innerHTML = html + (o.act ? '<div style="height:32px"></div><div class="gg-actionbar"><div class="gg-actionbar-in" id="act"></div></div>' : '');
     keyHandler = null;
   }
@@ -53,7 +56,7 @@
   var answer = function (html, n, st, multi, off) { return '<button type="button" class="gg-answer' + (multi ? ' gg-multi' : '') + (st ? ' ' + st : '') + '" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + (st === 'sel' || st === 'ok' || st === 'ng') + '" data-i="' + n + '"' + (off ? ' disabled' : '') + '><span class="gg-key">' + (st === 'ok' ? ic('check') : st === 'ng' ? ic('x') : n + 1) + '</span><span>' + html + '</span></button>'; };
   var answers = function (o, multi, state, off) { return '<div class="gg-answers" role="' + (multi ? 'group' : 'radiogroup') + '" aria-label="보기">' + o.map(function (x, i) { return answer(x, i, state(i), multi, off); }).join('') + '</div>'; };
   var question = function (html, multi, src) { return '<div class="gg-question">' + (src ? '<small>' + src + '</small>' : '') + html + (multi ? '<small style="margin-top:8px">' + multi + '개를 고르세요</small>' : '') + '</div>'; };
-  function feedback(ok, html, title) { return '<div class="gg-feedback ' + (ok ? 'ok' : 'ng') + '" role="status"><b>' + ic(ok ? 'check' : 'x') + (title || (ok ? '맞았어요' : '틀렸어요')) + '</b>' + (html || '') + '</div>'; }
+  function feedback(ok, html, title) { return '<div class="gg-feedback ' + (ok ? 'ok' : 'ng') + '" role="status"><b>' + ic(ok ? 'check' : 'x') + (title || (ok ? '맞았어요' : '틀렸어요')) + '</b>' + U.mascot({ mood: ok ? 'wow' : 'sad' }) + (html || '') + '</div>'; }
   var info = function (title, html) { return '<div class="gg-feedback" role="status"><b>' + title + '</b>' + html + '</div>'; };
   var list = function (a) { return '<div class="gg-list">' + a.join('') + '</div>'; };
   function toggleMulti(sel, i, multi) { if (!multi) return [i]; var p = sel.indexOf(i); return p >= 0 ? sel.filter(function (x) { return x !== i; }) : sel.concat(i); }
@@ -78,8 +81,8 @@
     var cont = S.last && LESSON[S.last] && !lessonProgress(LESSON[S.last]).done ? LESSON[S.last] : nextLesson();
     var n = doneIn(COURSE), all = n === COURSE.length, cp = lessonProgress(cont);
     screen('home',
-      '<section class="gg-today">' + U.ring({ pct: n / COURSE.length * 100, size: 'lg' }) + '<div class="gg-today-text"><h1>' + (all ? '모든 레슨을 끝냈어요' : esc(plain(cont.title))) + '</h1><p>' + (all ? '모의고사로 실력을 확인해 보세요' : esc(LV[cont.lv].name + ', ' + plain(cont.sub))) + '</p></div><div class="gg-btns">' +
-      (all ? '' : btn(cp.n ? '이어서 하기' : S.xp ? '다음 레슨' : '시작하기', { href: '#learn-' + cont.id, kind: 'primary' })) + btn('모의고사 풀기', { href: '#exam', kind: all ? 'primary' : '' }) + '</div></section>' +
+      U.today({ pct: n / COURSE.length * 100, title: all ? '모든 레슨을 끝냈어요' : esc(plain(cont.title)), note: all ? '모의고사로 실력을 확인해 보세요' : esc(LV[cont.lv].name + ', ' + plain(cont.sub)),
+        btns: (all ? '' : btn(cp.n ? '이어서 하기' : S.xp ? '다음 레슨' : '시작하기', { href: '#learn-' + cont.id, kind: 'primary' })) + btn('모의고사 풀기', { href: '#exam', kind: all ? 'primary' : '' }) }) +
       section('', stats([['끝낸 레슨', n], ['경험치', S.xp], ['연속 학습', streak() + '일']])) +
       section('', '<div id="ggAcct" hidden></div>') +
       section('자격증 계단', '<div class="gg-grid gg-grid-3">' + LEVELS.map(levelCard).join('') + '</div>', '입문부터 OCM까지') +
@@ -98,20 +101,52 @@
   /* ---------- 레슨 목록 ---------- */
   function renderMap() {
     screen('map', U.pagehead({ title: '레슨', sub: COURSE.length + '개 중 ' + doneIn(COURSE) + '개 완료' }) +
-      LEVELS.map(function (l) { return section(esc(l.name), lessonRows(lessonsOf(l.id)), esc(l.badge)); }).join(''));
+      LEVELS.map(function (l) { return '<div class="ox-lv" id="lv-' + l.id + '">' + section(esc(l.name), lessonRows(lessonsOf(l.id)), esc(l.badge)) + '</div>'; }).join(''), { left: levelRail(null, true), leftName: '단계 바로 가기', right: recordRail(), rightName: '내 기록' });
+    $$('[data-jump]').forEach(function (b) { b.onclick = function () { $('#lv-' + b.getAttribute('data-jump')).scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  }
+  /* ---------- 양쪽 패널 (넓은 화면) ---------- */
+  function box(icon, title, body) { return '<section class="ox-box"><h2>' + ic(icon) + title + '</h2>' + body + '</section>'; }
+  function levelRail(cur, jump) {
+    return box('flag', '단계', '<div class="ox-nav">' + LEVELS.map(function (l) {
+      var ls = lessonsOf(l.id), n = doneIn(ls), a = jump ? '<button type="button" data-jump="' + l.id + '"' : '<a href="#map-' + l.id + '"';
+      return a + (l === cur ? ' aria-current="page"' : '') + '><span class="gg-no' + (n === ls.length ? ' done' : n ? ' on' : '') + '">' + (n === ls.length ? ic('check') : n) + '</span><span><b>' + esc(l.name) + '</b><small>' + ls.length + '개 중 ' + n + '개 완료</small></span>' + (jump ? '</button>' : '</a>');
+    }).join('') + '</div>');
+  }
+  function recordRail() {
+    var nx = nextLesson(), best = SETS.filter(function (m) { return bestOf(m.id) != null; }).sort(function (a, b) { return bestOf(b.id) - bestOf(a.id); })[0];
+    return box('play', '다음 차례', '<p><b>' + esc(plain(nx.title)) + '</b></p><p class="gg-small gg-muted">' + esc(plain(nx.sub)) + '</p>' + btn('열기', { href: '#learn-' + nx.id, kind: 'primary', sm: true, block: true })) +
+      box('chart', '내 기록', '<dl class="gg-kv"><div><dt>끝낸 레슨</dt><dd>' + doneIn(COURSE) + ' / ' + COURSE.length + '</dd></div><div><dt>경험치</dt><dd>' + S.xp + '</dd></div><div><dt>칭호</dt><dd>' + rank(S.xp) + '</dd></div><div><dt>연속 학습</dt><dd>' + streak() + '일</dd></div></dl>') +
+      box('quiz', '실력 점검', '<p class="gg-small gg-muted">' + (best ? '최고 점수는 ' + esc(best.title) + ' ' + bestOf(best.id) + '%예요.' : '아직 모의고사를 안 풀었어요.') + '</p>' + btn('모의고사', { href: '#exam', sm: true, block: true }));
+  }
+  /** 테이블 구조. 편집기가 있는 화면에서는 이름을 누르면 커서 자리에 들어감 */
+  function schemaRail(ins) { return '<div data-schrail="' + (ins ? 1 : '') + '">' + schemaBox(ins) + '</div>'; }
+  function schemaBox(ins) {
+    var name = function (n, k) { return ins ? '<button type="button" class="' + k + '" data-dense data-ins="' + esc(n) + '" title="편집기에 넣기">' + esc(n) + '</button>' : '<span class="' + k + '">' + esc(n) + '</span>'; };
+    return box('table', '테이블 구조', schemaTabs() + '<p class="gg-small gg-muted">' + (ins ? '이름을 누르면 편집기에 들어가요.' : schemaTab === 'main' ? '사원 14명, 부서 4개예요.' : '실습용으로 흉내 낸 뷰예요.') + '</p>' +
+      SCHEMA_INFO[schemaTab].map(function (t, i) {
+        return '<details class="ox-t"' + (schemaTab === 'main' || i < 2 ? ' open' : '') + '><summary><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></summary><ul>' + t.cols.map(function (c) {
+          var k = c[2] || ''; return '<li>' + name(c[0], 'ox-col') + (k ? '<span class="gg-badge' + (k === 'PK' ? ' gg-warn' : ' gg-accent') + '" title="' + (k === 'PK' ? '기본 키' : '외래 키') + '">' + esc(k) + '</span>' : '') + '<small>' + esc(c[1] || '') + '</small></li>'; }).join('') + '</ul></details>';
+      }).join(''));
+  }
+  function termRail(l) {
+    var keys = {};
+    l.steps.forEach(function (s) { if (s.t === 'terms') s.k.forEach(function (k) { keys[k] = 1; }); (JSON.stringify(s).match(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g) || []).forEach(function (m) { var x = m.slice(2, -2).split('|'); keys[x[1] || x[0]] = 1; }); });
+    var ks = Object.keys(keys).filter(function (k) { return GLOSS[k]; });
+    return ks.length ? box('book', '이 레슨의 용어', '<div class="ox-terms">' + ks.map(function (k) { return '<span class="ox-term" tabindex="0" role="button" data-t="' + esc(k) + '">' + esc(GLOSS[k][0]) + '</span>'; }).join('') + '</div>') : '';
   }
   function renderLevel(l) {
     var ls = lessonsOf(l.id), n = doneIn(ls), next = nextLesson(l.id), pct = levelProgress(l.id) * 100;
     screen('map', U.pagehead({ back: '#home', title: l.name, sub: ls.length + '개 중 ' + n + '개 완료', end: U.ring({ pct: pct, label: SHORT[l.id], aria: Math.round(pct) + '%' }) }) +
       '<p class="gg-muted">' + esc(l.desc) + '</p>' +
       section('', '<div class="gg-btns">' + (n < ls.length ? btn(pct ? '이어서 하기' : '첫 레슨 시작', { href: '#learn-' + next.id, kind: 'primary' }) : '') + btn('모의고사', { href: '#exam', kind: n < ls.length ? '' : 'primary' }) + '</div>') +
-      section('레슨', lessonRows(ls), ls.length));
+      section('레슨', lessonRows(ls), ls.length), { left: levelRail(l), leftName: '단계', right: recordRail(), rightName: '내 기록' });
   }
 
   /* ---------- 레슨 ---------- */
   var schemaTab = 'main';
+  function schemaTabs() { return '<div class="gg-tabs" role="tablist" aria-label="테이블 종류">' + [['main', '예제 테이블'], ['dict', '딕셔너리 뷰']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (schemaTab === t[0]) + '" data-sch="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
   function schemaHTML() {
-    return '<div class="gg-stack"><div class="gg-tabs" role="tablist" aria-label="테이블 종류">' + [['main', '예제 테이블'], ['dict', '딕셔너리 뷰']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (schemaTab === t[0]) + '" data-sch="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    return '<div class="gg-stack">' + schemaTabs() +
       '<p class="gg-small gg-muted">' + (schemaTab === 'main' ? 'Oracle 교재의 전통 예제(SCOTT)예요. 사원 14명, 부서 4개, 급여 등급 5단계.' : 'DBA 실습용으로 흉내 낸 V$, DBA_ 뷰예요. 일부 열만 있고, GROUP#은 group_no로 바꿨어요.') + '</p>' +
       '<div class="gg-acc">' + SCHEMA_INFO[schemaTab].map(function (t, i) {
         return '<details' + (i < 2 ? ' open' : '') + '><summary><span>' + esc(t.t) + '<small>' + esc(t.d) + '</small></span></summary><div class="gg-acc-body"><dl class="gg-kv">' +
@@ -130,12 +165,23 @@
     var pos = Math.min(S.pos[l.id] || 0, l.steps.length - 1);
     var usesSQL = l.steps.some(function (s) { return s.t === 'sql' || s.t === 'ex'; });
     schemaTab = l.steps.some(function (s) { return /v\$|dba_/.test(s.sol || s.start || ''); }) ? 'dict' : 'main';
+    var right = (usesSQL ? schemaRail(true) : '') + termRail(l) + (usesSQL ? '' : box('bulb', '디비의 공부 팁', '<div class="ox-tip">' + U.mascot({ mood: 'think' }) + '<p class="gg-small">퀴즈에서 틀린 문제는 해설을 소리 내어 읽어 보세요. 남에게 설명할 수 있으면 아는 거예요.</p></div>')), keep = null;
+    /** 왼쪽 패널: 이 레슨의 단계 + 같은 급의 레슨 */
+    function left() {
+      var ls = lessonsOf(l.lv);
+      return box('list', '이 레슨의 단계', '<div class="ox-nav">' + l.steps.map(function (s, i) { return '<button type="button" data-step="' + i + '"' + (i === pos ? ' aria-current="step"' : '') + '>' + stepNo(i + 1, isDone(i) ? 'done' : i === pos ? 'on' : '') + '<span><b>' + STEP_NAME[s.t] + '</b><small>' + esc(stepTitle(s)) + '</small></span></button>'; }).join('') + '</div>') +
+        box('flag', esc(LV[l.lv].name) + ' 레슨', '<div class="ox-nav ox-slim">' + ls.map(function (c, i) { var p = lessonProgress(c); return '<a href="#learn-' + c.id + '"' + (c === l ? ' aria-current="page"' : '') + '>' + stepNo(i + 1, p.done ? 'done' : c === l ? 'on' : '') + '<span><b>' + esc(plain(c.title)) + '</b></span></a>'; }).join('') + '</div>');
+    }
     function isDone(i) { return isQuiz(l.steps[i]) ? S.done[stepKey(l, i)] : S.seen[stepKey(l, i)]; }
     function show(i) {
       pos = i; S.pos[l.id] = i; save();
       var s = l.steps[i];
       if (!isQuiz(s)) { S.seen[stepKey(l, i)] = 1; save(); markToday(); }
-      screen('map', quizHead(i, l.steps.length, (usesSQL ? iconBtn('table', '테이블 구조', 'data-schema') : '') + iconBtn('list', '레슨 순서', 'data-steps')) + '<div id="step"></div>', { act: true });
+      screen('map', quizHead(i, l.steps.length, (usesSQL ? iconBtn('table', '테이블 구조', 'data-schema') : '') + iconBtn('list', '레슨 순서', 'data-steps')) + '<div id="step"></div>', { act: true, left: left(), leftName: '레슨 단계', right: right });
+      // 오른쪽 패널은 그대로 옮겨 와서 펼친 표와 스크롤이 유지되게
+      if (keep) $('.ox-right').replaceWith(keep.el); keep = { el: $('.ox-right') };
+      $$('.ox-left [data-step]').forEach(function (b) { b.onclick = function () { show(+b.getAttribute('data-step')); }; });
+      var cur = $('.ox-left [aria-current=step]'), rail = $('.ox-left'); if (cur) rail.scrollTop = Math.max(0, cur.offsetTop - 120);
       $('[data-exit]').onclick = function () { location.hash = 'map-' + l.lv; };
       $('[data-steps]').onclick = openSteps;
       renderStep(l, i, $('#step'), act);
@@ -159,7 +205,7 @@
   }
   function renderDone(l) {
     var p = lessonProgress(l), nx = COURSE[l.idx + 1], quizzes = l.steps.filter(isQuiz).length, ok = l.steps.filter(function (s, i) { return S.done[stepKey(l, i)] === 'ok'; }).length;
-    screen('map', '<div class="gg-result">' + U.ring({ pct: p.pct * 100, size: 'lg' }) + '<h1>' + (p.done ? '레슨을 끝냈어요' : '아직 안 푼 문제가 있어요') + '</h1><p>' + esc(plain(l.title)) + '. 퀴즈 ' + quizzes + '개 중 ' + ok + '개를 직접 풀었어요.</p><div class="gg-btns">' +
+    screen('map', '<div class="gg-result">' + U.mascot({ mood: p.done ? 'wow' : 'happy' }) + U.ring({ pct: p.pct * 100, size: 'lg' }) + '<h1>' + (p.done ? '레슨을 끝냈어요' : '아직 안 푼 문제가 있어요') + '</h1><p>' + esc(plain(l.title)) + '. 퀴즈 ' + quizzes + '개 중 ' + ok + '개를 직접 풀었어요.</p><div class="gg-btns">' +
       (p.done ? '' : btn('마저 풀기', { kind: 'primary', attr: 'id="rest"' })) + (nx ? btn('다음 레슨', { href: '#learn-' + nx.id, kind: p.done ? 'primary' : '' }) : btn('모의고사 풀기', { href: '#exam', kind: p.done ? 'primary' : '' })) + btn('레슨 목록', { href: '#map-' + l.lv, kind: 'ghost' }) + '</div></div>' +
       (nx ? section('다음 레슨', list([row('#learn-' + nx.id, stepNo(lessonsOf(nx.lv).indexOf(nx) + 1, 'on'), esc(plain(nx.title)), esc(plain(nx.sub)))])) : ''));
     var b = $('#rest'); if (b) b.onclick = function () { S.pos[l.id] = Math.max(0, l.steps.findIndex(function (s, j) { return isQuiz(s) ? !S.done[stepKey(l, j)] : !S.seen[stepKey(l, j)]; })); renderLesson(l); };
@@ -174,7 +220,7 @@
   function renderStep(l, i, host, act) {
     var s = l.steps[i], k = stepKey(l, i), small = '<p class="gg-small gg-muted">' + esc(plain(l.title)) + '</p>';
     if (s.t === 'th' || s.t === 'ex') {
-      host.innerHTML = small + '<h1 class="gg-h1">' + esc(s.h) + '</h1><div class="gg-prose" style="margin-top:16px">' + richText(s.b) + '</div>' + (s.t === 'ex' ? '<div id="ed" style="margin-top:24px"></div>' : '');
+      host.innerHTML = '<div class="gg-card">' + small + '<h1 class="gg-h1">' + esc(s.h) + '</h1><div class="gg-prose" style="margin-top:16px">' + richText(s.b) + '</div></div>' + (s.t === 'ex' ? '<div id="ed" style="margin-top:24px"></div>' : '');
       var erd = $('#erd-scott', host); if (erd) erd.innerHTML = erdSVG();
       if (s.t === 'ex') {
         var ed = makeEditor($('#ed'), { value: s.sql, label: '예제 쿼리', buttons: btn('원래대로', { sm: true, kind: 'ghost', attr: 'data-act="reset"' }), onRun: run, onAct: function () { ed.set(s.sql); ed.res.innerHTML = ''; } });
@@ -228,10 +274,11 @@
   function stepSQL(host, s, k, act) {
     var draft = 'draft:' + k, tries = 0;
     host.innerHTML = question(richText(s.q), 0, STEP_NAME.sql + (s.check ? ', 데이터 변경' : '')) + '<div id="ed"></div>' + TOOLS(true, true);
-    var ed = makeEditor($('#ed'), { value: (S[draft] != null ? S[draft] : s.start) || '-- 여기에 SQL을 작성하세요\n', label: 'SQL 답안', onRun: run, onInput: function (v) { S[draft] = v; save(); } });
-    var H = hints(host, s.hints), sol = function () { return '<p>모범 답안</p><pre class="code">' + esc(s.sol) + '</pre>'; };
+    var ed = makeEditor($('#ed'), { value: (S[draft] != null ? S[draft] : s.start || '').replace(/^-- 여기에 SQL을 작성하세요\n?/, ''), label: 'SQL 답안', placeholder: '여기에 SQL을 써 보세요', onRun: run, onInput: function (v) { S[draft] = v; save(); } });
+    var H = hints(host, s.hints), sol = function () { return sqlBox('모범 답안', s.sol); };
     function run() { withEngine(ed.res, function () { execInto(ed, freshDB(s.setup), callout('info', '', '실행만 했어요. 맞았는지 보려면 채점하기를 누르세요.'), true); }); }
     function grade() {
+      if (!ed.get().trim()) { U.toast('쿼리를 먼저 써 보세요'); ed.ta.focus(); return; }
       withEngine(ed.res, function () {
         tries++;
         var r = gradeSQL(s, ed.get());
@@ -242,8 +289,8 @@
       });
     }
     $('[data-reveal]').onclick = function () {
-      award(k, 0); ed.set(s.sol.replace(/ (FROM|WHERE|GROUP BY|HAVING|ORDER BY|LEFT JOIN|JOIN|UNION|INTERSECT|MINUS|FETCH) /g, '\n$1 ')); S[draft] = ed.get(); save();
-      setFb(info('모범 답안을 넣었어요', '<p>' + (s.why ? richText(s.why) : '실행해서 결과를 보고 한 줄씩 바꿔 보세요.') + '</p>')); act();
+      award(k, 0); ed.set(ENG.fmtSQL(s.sol)); S[draft] = ed.get(); save();
+      setFb(info('편집기에도 모범 답안을 넣었어요', '<div class="gg-stack-s">' + sol() + '<p>' + (s.why ? richText(s.why) : '실행해서 결과를 보고 한 줄씩 바꿔 보세요.') + '</p></div>')); act();
     };
     if (S.done[k]) $('#fb').innerHTML = info(S.done[k] === 'ok' ? '이미 푼 문제예요' : '정답을 확인한 문제예요', '<div class="gg-stack-s">' + sol() + '</div>');
     act(S.done[k] ? null : { label: '채점하기', on: grade });
@@ -295,6 +342,10 @@
     if (t) { e.preventDefault(); showPop(t); return; }
     if (pop && !e.target.closest('.gg-pop')) hidePop();
     if (e.target.closest('[data-schema]')) openSchema();
+    var sc = e.target.closest('.ox-rail [data-sch]'), ins = e.target.closest('[data-ins]'), cp = e.target.closest('[data-copy]');
+    if (sc) { var w = sc.closest('[data-schrail]'); schemaTab = sc.getAttribute('data-sch'); w.innerHTML = schemaBox(!!w.getAttribute('data-schrail')); $('[data-sch=' + schemaTab + ']', w).focus(); }
+    if (ins) { if (curEd && curEd.ta.isConnected) curEd.insert(ins.getAttribute('data-ins')); else U.toast('편집기가 있는 단계에서 넣을 수 있어요'); }
+    if (cp) navigator.clipboard.writeText(cp.closest('.ox-sql').querySelector('pre').textContent).then(function () { U.toast('복사했어요'); }, function () { U.toast('복사하지 못했어요'); });
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') hidePop();
@@ -324,7 +375,7 @@
     function paint() {
       var q = gQuery.trim().toLowerCase();
       var ks = Object.keys(GLOSS).filter(function (key) { var g = GLOSS[key]; return (gFilter === '전체' || g[3] === gFilter) && (!q || (key + g.join(' ')).toLowerCase().indexOf(q) >= 0); });
-      $('#terms').innerHTML = ks.length ? list(ks.map(termRow)) : '<div class="gg-empty">' + ic('search') + '<b>찾는 용어가 없어요</b><p>영문이나 단어의 일부로 다시 찾아보세요.</p></div>';
+      $('#terms').innerHTML = ks.length ? list(ks.map(termRow)) : '<div class="gg-empty"><div class="gg-empty-pic">' + U.mascot({ mood: 'think' }) + ic('search') + '</div><b>찾는 용어가 없어요</b><p>영문이나 단어의 일부로 다시 찾아보세요.</p></div>';
     }
     paint();
     $('#gq').addEventListener('input', function (e) { gQuery = e.target.value; paint(); });
@@ -342,9 +393,11 @@
     ['DBA 계정', "SELECT u.username, u.account_status, r.granted_role\nFROM dba_users u LEFT JOIN dba_role_privs r ON r.grantee = u.username\nORDER BY u.username;"],
     ['트랜잭션', "BEGIN;\nUPDATE emp SET sal = sal * 2 WHERE deptno = 10;\nSELECT ename, sal FROM emp WHERE deptno = 10;\nROLLBACK;\nSELECT ename, sal FROM emp WHERE deptno = 10;"]
   ];
+  var SNIP_NOTE = ['재귀 WITH', 'RANK, ROW_NUMBER', 'TO_CHAR, MONTHS_BETWEEN', '테이블스페이스 용량', '사용자와 롤', 'ROLLBACK 해 보기'];
   function renderPlay() {
     screen('play', U.pagehead({ title: '연습장', sub: '마음껏 실험하고, 망가지면 초기화하세요', end: iconBtn('table', '테이블 구조', 'data-schema') }) +
-      '<div class="gg-stack"><div class="gg-chips gg-scroll" role="group" aria-label="예제 쿼리">' + SNIPS.map(function (s, i) { return '<button type="button" class="gg-chip" data-snip="' + i + '">' + esc(s[0]) + '</button>'; }).join('') + '</div><div id="playEd"></div></div>');
+      '<div class="gg-stack"><div class="gg-chips gg-scroll ox-narrow" role="group" aria-label="예제 쿼리">' + SNIPS.map(function (s, i) { return '<button type="button" class="gg-chip" data-snip="' + i + '">' + esc(s[0]) + '</button>'; }).join('') + '</div><div id="playEd"></div></div>',
+      { left: box('code', '예제 쿼리', '<div class="ox-nav">' + SNIPS.map(function (s, i) { return '<button type="button" data-snip="' + i + '"><span class="gg-no">' + (i + 1) + '</span><span><b>' + esc(s[0]) + '</b><small>' + SNIP_NOTE[i] + '</small></span></button>'; }).join('') + '</div>'), leftName: '예제 쿼리', right: schemaRail(true), rightName: '테이블 구조' });
     var ed = makeEditor($('#playEd'), { value: playSQL, label: '연습장 SQL', id: 'play-sql', buttons: btn('DB 초기화', { sm: true, kind: 'ghost', attr: 'data-act="reset"' }), onRun: run,
       onInput: keep, onAct: function () { withEngine(ed.res, function () { if (playDB) playDB.close(); playDB = freshDB(); ed.res.innerHTML = callout('ok', '', 'DB를 처음 상태로 되돌렸어요.'); }); } });
     function keep(v) { playSQL = v; try { localStorage.setItem(KEY + ':play', v); } catch (e) {} }
@@ -407,7 +460,10 @@
       screen('exam', quizHead(i, n, (st.practice ? '' : '<span class="gg-timer" role="timer">' + ic('clock') + '<span></span></span><button type="button" class="gg-icon-btn" aria-pressed="' + !!st.flag[i] + '" aria-label="나중에 다시 보기" title="나중에 다시 보기" id="flag">' + ic('flag') + '</button>' + iconBtn('grid', '문항 목록', 'id="grid"')), fin) +
         question((q.k ? q.q : richText(q.q)) + (q.k && st.opt.ko ? '<small style="margin-top:8px">' + esc(q.k) + '</small>' : ''), multi && A.length, esc(q.t)) +
         answers(q.k ? q.o.map(esc) : q.o, multi, function (j) { return fin ? (A.indexOf(j) >= 0 ? 'ok' : mine.indexOf(j) >= 0 ? 'ng' : 'dim') : mine.indexOf(j) >= 0 ? 'sel' : ''; }, fin) +
-        (fin ? feedback(right(i), explain(q, mine) + (q.from && LESSON[q.from] ? '<p style="margin-top:12px"><a class="gg-link" href="#learn-' + q.from + '">' + esc(LESSON[q.from].title) + ' 레슨 보기</a></p>' : '')) : ''), { act: true });
+        (fin ? feedback(right(i), explain(q, mine) + (q.from && LESSON[q.from] ? '<p style="margin-top:12px"><a class="gg-link" href="#learn-' + q.from + '">' + esc(LESSON[q.from].title) + ' 레슨 보기</a></p>' : '')) : ''), { act: true, left: box('grid', '문항 목록', '<p class="gg-small gg-muted">' + n + '문제 중 ' + st.ans.filter(function (x) { return x.length; }).length + '문제에 답했어요</p>' + qnav()), leftName: '문항 목록',
+          right: box('info', '시험 정보', '<dl class="gg-kv"><div><dt>시험</dt><dd>' + esc(m.code) + '</dd></div><div><dt>방식</dt><dd>' + (st.practice ? '연습' : '실전') + '</dd></div><div><dt>합격선</dt><dd>' + m.pass + '%</dd></div>' + (st.practice ? '' : '<div><dt>제한 시간</dt><dd>' + m.min + '분</dd></div>') + '</dl>') +
+            box('bulb', '키보드로 풀기', '<p class="gg-small"><kbd>1</kbd>~<kbd>' + q.o.length + '</kbd> 보기 고르기</p><p class="gg-small"><kbd>Enter</kbd> 다음으로</p>') });
+      $$('.ox-left [data-q]').forEach(function (b) { b.onclick = function () { go(+b.getAttribute('data-q')); }; });
       dress(app);
       $('#act').innerHTML = '<button type="button" class="gg-icon-btn" id="prev" aria-label="이전 문제"' + (i ? '' : ' disabled') + '>' + ic('back') + '</button>' +
         (st.practice && !fin && multi ? btn('정답 확인', { kind: 'primary', attr: 'id="go"', off: !mine.length }) : btn(last ? (st.practice ? '결과 보기' : '제출하기') : fin || !st.practice ? '다음 문제' : '건너뛰기', { kind: fin || !st.practice ? 'primary' : '', attr: 'id="go"' }));
@@ -421,9 +477,10 @@
       function check() { st.checked[i] = true; if (right(i)) { S.xp += m.xp; save(); } var y = scrollY; paint(); scrollTo(0, y); reveal($('.gg-feedback')); }
     }
     function go(i) { st.cur = i; if (sheet) { sheet.close(); sheet = null; } paint(); window.scrollTo(0, 0); }
+    function qnav() { return '<div class="gg-qnav">' + st.qs.map(function (_, i) { var c = st.practice && st.checked[i]; return '<button type="button" class="' + [c ? (right(i) ? 'ok' : 'ng') : st.ans[i].length ? 'ans' : '', st.flag[i] ? 'flag' : '', i === st.cur ? 'cur' : ''].join(' ').trim() + '" data-q="' + i + '" aria-label="' + (i + 1) + (st.flag[i] ? ' 표시함' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div>'; }
     function openNav() {
       var a = st.ans.filter(function (x) { return x.length; }).length;
-      sheet = U.sheet({ title: '문항 목록', html: '<div class="gg-stack"><p class="gg-muted">' + n + '문제 중 ' + a + '문제에 답했어요</p><div class="gg-qnav">' + st.qs.map(function (_, i) { return '<button type="button" class="' + [st.ans[i].length ? 'ans' : '', st.flag[i] ? 'flag' : '', i === st.cur ? 'cur' : ''].join(' ').trim() + '" data-q="' + i + '" aria-label="' + (i + 1) + (st.flag[i] ? ' 표시함' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div>' + btn('채점하기', { kind: 'primary', block: true, attr: 'data-submit' }) + '</div>' });
+      sheet = U.sheet({ title: '문항 목록', html: '<div class="gg-stack"><p class="gg-muted">' + n + '문제 중 ' + a + '문제에 답했어요</p>' + qnav() + btn('채점하기', { kind: 'primary', block: true, attr: 'data-submit' }) + '</div>' });
       sheet.el.addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) go(+b.getAttribute('data-q')); else if (e.target.closest('[data-submit]')) finish(); });
     }
     function tick() { var s = left(), t = $('.gg-timer'); if (t) { t.lastChild.textContent = clock(s); t.classList.toggle('low', s < 300); } if (!s) finish(); }
@@ -437,7 +494,7 @@
       if (!st.practice) S.xp += ok * m.xp; save(); markToday();
       ids.forEach(function (i) { var t = st.qs[i].t; tp[t] = tp[t] || [0, 0, st.qs[i].from]; tp[t][1]++; if (right(i)) tp[t][0]++; });
       var tk = Object.keys(tp).sort(function (a, b) { return tp[a][0] / tp[a][1] - tp[b][0] / tp[b][1]; }), txt = function (q, p) { return p.length ? p.map(function (j) { return q.k ? esc(q.o[j]) : q.o[j]; }).join(', ') : '답하지 않음'; };
-      screen('exam', '<div class="gg-result">' + U.ring({ pct: pct, size: 'lg' }) + '<h1>' + ids.length + '문제 중 ' + ok + '문제 맞았어요</h1><p>' + (pct >= m.pass ? '합격선 ' + m.pass + '%를 넘었어요' : '합격선 ' + m.pass + '%까지 ' + (m.pass - pct) + '% 남았어요') + '</p><div class="gg-btns">' +
+      screen('exam', '<div class="gg-result">' + U.mascot({ mood: U.moodOf(pct) }) + U.ring({ pct: pct, size: 'lg' }) + '<h1>' + ids.length + '문제 중 ' + ok + '문제 맞았어요</h1><p>' + (pct >= m.pass ? '합격선 ' + m.pass + '%를 넘었어요' : '합격선 ' + m.pass + '%까지 ' + (m.pass - pct) + '% 남았어요') + '</p><div class="gg-btns">' +
         (wrong.length ? btn('틀린 문제 다시 풀기', { kind: 'primary', attr: 'id="retryW"' }) : '') + btn('처음부터 다시', { kind: wrong.length ? '' : 'primary', attr: 'id="retry"' }) + btn('끝내기', { kind: 'ghost', href: '#exam' }) + '</div></div>' +
         (tk.length > 1 && tk.length < ids.length ? section(m.mock ? '영역별 정답' : '레슨별 정답', list(tk.map(function (t) { var x = tp[t], lead = U.ring({ pct: x[0] / x[1] * 100, size: 'sm', label: x[0] + '/' + x[1] }), l = LESSON[x[2]]; return l && !m.mock ? row('#learn-' + x[2], lead, esc(t)) : '<div class="gg-row">' + lead + '<span class="gg-row-main"><b>' + esc(t) + '</b></span></div>'; })), '약한 순서') : '') +
         (wrong.length ? section('틀린 문제', '<div class="gg-acc">' + wrong.map(function (i) { var q = st.qs[i]; return '<details><summary><span>' + (q.k ? q.q : richText(q.q)).replace(/<pre[\s\S]*?<\/pre>/g, ' ') + (q.k ? '<small>' + esc(q.k) + '</small>' : '') + '</span></summary><div class="gg-acc-body"><div class="gg-stack-s">' + (q.q.match(/<pre[\s\S]*?<\/pre>/g) || []).join('') + '<p><span class="gg-muted">내 답</span> ' + txt(q, st.ans[i]) + '</p><p><strong>정답</strong> ' + txt(q, arr(q.a)) + '</p>' + explain(q, st.ans[i]) + (q.from && LESSON[q.from] ? '<p>' + btn('관련 레슨 보기', { sm: true, href: '#learn-' + q.from }) + '</p>' : '') + '</div></div></details>'; }).join('') + '</div>', wrong.length) : ''));

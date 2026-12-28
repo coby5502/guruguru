@@ -43,7 +43,7 @@ npm run serve        # http://localhost:5173 (dist 미리보기, /api 없음 →
 ```sh
 npm --prefix design ci     # 처음 한 번
 npm run storybook          # http://localhost:6006
-npm run icons -- <id>      # app.json 의 glyph·color 로 앱 아이콘 만들기
+npm run icons -- <id>      # app.json 의 glyph·color 와 캐릭터로 홈 화면 아이콘 만들기 (public/icons/)
 npm run audit -- http://localhost:5173 / /jlpt/ '/aws/#/me'   # 접근성·넘침·터치 크기 검사 (dist 를 띄워 두고)
 ```
 

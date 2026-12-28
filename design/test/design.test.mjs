@@ -49,6 +49,10 @@ test('React 컴포넌트와 ui.js 의 마크업이 같다', async () => {
   for (const p of [{ pct: 0 }, { pct: 42, size: 'lg' }, { pct: 100, icon: 'check', size: 'sm' }, { pct: 10, label: 'N3', color: 'sky' }]) eq(h(m.Ring, p), G.ring(p));
   eq(h(m.Bar, { pct: 40, label: '진행' }), G.bar(40, '진행'));
   eq(h(m.Mark, { size: 'lg' }, 'DB'), G.mark('DB', { size: 'lg' }));
+  for (const app of ['hub', 'korean', 'japanese', 'jlpt', 'kanji', 'oracle', 'aws']) for (const mood of ['happy', 'wow', 'sad', 'think']) eq(h(m.Mascot, { app, mood, size: 'lg' }), G.mascot({ app, mood, size: 'lg' }));
+  eq(h(m.Today, { pct: 38, title: '제목', note: '설명', app: 'oracle' }), G.today({ pct: 38, title: '제목', note: '설명', app: 'oracle' }));
+  eq(h(m.Say, { app: 'jlpt', mood: 'think' }, h('p', null, '한마디')), G.say('<p>한마디</p>', { app: 'jlpt', mood: 'think' }));
+  eq(h(m.Block, { title: '제목', end: '끝' }, h('p', null, '내용')), G.block('제목', '<p>내용</p>', '끝'));
   eq(h(m.Topbar, { name: '앱', glyph: '가', nav, streak: 3, lang: 'ko' }), G.topbar({ name: '앱', glyph: '가', nav, streak: 3, lang: 'ko' }));
   eq(h(m.Tabbar, { items: nav }), G.tabbar(nav));
   eq(h(m.PageHead, { back: '#/', title: '제목', sub: '보충' }), G.pagehead({ back: '#/', title: '제목', sub: '보충' }));
@@ -65,7 +69,7 @@ test('글자색은 4.5:1, 테두리는 3:1 이상이고 밝은·어두운 토큰
   for (const [n, t] of [['light', light], ['dark', dark]]) {
     const need = (a, b, min) => { const r = cr(t[a], t[b]); if (r < min) low.push(`${n} ${a}/${b} ${r.toFixed(2)}`); };
     for (const b of ['bg', 'surface', 'sunken']) { for (const f of ['ink', 'ink2']) need(f, b, 4.5); need('ink3', b, 4.4); need('line2', b, 3); }
-    for (const c of ['pink', 'red', 'orange', 'yellow', 'mint', 'sky', 'purple']) { need(c, `${c}-s`, 4.5); need(c, 'bg', 4.5); need(c, 'surface', 4.5); need('on', c, 4.5); need('ink2', `${c}-s`, 4.5); }
+    for (const c of ['pink', 'red', 'orange', 'yellow', 'mint', 'sky', 'purple']) { need(c, `${c}-s`, 4.5); need(c, 'bg', 4.5); need(c, 'surface', 4.5); need('on', c, 4.5); need('ink2', `${c}-s`, 4.5); need('on-pop', `${c}-b`, 4.5); for (const f of ['ink', 'ink2', c]) need(f, `${c}-p`, 4.5); need('ink3', `${c}-p`, 4.4); need('line2', `${c}-p`, 3); }
   }
   assert.deepEqual(low, []);
 });

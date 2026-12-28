@@ -12,11 +12,15 @@ require('sql.js')().then(SQL=>{
     if(s.t==='terms') s.k.forEach(k=>{if(!GLOSS[k])console.log('missing term',l.id,k)});
     if(s.t==='mc'){const A=Array.isArray(s.a)?s.a:[s.a];if(A.some(a=>a>=s.o.length))console.log('mc idx bad',l.id,i);}
     if(s.t==='sql'){n++;const r=ENG.gradeSQL(s,s.sol);if(!r.ok){bad++;console.log('FAIL',l.id,i,r.err&&r.err.message,r.msg);}
+      const f=ENG.fmtSQL(s.sol),flat=x=>x.replace(/\s+/g,'');                    // 줄을 나눈 정답: 빈칸만 다르고 채점도 통과해야 함
+      if(flat(f)!==flat(s.sol)||!ENG.gradeSQL(s,f).ok){bad++;console.log('FMT',l.id,i,f);}
+      if(s.sol.length>60&&!/\n/.test(f)){bad++;console.log('FMT 한 줄',l.id,i,f);}
       if(s.start&&/SELECT|INSERT|UPDATE|DELETE|CREATE/i.test(s.start)&&!/^\s*SELECT \* FROM/i.test(s.start)){const r2=ENG.gradeSQL(s,s.start);if(r2.ok)console.log('starter passes?!',l.id,i);}
     }
     if(s.t==='ex'){ex++;const db=ENG.freshDB();try{ENG.runAll(db,s.sql)}catch(e){console.log('EX',l.id,i,e.message)}db.close();}
     if(s.t==='fill'){const w=s.why.match(/[A-Za-z].*?;|(expdp|impdp|sqlplus|srvctl)[^—]*/);/* sample check */}
   }));
+  if(bad)process.exitCode=1;
   console.log('sql quizzes',n,'fail',bad,'examples',ex);
   const ops=COURSE.reduce((a,l)=>a+l.steps.length,0);console.log('lessons',COURSE.length,'steps',ops,'gloss',Object.keys(GLOSS).length);
   // fill answers sanity

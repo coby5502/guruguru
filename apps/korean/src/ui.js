@@ -9,7 +9,7 @@ const btns=(...b)=>`<div class="gg-btns">${b.join('')}</div>`;
 const badge=(label,tone,icon)=>`<span class="gg-badge${tone?' gg-'+tone:''}">${icon?ic(icon):''}${esc(label)}</span>`;
 /* title·sub·end 는 HTML (넣는 쪽에서 esc) */
 const sect=(title,body,{note,end,id}={})=>`<section class="gg-section"${id?` id="${id}"`:''}>${title?`<div class="gg-section-head"><h2>${title}</h2>${note!=null&&note!==''?`<span>${note}</span>`:''}${end?`<div class="gg-end">${end}</div>`:''}</div>`:''}${body}</section>`;
-const blk=(title,body,end='')=>`<section class="gg-stack-s"><div class="gg-hstack gg-between"><h2 class="gg-h3">${title}</h2>${end}</div>${body}</section>`;
+const blk=(title,body,end='')=>U.block(title,body,end);
 const row=({href,button,lead='',title,sub,end,off,icon,...a})=>{const go=href||button,t=href?'a':button?'button':'div';
   return `<${t} class="gg-row${off?' gg-off':''}"${at({href,type:button&&!href?'button':null,...a})}>${lead}<span class="gg-row-main"><b>${title}</b>${sub!=null&&sub!==''?`<small>${sub}</small>`:''}</span>${end!=null&&end!==''?`<span class="gg-row-end">${end}</span>`:''}${go?ic(icon||'next'):''}</${t}>`};
 const list=rows=>`<div class="gg-list">${rows.join('')}</div>`;
@@ -22,7 +22,7 @@ const acc=items=>`<div class="gg-acc">${items.map(i=>`<details${i.open?' open':'
 const kv=items=>`<dl class="gg-kv">${items.filter(Boolean).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const table=(head,rows,rowHead)=>`<div class="gg-table" tabindex="0" role="group"><table>${head?`<thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map((c,j)=>rowHead&&!j?`<th scope="row">${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const bullets=a=>`<div class="gg-prose"><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-const empty=(icon,title,body='',action='')=>`<div class="gg-empty">${ic(icon)}<b>${title}</b>${body?`<p>${body}</p>`:''}${action}</div>`;
+const empty=(icon,title,body='',action='')=>`<div class="gg-empty"><div class="gg-empty-pic">${U.mascot({mood:'think'})}${ic(icon)}</div><b>${title}</b>${body?`<p>${body}</p>`:''}${action}</div>`;
 const field=(label,control,hint)=>`<label class="gg-field"><span class="gg-label">${label}</span>${control}${hint?`<small>${hint}</small>`:''}</label>`;
 const input=a=>`<input class="gg-input"${at(a)}>`;
 const area=(name,v,a={})=>`<textarea class="gg-input"${at({name,rows:3,...a})}>${esc(v||'')}</textarea>`;
@@ -43,9 +43,9 @@ const clock=s=>{const p=n=>String(n).padStart(2,'0'),h=Math.floor(s/3600);return
 const left=q=>Math.max(0,Math.round((q.deadline-Date.now())/1000));
 const qhead=(i,n,end='')=>`<div class="gg-qhead">${ibtn('x',tr('그만하기','やめる'),{'data-q':'exit'})}${U.bar(i/Math.max(1,n)*100,tr('진행','進み具合'))}<span class="gg-count">${Math.min(i+1,n)} / ${n}</span>${end}</div>`;
 const answers=(o,st,dis)=>`<div class="gg-answers" role="radiogroup" aria-label="${tr('보기','選択肢')}">${o.map((x,j)=>{const s=st(j);return `<button type="button" class="gg-answer${s?' '+s:''}" role="radio" aria-checked="${!!s&&s!=='dim'}" data-j="${j}"${dis?' disabled':''}><span class="gg-key">${s==='ok'?ic('check'):s==='ng'?ic('x'):j+1}</span><span${kol(x)}>${esc(x)}</span></button>`}).join('')}</div>`;
-const feedback=(ok,e)=>`<div class="gg-feedback ${ok?'ok':'ng'}" role="status"><b>${ic(ok?'check':'x')}${ok?tr('맞았어요','正解'):tr('틀렸어요','不正解')}</b>${esc(e||'')}</div>`;
+const feedback=(ok,e)=>`<div class="gg-feedback ${ok?'ok':'ng'}" role="status"><b>${ic(ok?'check':'x')}${ok?tr('맞았어요','正解'):tr('틀렸어요','不正解')}</b>${U.mascot({mood:ok?'wow':'sad'})}${esc(e||'')}</div>`;
 const actionbar=x=>`<div class="gg-actionbar"><div class="gg-actionbar-in">${x}</div></div>`;
-const result=(pct,title,note,bs,label)=>`<div class="gg-result">${U.ring({pct,size:'lg',label})}<h1>${title}</h1>${note?`<p>${note}</p>`:''}${bs?`<div class="gg-btns">${bs}</div>`:''}</div>`;
+const result=(pct,title,note,bs,label)=>`<div class="gg-result">${U.mascot({mood:U.moodOf(pct)})}${U.ring({pct,size:'lg',label})}<h1>${title}</h1>${note?`<p>${note}</p>`:''}${bs?`<div class="gg-btns">${bs}</div>`:''}</div>`;
 function quizHTML(q){
   const n=q.items.length;if(!n)return empty('quiz',tr('풀 문제가 없어요','問題がありません'));
   if(q.end){

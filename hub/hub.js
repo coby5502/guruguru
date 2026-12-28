@@ -9,13 +9,13 @@ ja:{title:'ぐるぐる guruguru | まなびのアプリ',hi:'今日は何を学
   out:'ログインすると、記録がどの端末でもつづきます',outS:'ひとつのアカウントで全アプリの記録を管理',login:'ログイン',
   noAuth:'この端末に保存しています',noAuthS:'ログインなしで全アプリを使えます',offline:'オフラインです',offlineS:'記録はこの端末に保存されます',
   name:n=>n+'さん',sync:'学習記録を同期しています',acct:'アカウント',logout:'ログアウト',done:(d,t)=>`${t}のうち${d}完了`,
-  privacy:'プライバシー',terms:'利用規約',del:'アカウントを削除',delQ:'すべてのアプリの記録とアカウントを削除します。元に戻せません。',delY:'削除する',deleted:'アカウントを削除しました',
+  inst:'アプリごとにホーム画面へ',instS:'必要なアプリだけ、それぞれの名前とアイコンで追加できます',all:'ぐるぐる（全部）',privacy:'プライバシー',terms:'利用規約',del:'アカウントを削除',delQ:'すべてのアプリの記録とアカウントを削除します。元に戻せません。',delY:'削除する',deleted:'アカウントを削除しました',
   loginErr:'ログインできませんでした。もう一度お試しください。',err:'うまくいきませんでした。もう一度お試しください。',welcome:'ログインしました',bye:'ログアウトしました'},
 ko:{title:'ぐるぐる guruguru | 배움의 앱',hi:'오늘은 뭘 공부할까요?',lead:'앱을 고르면 기록이 여기에 모여요',cont:'이어서 하기',started:'시작한 앱',streak:'연속 학습',xp:'경험치',day:n=>n+'일',
   out:'로그인하면 기록이 모든 기기에 이어져요',outS:'계정 하나로 모든 앱의 기록을 관리해요',login:'로그인',
   noAuth:'이 기기에 저장하고 있어요',noAuthS:'로그인 없이 모든 앱을 쓸 수 있어요',offline:'오프라인이에요',offlineS:'기록은 이 기기에 저장돼요',
   name:n=>n+' 님',sync:'학습 기록을 동기화하고 있어요',acct:'계정',logout:'로그아웃',done:(d,t)=>`${t}개 중 ${d}개 완료`,
-  privacy:'개인정보 처리방침',terms:'이용 약관',del:'계정 삭제',delQ:'모든 앱의 기록과 계정을 삭제해요. 되돌릴 수 없어요.',delY:'삭제하기',deleted:'계정을 삭제했어요',
+  inst:'홈 화면에 따로 추가하기',instS:'필요한 앱만 저마다의 이름과 아이콘으로 추가할 수 있어요',all:'구루구루 전체',privacy:'개인정보 처리방침',terms:'이용 약관',del:'계정 삭제',delQ:'모든 앱의 기록과 계정을 삭제해요. 되돌릴 수 없어요.',delY:'삭제하기',deleted:'계정을 삭제했어요',
   loginErr:'로그인하지 못했어요. 다시 시도해 주세요.',err:'잘 안 됐어요. 다시 시도해 주세요.',welcome:'로그인했어요',bye:'로그아웃했어요'}};
 const t=()=>TX[LANG],L=o=>o&&(o[LANG]||o.ko||o.ja)||'';
 let AUTH={auth:!!(window.GG&&GG.me),me:window.GG?GG.me:null},SERVER={},booted=false,sheet=null;
@@ -31,7 +31,8 @@ const used=s=>!!(s&&(s.done||s.xp||s.streak)),pctOf=s=>s&&s.total?Math.min(100,s
 const section=(title,body)=>`<section class="gg-section">${title?`<div class="gg-section-head"><h2>${esc(title)}</h2></div>`:''}${body}</section>`;
 
 function appCard(a,s){
-  return `<a class="gg-course" href="${esc(a.path)}" data-color="${esc(a.color)}">${U.ring({pct:pctOf(s),label:a.glyph,aria:Math.round(pctOf(s))+'%'})}<span><b>${esc(L(a.name))}</b><small>${esc(L(a.desc))}</small><small>${used(s)&&s.total?t().done(s.done,s.total):esc(L(a.audience))}</small></span></a>`;
+  const p=Math.round(pctOf(s));
+  return `<a class="gg-course hub-app" href="${esc(a.path)}" data-color="${esc(a.color)}">${U.mascot({app:a.id,mood:p>=100?'wow':'happy'})}<span><b>${esc(L(a.name))}</b><small>${esc(L(a.desc))}</small>${used(s)&&s.total?`${U.bar(p,L(a.name))}<small>${t().done(s.done,s.total)}</small>`:`<span class="gg-badge gg-accent">${esc(L(a.audience))}</span>`}</span></a>`;
 }
 function acctRow(){
   const me=AUTH.me,txt=(b,s)=>`<div class="gg-txt"><b>${esc(b)}</b><small>${esc(s)}</small></div>`;
@@ -57,11 +58,13 @@ function render(){
   const xp=mine.reduce((n,a)=>n+(S[a.id].xp||0),0),streak=mine.reduce((n,a)=>Math.max(n,S[a.id].streak||0),0);
   $('#top').innerHTML=U.topbar({name:'ぐるぐる',glyph:'ぐ',home:'/',hub:false,lang:LANG,streak:streak||null});
   $('#app').innerHTML=(r
-    ?`<section class="gg-today" data-color="${esc(r.color)}">${U.ring({pct:pctOf(S[r.id]),size:'lg'})}<div class="gg-today-text"><h1>${esc(L(r.name))}</h1><p>${S[r.id].total?t().done(S[r.id].done,S[r.id].total):esc(L(r.title))}</p></div><div class="gg-btns"><a class="gg-btn gg-primary" href="${esc(r.path)}">${t().cont}</a></div></section>`
-    :`<div><h1 class="gg-h1">${t().hi}</h1><p class="gg-muted" style="margin-top:4px">${t().lead}</p></div>`)+
+    ?U.today({app:r.id,color:r.color,pct:pctOf(S[r.id]),title:esc(L(r.name)),note:S[r.id].total?t().done(S[r.id].done,S[r.id].total):esc(L(r.title)),btns:`<a class="gg-btn gg-primary" href="${esc(r.path)}">${t().cont}</a>`})
+    :`<section class="hub-hello"><div class="hub-crew">${APPS.map(a=>U.mascot({app:a.id})).join('')}</div><h1>${t().hi}</h1><p>${t().lead}</p></section>`)+
     (r?section('',`<dl class="gg-stats">${[[t().started,`${mine.length}/${APPS.length}`],[t().xp,xp],[t().streak,t().day(streak)]].map(([k,v])=>`<div><dd>${v}</dd><dt>${k}</dt></div>`).join('')}</dl>`):'')+
     section('',`<div class="gg-acct" id="acct">${acctRow()}</div>`)+
-    CATS.map(c=>{const list=APPS.filter(a=>a.category===c.id);return list.length?section(L(c.name),`<div class="gg-grid">${list.map(a=>appCard(a,S[a.id])).join('')}</div>`):''}).join('');
+    CATS.map(c=>{const list=APPS.filter(a=>a.category===c.id);return list.length?section(L(c.name),`<div class="gg-grid">${list.map(a=>appCard(a,S[a.id])).join('')}</div>`):''}).join('')+
+    section(t().inst,`<p class="gg-muted">${t().instS}</p><div class="hub-icons">${APPS.map(a=>`<a href="${esc(a.path)}?install=1"><img src="${esc(a.path)}icons/icon-192.png" alt="" width="72" height="72" loading="lazy">${esc(L(a.name))}</a>`).join('')}<button type="button" id="instBtn"><img src="/icons/icon-192.png" alt="" width="72" height="72" loading="lazy">${t().all}</button></div>`);
+  $('#instBtn').onclick=()=>U.install();
   if($('#loginBtn'))$('#loginBtn').onclick=openLogin;
   if($('#acctBtn'))$('#acctBtn').onclick=openAcct;
   $('#foot').innerHTML=`<a href="/privacy.html">${t().privacy}</a><a href="/terms.html">${t().terms}</a><span>© ぐるぐる guruguru</span>`;

@@ -5,13 +5,14 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { loadApps, root } from './apps.mjs';
+import { ICONS } from './pwa.mjs';
 
 const dist = path.join(root, 'dist');
 const errs = [];
 const must = f => { if (!fs.existsSync(path.join(dist, f))) errs.push(`missing: dist/${f}`); };
 const apps = loadApps();
 
-['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'terms.html', 'shared/gg.js', 'shared/gg.css', 'shared/ui.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png'].forEach(must);
+['index.html', 'sw.js', 'privacy.html', 'terms.html', 'shared/gg.js', 'shared/gg.css', 'shared/ui.js'].forEach(must);
 const syntax = (label, code) => { try { new vm.Script(code); } catch (e) { errs.push(`${label} syntax: ${e.message}`); } };
 if (fs.existsSync(path.join(dist, 'index.html'))) {
   const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
@@ -21,7 +22,24 @@ if (fs.existsSync(path.join(dist, 'index.html'))) {
 }
 for (const f of ['sw.js', 'shared/gg.js', 'shared/ui.js']) if (fs.existsSync(path.join(dist, f))) syntax(f, fs.readFileSync(path.join(dist, f), 'utf8'));
 if (fs.existsSync(path.join(dist, 'sw.js')) && /__(VERSION|SHELL)__/.test(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'))) errs.push('sw.js: unreplaced placeholder');
-try { JSON.parse(fs.readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8')); } catch (e) { errs.push(`manifest JSON: ${e.message}`); }
+// 홈 화면에 추가: 허브와 앱마다 이름·범위·아이콘이 서로 달라야 따로 설치됩니다
+const seen = new Map();
+for (const id of ['', ...apps.map(a => a.id)]) {
+  const base = id ? `/${id}/` : '/', file = l => path.join(dist, id, `manifest.${l}webmanifest`);
+  ICONS.forEach(f => must(path.join(id, 'icons', f)));
+  for (const l of ['', 'ko.', 'ja.']) {
+    try {
+      const m = JSON.parse(fs.readFileSync(file(l), 'utf8'));
+      if (m.id !== base || m.scope !== base || m.start_url !== base) errs.push(`${base} manifest.${l}: id·scope·start_url 이 ${base} 가 아님`);
+      m.icons.forEach(i => must(i.src.slice(1)));
+      if (l) { const k = l + m.short_name; if (seen.has(k)) errs.push(`${base} 이름 '${m.short_name}' 이 ${seen.get(k)} 와 같음`); seen.set(k, base); }
+    } catch (e) { errs.push(`${base} manifest.${l}: ${e.message}`); }
+  }
+  const ic = path.join(dist, id, 'icons/icon-192.png');
+  if (fs.existsSync(ic)) { const h = fs.readFileSync(ic).toString('base64'); if (seen.has(h)) errs.push(`${base} 아이콘이 ${seen.get(h)} 와 같음`); seen.set(h, base); }
+  const html = fs.existsSync(path.join(dist, id, 'index.html')) ? fs.readFileSync(path.join(dist, id, 'index.html'), 'utf8') : '';
+  for (const tag of ['rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-title"']) if (html.split(tag).length !== 2) errs.push(`${base} <head> 의 ${tag} 가 하나가 아님`);
+}
 
 for (const a of apps) {
   must(`${a.id}/index.html`);
