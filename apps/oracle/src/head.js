@@ -95,10 +95,11 @@
   }
   function setHTML(rs, cap) {
     var n = rs.values.length, MAX = 300;
+    var num = rs.columns.map(function (_, i) { return n && rs.values.every(function (r) { return r[i] === null || typeof r[i] === 'number'; }) && rs.values.some(function (r) { return r[i] !== null; }); });   // 숫자 열은 NULL 도 오른쪽에
     var h = '<div class="gg-stack-s"><p class="gg-small gg-muted">' + (cap ? cap + ' ' : '') + n + '행' + (n > MAX ? ' (처음 ' + MAX + '행만 표시)' : '') + '</p>';
     if (!rs.columns.length) return h + '</div>';
-    h += '<div class="gg-table" tabindex="0" role="group" aria-label="실행 결과 표"><table><thead><tr>' + rs.columns.map(function (c, i) { return '<th scope="col"' + (n && rs.values.every(function (r) { return r[i] === null || typeof r[i] === 'number'; }) ? ' class="num"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    rs.values.slice(0, MAX).forEach(function (r) { h += '<tr>' + r.map(function (v) { return '<td' + (typeof v === 'number' ? ' class="num"' : '') + '>' + cellHTML(v) + '</td>'; }).join('') + '</tr>'; });
+    h += '<div class="gg-table" tabindex="0" role="group" aria-label="실행 결과 표"><table><thead><tr>' + rs.columns.map(function (c, i) { return '<th scope="col"' + (num[i] ? ' class="num"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rs.values.slice(0, MAX).forEach(function (r) { h += '<tr>' + r.map(function (v, i) { return '<td' + (num[i] || typeof v === 'number' ? ' class="num"' : '') + '>' + cellHTML(v) + '</td>'; }).join('') + '</tr>'; });
     if (!n) h += '<tr><td colspan="' + rs.columns.length + '">선택된 행이 없어요</td></tr>';
     return h + '</tbody></table></div></div>';
   }
@@ -140,12 +141,18 @@
     function sync() { pre.innerHTML = hl(ta.value); }
     /** 커서 자리에 글자 넣기. 되돌리기(⌘Z)가 되게 브라우저의 입력으로 처리 */
     function insert(t) { ta.focus(); if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); } }
+    /** 테이블·열 이름 넣기. 끝의 ; 뒤라면 그 앞에, 앞뒤 낱말과 붙지 않게 띄어서 */
+    function insertName(t) {
+      var v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+      if (a === b && !v.slice(a).trim()) { var m = v.slice(0, a).match(/\s*;\s*$/); if (m) { a = b = a - m[0].length; ta.setSelectionRange(a, a); } }
+      insert((/[\w$#)'"*,]$/.test(v.slice(0, a)) ? ' ' : '') + t + (/^[\w$#'"]/.test(v.slice(b)) ? ' ' : ''));
+    }
     ta.value = opts.value || ''; sync();
     ta.addEventListener('input', function () { sync(); if (opts.onInput) opts.onInput(ta.value); });
     ta.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); opts.onRun && opts.onRun(); }
       else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('  '); }
-      else if (e.key === 'Enter' && !e.isComposing) { var ind = ta.value.slice(0, ta.selectionStart).split('\n').pop().match(/^ */)[0]; if (ind) { e.preventDefault(); insert('\n' + ind); } }   // 들여쓰기 이어 가기
+      else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { var ind = ta.value.slice(0, ta.selectionStart).split('\n').pop().match(/^ */)[0]; if (ind) { e.preventDefault(); insert('\n' + ind); } }   // 들여쓰기 이어 가기
     });
     host.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b || !host.contains(b)) return;
@@ -153,7 +160,7 @@
       if (a === 'run') opts.onRun && opts.onRun();
       else opts.onAct && opts.onAct(a, b);
     });
-    return curEd = { get: function () { return ta.value; }, set: function (v) { ta.value = v; sync(); }, insert: insert, res: res, ta: ta };
+    return curEd = { get: function () { return ta.value; }, set: function (v) { ta.value = v; sync(); }, insert: insertName, res: res, ta: ta };
   }
   function withEngine(res, fn) {
     if (SQL) return fn();
@@ -224,9 +231,9 @@
     var boxes = [
       { t: 'dept', x: 20, y: 30, cols: [['deptno', 'PK'], ['dname'], ['loc']] },
       { t: 'emp', x: 270, y: 30, cols: [['empno', 'PK'], ['ename'], ['job'], ['mgr', 'FK'], ['hiredate'], ['sal'], ['comm'], ['deptno', 'FK']] },
-      { t: 'salgrade', x: 520, y: 30, cols: [['grade', 'PK'], ['losal'], ['hisal']] }
+      { t: 'salgrade', x: 580, y: 30, cols: [['grade', 'PK'], ['losal'], ['hisal']] }
     ];
-    var W = 170, H = 26, R = 22, s = '<svg viewBox="0 0 720 280" role="img" aria-label="SCOTT 스키마 ERD: dept 1 대 N emp, emp.mgr 자기 참조, sal은 salgrade 범위와 비등가 조인">';
+    var W = 170, H = 26, R = 22, s = '<svg viewBox="0 0 770 250" role="img" aria-label="SCOTT 스키마 ERD: dept 1 대 N emp, emp.mgr 자기 참조, sal은 salgrade 범위와 비등가 조인">';
     s += '<defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 6 L11 0 M0 6 L11 6 M0 6 L11 12" fill="none" stroke="var(--gg-ink3)" stroke-width="1.4"/></marker></defs>';
     boxes.forEach(function (b) {
       var h = H + b.cols.length * R;
@@ -246,9 +253,9 @@
     s += '<path d="M440 133 H470 V67 H442" fill="none" stroke="var(--gg-ink3)" stroke-width="1.6" stroke-dasharray="0"/>';
     s += '<text x="476" y="104" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">mgr → empno</text>';
     // emp.sal (y=30+26+5*22+11=177) ~ salgrade losal/hisal (89,111)
-    s += '<path d="M440 177 H500 V100 H518" fill="none" stroke="var(--gg-ink2)" stroke-width="1.4" stroke-dasharray="4 4"/>';
-    s += '<text x="520" y="190" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">sal BETWEEN losal AND hisal</text>';
-    s += '<text x="520" y="206" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">(FK 없는 비등가 조인)</text>';
+    s += '<path d="M440 177 H562 V100 H578" fill="none" stroke="var(--gg-ink2)" stroke-width="1.4" stroke-dasharray="4 4"/>';
+    s += '<text x="580" y="190" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">sal BETWEEN losal AND hisal</text>';
+    s += '<text x="580" y="206" font-family="var(--gg-f-ko)" font-size="12" fill="var(--gg-ink2)">(FK 없는 비등가 조인)</text>';
     return s + '</svg>';
   }
 

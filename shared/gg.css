@@ -207,7 +207,9 @@ rt { font-size: .5em; font-weight: 400; color: var(--gg-ink2); }
 .gg-top { position: sticky; top: 0; z-index: 40; padding-top: var(--gg-sat); background: var(--gg-bg); border-bottom: var(--gg-bd); }
 .gg-top-in { max-width: calc(var(--gg-w) + var(--gg-gutter) * 2); height: var(--gg-top-h); margin: 0 auto; padding: 0 calc(var(--gg-gutter) + var(--gg-sar)) 0 calc(var(--gg-gutter) + var(--gg-sal)); display: flex; align-items: center; gap: var(--gg-2); }
 .gg-brand { display: flex; align-items: center; gap: var(--gg-2); min-width: 0; min-height: var(--gg-hit); font-size: var(--gg-t-lg); line-height: 1.2; }
-.gg-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gg-brand > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }   /* 좁으면 자르지 않고 두 줄로 */
+@media (max-width: 479px) { .gg-brand { line-height: 1.1; } .gg-top-end { gap: 0; } }
+@media (max-width: 359px) { .gg-brand { font-size: var(--gg-t-md); } .gg-brand > .gg-mark:not(:last-child) { display: none; } }
 .gg-mark { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border: var(--gg-bd); border-radius: var(--gg-r-m); background: var(--gg-pop); color: var(--gg-on-pop); font-size: var(--gg-t-md); line-height: 1; overflow: hidden; transform: rotate(-4deg); }
 .gg-mark.gg-2ch { font-size: var(--gg-t-xs); }
 .gg-mark.gg-lg { width: 48px; height: 48px; font-size: var(--gg-t-xl); }
@@ -379,6 +381,7 @@ select.gg-input { padding-right: var(--gg-10); background-image: linear-gradient
 .gg-today-text::before { content: ''; position: absolute; left: -10px; top: calc(50% - 8px); width: 16px; height: 16px; border: var(--gg-bd); border-width: 0 0 2px 2px; background: var(--gg-surface); transform: rotate(45deg); }
 .gg-today h1 { font-size: var(--gg-t-xl); }
 .gg-today-text > p { margin-top: var(--gg-1); font-size: var(--gg-t-sm); color: var(--gg-ink2); }
+@media (max-width: 359px) { .gg-today { gap: var(--gg-3); } .gg-today h1 { font-size: var(--gg-t-lg); } .gg-today-text { padding: var(--gg-3); } }
 .gg-today > .gg-ring { grid-area: ring; justify-self: center; }
 .gg-today > .gg-btns { grid-area: btns; }
 .gg-today > .gg-btns > .gg-btn { flex: 1 1 130px; }
@@ -539,7 +542,9 @@ code { font-family: var(--gg-f-mono); font-size: .9em; }
 .gg-timer.low { color: var(--gg-ng); }
 
 /* 결과: 링 + 한마디 + 다음 행동 */
-.gg-result { position: relative; display: grid; justify-items: center; gap: var(--gg-4); padding: var(--gg-8) var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-xl); background: radial-gradient(circle, var(--gg-pink-b) 4px, transparent 4.5px) 0 0 / 74px 82px, radial-gradient(circle, var(--gg-yellow-b) 5px, transparent 5.5px) 31px 44px / 92px 70px, radial-gradient(circle, var(--gg-sky-b) 3.5px, transparent 4px) 50px 12px / 66px 96px, var(--gg-surface); box-shadow: var(--gg-stick-l); text-align: center; }
+.gg-result { position: relative; isolation: isolate; display: grid; justify-items: center; gap: var(--gg-4); padding: var(--gg-8) var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-xl); background: var(--gg-surface); box-shadow: var(--gg-stick-l); text-align: center; }
+/* 색종이는 마스코트 둘레에만. 글자와 버튼 뒤로는 내려오지 않게 */
+.gg-result::before { content: ''; position: absolute; inset: 0 0 auto; z-index: -1; height: 200px; border-radius: inherit; background: radial-gradient(circle, var(--gg-pink-b) 4px, transparent 4.5px) 0 0 / 74px 82px, radial-gradient(circle, var(--gg-yellow-b) 5px, transparent 5.5px) 31px 44px / 92px 70px, radial-gradient(circle, var(--gg-sky-b) 3.5px, transparent 4px) 50px 12px / 66px 96px; -webkit-mask: linear-gradient(#000 120px, transparent 190px); mask: linear-gradient(#000 120px, transparent 190px); }
 .gg-result > :is(h1, h2, p) { padding: 0 var(--gg-3); border-radius: var(--gg-r-m); background: var(--gg-surface); }
 .gg-result > .gg-mascot { width: 132px; height: 132px; }
 .gg-result h1, .gg-result h2 { font-size: var(--gg-t-2xl); }

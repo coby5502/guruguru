@@ -41,6 +41,12 @@ for (const id of ['', ...apps.map(a => a.id)]) {
   for (const tag of ['rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-title"']) if (html.split(tag).length !== 2) errs.push(`${base} <head> 의 ${tag} 가 하나가 아님`);
 }
 
+// 페이지가 가리키는 공통 파일(아이콘·스타일·스크립트)이 실제로 있는지
+for (const f of ['index.html', 'privacy.html', 'terms.html', ...apps.map(a => `${a.id}/index.html`)]) {
+  if (!fs.existsSync(path.join(dist, f))) continue;
+  for (const [, u] of fs.readFileSync(path.join(dist, f), 'utf8').matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="(\/[^"?#]+\.\w+)/g)) if (!fs.existsSync(path.join(dist, u))) errs.push(`${f}: ${u} 가 없음`);
+}
+
 for (const a of apps) {
   must(`${a.id}/index.html`);
   const html = fs.existsSync(path.join(dist, a.id, 'index.html')) ? fs.readFileSync(path.join(dist, a.id, 'index.html'), 'utf8') : '';
