@@ -1,0 +1,15 @@
+{
+  "id": "bjt",
+  "category": "lang",
+  "order": 35,
+  "name": { "ja": "BJT 対策", "ko": "BJT 준비" },
+  "title": { "ja": "ビジネス日本語の単語と敬語", "ko": "비즈니스 일본어 단어와 경어" },
+  "desc": { "ja": "ビジネス単語、場面別の表現、敬語の使い分けを学んで、聴解・聴読解・読解を練習", "ko": "비즈니스 단어, 상황별 표현, 경어 구분을 익히고 청해·청독해·독해를 연습해요" },
+  "audience": { "ja": "韓国語で学ぶ", "ko": "한국어로 배워요" },
+  "glyph": "商",
+  "color": "yellow",
+  "install": "npm ci --no-audit --no-fund",
+  "build": "npm run build",
+  "check": "npm run typecheck",
+  "test": "node --test test/*.test.mjs"
+}

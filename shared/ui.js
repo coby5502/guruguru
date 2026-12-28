@@ -136,6 +136,11 @@
       return feet(60, 108, 14, '#e4574b') + arms(36, 84, 78, m, '#ff8f84') + P_('M38 46C36 30 48 22 54 6c2 -5 8 -5 9 0 2 10 6 12 12 20 5 7 8 13 7 20z', '#fff6e6') + P_('M54 6c2 -5 8 -5 9 0 2 10 6 12 12 20 -10 -4 -20 -4 -29 1C50 19 52 12 54 6z', K) + '<path d="M56 12q-1 5 -4 9" stroke="#7a6d9c" stroke-width="2.6" stroke-linecap="round"/>' +
         P_('M36 56h48v40q0 11 -11 11H47q-11 0 -11 -11z', '#ff8f84') + P_('M35 45h50q4 0 4 4v5q0 4 -4 4H35q-4 0 -4 -4v-5q0 -4 4 -4z', '#ffd84a') + '<path d="M43 66v20" stroke="#ffc4bd" stroke-width="4" stroke-linecap="round"/>' + face(60, 76, 11, m) + O_(98, 104, 12, 5, K, 0);
     },
+    bjt: function (m) {   // 넥타이를 맨 서류 가방
+      return feet(60, 106, 20, '#e0a820') + arms(20, 100, 74, m, '#fbd040') + P_('M44 36V26q0 -8 8 -8h16q8 0 8 8v10', '', 7) + '<path d="M44 36V26q0 -8 8 -8h16q8 0 8 8v10" fill="none" stroke="#e0a820" stroke-width="2.6"/>' +
+        P_('M30 34h60q12 0 12 12v46q0 12 -12 12H30q-12 0 -12 -12V46q0 -12 12 -12z', '#fbd040') + '<path d="M28 46v16" stroke="#fff0b8" stroke-width="5" stroke-linecap="round"/>' + face(60, 58, 15, m) +
+        P_('M46 80l14 6 14 -6 -5 -4H51z', '#ffffff', 2.6) + P_('M56 84h8l4 14 -8 6 -8 -6z', '#e4486f', 2.6);
+    },
     aws: function (m) {
       return feet(60, 100, 18, '#4ea6f5') + arms(20, 100, 72, m, '#cfe9ff') + P_('M34 96c-16 0 -24 -10 -24 -21 0 -12 9 -20 20 -21C31 36 44 24 60 24c14 0 25 8 29 21 13 0 22 10 22 25 0 16 -10 26 -26 26z', '#cfe9ff') + '<path d="M38 50q3 -13 16 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M34 90h50q14 0 19 -10" fill="none" stroke="#82c7ff" stroke-width="5" stroke-linecap="round"/>' + face(60, 66, 15, m) +
         P_('M91 8L79 26h9l-4 14 15 -20h-9z', '#ffd84a', 2.8);

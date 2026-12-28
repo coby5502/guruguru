@@ -14,9 +14,10 @@ await new Promise(r => jw.listen(0, r));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-'));
 Object.assign(process.env, {
   GOOGLE_CLIENT_ID: 'cid.apps.googleusercontent.com', ADMIN_EMAILS: 'boss@example.com', ORIGINS: 'https://guruguru.app',
-  DB_PATH: path.join(dir, 't.db'), SITE_DIR: dir, COOKIE_SECURE: '0', GOOGLE_JWKS_URL: `http://127.0.0.1:${jw.address().port}/`,
+  DB_PATH: path.join(dir, 't.db'), SITE_DIR: dir, LIBRARY_DIR: path.join(dir, 'library'), COOKIE_SECURE: '0', GOOGLE_JWKS_URL: `http://127.0.0.1:${jw.address().port}/`,
 });
 fs.mkdirSync(path.join(dir, 'korean', 'pdf'), { recursive: true }); fs.writeFileSync(path.join(dir, 'korean', 'pdf', 'l1-guide.pdf'), '%PDF-test');
+fs.mkdirSync(path.join(dir, 'library', 'bjt', 'audio'), { recursive: true }); fs.writeFileSync(path.join(dir, 'library', 'bjt', 'books.json'), '{}'); fs.writeFileSync(path.join(dir, 'library', 'bjt', 'audio', 't1.mp3'), '0123456789');
 const { server, encryptPush } = await import('./server.mjs');
 await new Promise(r => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -73,6 +74,13 @@ for (const u of ['/pdf/l1-guide.pdf', '/korean/pdf/l1-guide.pdf']) { const pr = 
 assert.equal((await fetch(base + '/korean/pdf/l1-guide.pdf', { headers: { cookie: st.cookie } })).status, 403);
 assert.equal((await fetch(base + '/pdf/l2-guide.pdf', { headers: { cookie: te.cookie } })).status, 404);
 assert.equal((await fetch(base + '/pdf/..%2F..%2Fetc%2Fpasswd-guide.pdf', { headers: { cookie: te.cookie } })).status, 404);
+
+// 개인 자료(교재 문제·음원): 로그인 전 401, 학생·선생님 403, ADMIN_EMAILS 계정만 200. 음원은 부분 요청
+const lib = (u, cookie, range) => fetch(base + '/api/library/' + u, { headers: { ...(cookie && { cookie }), ...(range && { range }) } });
+for (const u of ['bjt/books.json', 'bjt/audio/t1.mp3']) { assert.equal((await lib(u)).status, 401); assert.equal((await lib(u, st.cookie)).status, 403); assert.equal((await lib(u, te.cookie)).status, 403); assert.equal((await lib(u, ad.cookie)).status, 200); }
+{ const p1 = await lib('bjt/audio/t1.mp3', ad.cookie, 'bytes=2-4'); assert.equal(p1.status, 206); assert.equal(p1.headers.get('content-range'), 'bytes 2-4/10'); assert.equal(await p1.text(), '234'); assert.match(p1.headers.get('cache-control'), /private/);
+  assert.equal(await (await lib('bjt/audio/t1.mp3', ad.cookie, 'bytes=-3')).text(), '789'); assert.equal((await lib('bjt/audio/t1.mp3', ad.cookie, 'bytes=50-')).status, 416); }
+for (const u of ['bjt/none.json', 'bjt/..%2F..%2Ft.db', '../t.db', 'bjt/audio/..%2F..%2F..%2Fkorean/pdf/l1-guide.pdf']) assert.equal((await lib(u, ad.cookie)).status, 404, u);
 // 반려
 r = await call('POST', `/api/admin/users/${te.j.id}`, { cookie: ad.cookie, body: { action: 'reject' } });
 assert.equal(r.j.view, 'student');

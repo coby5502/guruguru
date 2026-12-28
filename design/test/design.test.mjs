@@ -49,7 +49,7 @@ test('React 컴포넌트와 ui.js 의 마크업이 같다', async () => {
   for (const p of [{ pct: 0 }, { pct: 42, size: 'lg' }, { pct: 100, icon: 'check', size: 'sm' }, { pct: 10, label: 'N3', color: 'sky' }]) eq(h(m.Ring, p), G.ring(p));
   eq(h(m.Bar, { pct: 40, label: '진행' }), G.bar(40, '진행'));
   eq(h(m.Mark, { size: 'lg' }, 'DB'), G.mark('DB', { size: 'lg' }));
-  for (const app of ['hub', 'korean', 'japanese', 'jlpt', 'kanji', 'oracle', 'aws']) for (const mood of ['happy', 'wow', 'sad', 'think']) eq(h(m.Mascot, { app, mood, size: 'lg' }), G.mascot({ app, mood, size: 'lg' }));
+  for (const app of ['hub', 'korean', 'japanese', 'jlpt', 'bjt', 'kanji', 'oracle', 'aws']) for (const mood of ['happy', 'wow', 'sad', 'think']) eq(h(m.Mascot, { app, mood, size: 'lg' }), G.mascot({ app, mood, size: 'lg' }));
   eq(h(m.Today, { pct: 38, title: '제목', note: '설명', app: 'oracle' }), G.today({ pct: 38, title: '제목', note: '설명', app: 'oracle' }));
   eq(h(m.Say, { app: 'jlpt', mood: 'think' }, h('p', null, '한마디')), G.say('<p>한마디</p>', { app: 'jlpt', mood: 'think' }));
   eq(h(m.Block, { title: '제목', end: '끝' }, h('p', null, '내용')), G.block('제목', '<p>내용</p>', '끝'));

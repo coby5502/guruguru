@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.tsbuildinfo
+# 시판 교재를 옮긴 개인 학습용 자료. 공개 저장소에 올리지 않음 (DEPLOY.md)
+private/
