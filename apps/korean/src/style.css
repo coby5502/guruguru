@@ -19,7 +19,7 @@ audio{width:100%;min-width:220px;height:var(--gg-hit)}
 .ko-tile span{color:var(--gg-accent)}
 .ko-tile small{font-size:var(--gg-t-xs);color:var(--gg-ink2);text-align:center}
 .ko-tile:active,.ko-tile.playing,.ko-say.playing,.gg-bubble.playing{background:var(--gg-accent-s)}
-.ko-say{min-height:var(--gg-hit);padding:0 var(--gg-1);border:0;border-radius:var(--gg-r-s);background:none;color:var(--gg-accent);font:inherit;text-align:left;cursor:pointer}
+.ko-say{min-width:var(--gg-hit);min-height:var(--gg-hit);padding:0 var(--gg-1);border:0;border-radius:var(--gg-r-s);background:none;color:var(--gg-accent);font:inherit;text-align:left;cursor:pointer}
 
 /* 정답 가리기 */
 .ko-sheet:not(.show) .ko-ans{visibility:hidden}

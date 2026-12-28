@@ -80,7 +80,7 @@ var ENG = (function () {
   function fmtSQL(src) {
     src = String(src).trim();
     if (/\n/.test(src) || !/^(SELECT|WITH|INSERT|UPDATE|DELETE|CREATE|MERGE|ALTER)\b/i.test(src)) return src;
-    var tk = src.match(/--[^\n]*|'(?:[^']|'')*'|"[^"]*"|\s+|[A-Za-z_][\w$#]*|[\s\S]/g).map(function (t) { return /^\s+$/.test(t) ? ' ' : t; });
+    var tk = src.match(/--[^\n]*|\/\*[\s\S]*?\*\/|q'\[[\s\S]*?\]'|q'\{[\s\S]*?\}'|q'\([\s\S]*?\)'|q'<[\s\S]*?>'|'(?:[^']|'')*'|"[^"]*"|\s+|[A-Za-z_][\w$#]*|[\s\S]/gi).map(function (t) { return /^\s+$/.test(t) ? ' ' : t; });
     var up = tk.map(function (t) { return t.toUpperCase(); }), out = '', st = [{ ind: 0, sub: true }], i;
     function next(k, n) { for (n = n || 1; n > 0; n--) do k++; while (tk[k] === ' '); return up[k] || ''; }
     function prevIs(re) { for (var k = i - 1; k >= 0 && tk[k] === ' '; k--); return re.test(up[k] || ''); }
