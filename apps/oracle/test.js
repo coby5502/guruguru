@@ -20,6 +20,8 @@ require('sql.js')().then(SQL=>{
     if(s.t==='ex'){ex++;const db=ENG.freshDB();try{ENG.runAll(db,s.sql)}catch(e){console.log('EX',l.id,i,e.message)}db.close();}
     if(s.t==='fill'){const w=s.why.match(/[A-Za-z].*?;|(expdp|impdp|sqlplus|srvctl)[^—]*/);/* sample check */}
   }));
+  // 줄 나누기가 주석과 문자열 안을 건드리지 않는지
+  [["SELECT /* it's */ a FROM t WHERE c='x  y'","'x  y'"],["SELECT q'[it's  FROM  x]' FROM dual","q'[it's  FROM  x]'"],["SELECT a /* FROM  b */ FROM t","/* FROM  b */"]].forEach(([q,keep])=>{if(!ENG.fmtSQL(q).includes(keep)){bad++;console.log('FMT 글자 바뀜',ENG.fmtSQL(q));}});
   if(bad)process.exitCode=1;
   console.log('sql quizzes',n,'fail',bad,'examples',ex);
   const ops=COURSE.reduce((a,l)=>a+l.steps.length,0);console.log('lessons',COURSE.length,'steps',ops,'gloss',Object.keys(GLOSS).length);

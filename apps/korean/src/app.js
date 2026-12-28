@@ -33,7 +33,7 @@ ja:{gotCount:(n,m)=>`覚えた ${n} / ${m}`,stepsT:'ステップ',stepOf:n=>`ス
  wod:'今日のひとこと',done:'完了',next:'NEXT!',
  no:n=>`第${n}回`,tabs:['学ぶ','単語','クイズ'],
  test:'小テスト',showA:'答えを表示',hideA:'答えを隠す',points:'ここがポイント',
- hwT:'今週の宿題',noCards:'この回は単語カードはありません',flip:'タップでうら返す',got:'覚えた',list:'単語リスト',cnt:n=>`${n}語`,
+ hwT:'今週の宿題',noCards:'この回は単語カードはありません',flip:'タップでうら返す',got:'覚えた',list:'単語リスト',cnt:n=>`${n.toLocaleString()}語`,
  good:'よくできました！',retry:'もう一度',
  ok:'せいかい！',search:'韓国語・日本語で検索',all:'すべて',none:'見つかりませんでした',
  noVoice:'このブラウザは音声に対応していません',addVoice:'音が出ないときは端末の設定で韓国語の音声を追加してください',pBack:'戻る',pPrint:'印刷',view:'見る・印刷',
@@ -46,7 +46,7 @@ ko:{gotCount:(n,m)=>`외운 단어 ${n} / ${m}`,stepsT:'스텝',stepOf:n=>`스�
  wod:'오늘의 한마디',done:'완료',next:'NEXT!',
  no:n=>`제${n}회`,tabs:['배우기','단어','퀴즈'],
  test:'소테스트',showA:'정답 보기',hideA:'정답 숨기기',points:'지도 포인트',
- hwT:'숙제',noCards:'이번 회차는 단어 카드가 없어요',flip:'눌러서 뒤집기',got:'외웠어요',list:'단어 목록',cnt:n=>`${n}개`,
+ hwT:'숙제',noCards:'이번 회차는 단어 카드가 없어요',flip:'눌러서 뒤집기',got:'외웠어요',list:'단어 목록',cnt:n=>`${n.toLocaleString()}개`,
  good:'잘했어요!',retry:'다시 풀기',
  ok:'정답!',search:'한국어·일본어로 검색',all:'전체',none:'찾을 수 없어요',
  noVoice:'이 브라우저는 음성을 지원하지 않아요',addVoice:'소리가 안 나면 기기 설정에서 한국어 음성을 추가해 주세요',pBack:'돌아가기',pPrint:'인쇄',view:'보기·인쇄',
@@ -344,7 +344,7 @@ function paintBar(active){
   const n=(SOC.sum.unread||0)+(SOC.sum.requests||0)+(SOC.sum.todo||0);
   const items=AUTH==='boot'||AUTH==='out'||AUTH==='profile'?[]:[['home','#/',t.home,'home'],tv?['prints','#/prints',TMx().tprints,'file']:['words','#/words',tr('단어','単語'),'cards'],...(lessonsOn()?[['lessons','#/lessons',S_().tab,'chat',n>99?'99+':n]]:[]),['guide','#/guide',tv?TMx().tcur:t.guide,'map'],...(authed()?[['me','#/me',A().me,'user',SOC.sum.applies||0]]:[])]
     .map(([k,href,label,icon,dot])=>({href,label,icon,dot,on:k===on}));
-  const top=U.topbar({name:tr('한국어 교실','かんこくご教室'),glyph:'가',nav:items.length?items:null,streak:items.length?streak():null,lang:LANG}),tabs=items.length?U.tabbar(items):'';
+  const top=U.topbar({name:tr('한국어 교실','かんこくご\u200b教室'),glyph:'가',nav:items.length?items:null,streak:items.length?streak():null,lang:LANG}),tabs=items.length?U.tabbar(items):'';
   if(top+tabs===SHOWN)return;SHOWN=top+tabs;$('#top').innerHTML=top;$('#tabs').innerHTML=tabs;
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gg=lang]'))return;LANG=LANG==='ja'?'ko':'ja';store.set('lang',LANG);QL=null;applyLang();render(true)});

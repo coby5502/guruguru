@@ -114,7 +114,7 @@
   }
   function recordRail() {
     var nx = nextLesson(), best = SETS.filter(function (m) { return bestOf(m.id) != null; }).sort(function (a, b) { return bestOf(b.id) - bestOf(a.id); })[0];
-    return box('play', '다음 차례', '<p><b>' + esc(plain(nx.title)) + '</b></p><p class="gg-small gg-muted">' + esc(plain(nx.sub)) + '</p>' + btn('열기', { href: '#learn-' + nx.id, kind: 'primary', sm: true, block: true })) +
+    return box('play', '다음 차례', lessonProgress(nx).done ? '<p class="gg-small gg-muted">모든 레슨을 끝냈어요. 모의고사로 실력을 확인해 보세요.</p>' : '<p><b>' + esc(plain(nx.title)) + '</b></p><p class="gg-small gg-muted">' + esc(plain(nx.sub)) + '</p>' + btn('열기', { href: '#learn-' + nx.id, kind: 'primary', sm: true, block: true })) +
       box('chart', '내 기록', '<dl class="gg-kv"><div><dt>끝낸 레슨</dt><dd>' + doneIn(COURSE) + ' / ' + COURSE.length + '</dd></div><div><dt>경험치</dt><dd>' + S.xp + '</dd></div><div><dt>칭호</dt><dd>' + rank(S.xp) + '</dd></div><div><dt>연속 학습</dt><dd>' + streak() + '일</dd></div></dl>') +
       box('quiz', '실력 점검', '<p class="gg-small gg-muted">' + (best ? '최고 점수는 ' + esc(best.title) + ' ' + bestOf(best.id) + '%예요.' : '아직 모의고사를 안 풀었어요.') + '</p>' + btn('모의고사', { href: '#exam', sm: true, block: true }));
   }
@@ -180,7 +180,7 @@
       screen('map', quizHead(i, l.steps.length, (usesSQL ? iconBtn('table', '테이블 구조', 'data-schema') : '') + iconBtn('list', '레슨 순서', 'data-steps')) + '<div id="step"></div>', { act: true, left: left(), leftName: '레슨 단계', right: right });
       // 오른쪽 패널은 그대로 옮겨 와서 펼친 표와 스크롤이 유지되게
       if (keep) $('.ox-right').replaceWith(keep.el); keep = { el: $('.ox-right') };
-      $$('.ox-left [data-step]').forEach(function (b) { b.onclick = function () { show(+b.getAttribute('data-step')); }; });
+      $$('.ox-left [data-step]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-step'); show(+k); var c = $('.ox-left [data-step="' + k + '"]'); if (c) c.focus({ preventScroll: true }); }; });
       var cur = $('.ox-left [aria-current=step]'), rail = $('.ox-left'); if (cur) rail.scrollTop = Math.max(0, cur.offsetTop - 120);
       $('[data-exit]').onclick = function () { location.hash = 'map-' + l.lv; };
       $('[data-steps]').onclick = openSteps;
@@ -345,7 +345,7 @@
     var sc = e.target.closest('.ox-rail [data-sch]'), ins = e.target.closest('[data-ins]'), cp = e.target.closest('[data-copy]');
     if (sc) { var w = sc.closest('[data-schrail]'); schemaTab = sc.getAttribute('data-sch'); w.innerHTML = schemaBox(!!w.getAttribute('data-schrail')); $('[data-sch=' + schemaTab + ']', w).focus(); }
     if (ins) { if (curEd && curEd.ta.isConnected) curEd.insert(ins.getAttribute('data-ins')); else U.toast('편집기가 있는 단계에서 넣을 수 있어요'); }
-    if (cp) navigator.clipboard.writeText(cp.closest('.ox-sql').querySelector('pre').textContent).then(function () { U.toast('복사했어요'); }, function () { U.toast('복사하지 못했어요'); });
+    if (cp) (navigator.clipboard ? navigator.clipboard.writeText(cp.closest('.ox-sql').querySelector('pre').textContent) : Promise.reject()).then(function () { U.toast('복사했어요'); }, function () { U.toast('복사하지 못했어요'); });
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') hidePop();
@@ -353,7 +353,7 @@
     if (!keyHandler || e.metaKey || e.ctrlKey || e.altKey || $('.gg-sheet.open') || e.target.closest('input,textarea,select')) return;
     var n = +e.key;
     if (n >= 1 && n <= 9 && keyHandler.pick) keyHandler.pick(n - 1);
-    else if (e.key === 'Enter' && !e.target.closest('button,a')) keyHandler.enter();
+    else if (e.key === 'Enter' && !e.target.closest('button,a,summary')) keyHandler.enter();
   });
   function showPop(t) {
     hidePop(); var g = GLOSS[t.getAttribute('data-t')]; if (!g) return;
@@ -364,7 +364,7 @@
     if (y + ph > innerHeight - 96) y = Math.max(16, r.top - ph - 8);
     pop.style.left = Math.min(Math.max(16, r.left), innerWidth - pw - 16) + 'px'; pop.style.top = y + 'px';
   }
-  window.addEventListener('scroll', hidePop, { passive: true });
+  window.addEventListener('scroll', hidePop, { passive: true, capture: true });   // 옆 패널 안의 스크롤도
 
   /* ---------- 용어 ---------- */
   var gFilter = '전체', gQuery = '';
@@ -456,21 +456,22 @@
     function left() { return Math.max(0, Math.round((st.end - Date.now()) / 1000)); }
     function clock(s) { var p = function (x) { return ('0' + x).slice(-2); }; return p(Math.floor(s / 60)) + ':' + p(s % 60); }
     function paint() {
-      var i = st.cur, q = st.qs[i], A = arr(q.a), multi = A.length > 1, fin = st.practice && st.checked[i], mine = st.ans[i], last = i === n - 1;
+      var i = st.cur, q = st.qs[i], A = arr(q.a), multi = A.length > 1, fin = st.practice && st.checked[i], mine = st.ans[i], last = i === n - 1, railTop = ($('.ox-left') || {}).scrollTop;
       screen('exam', quizHead(i, n, (st.practice ? '' : '<span class="gg-timer" role="timer">' + ic('clock') + '<span></span></span><button type="button" class="gg-icon-btn" aria-pressed="' + !!st.flag[i] + '" aria-label="나중에 다시 보기" title="나중에 다시 보기" id="flag">' + ic('flag') + '</button>' + iconBtn('grid', '문항 목록', 'id="grid"')), fin) +
         question((q.k ? q.q : richText(q.q)) + (q.k && st.opt.ko ? '<small style="margin-top:8px">' + esc(q.k) + '</small>' : ''), multi && A.length, esc(q.t)) +
         answers(q.k ? q.o.map(esc) : q.o, multi, function (j) { return fin ? (A.indexOf(j) >= 0 ? 'ok' : mine.indexOf(j) >= 0 ? 'ng' : 'dim') : mine.indexOf(j) >= 0 ? 'sel' : ''; }, fin) +
         (fin ? feedback(right(i), explain(q, mine) + (q.from && LESSON[q.from] ? '<p style="margin-top:12px"><a class="gg-link" href="#learn-' + q.from + '">' + esc(LESSON[q.from].title) + ' 레슨 보기</a></p>' : '')) : ''), { act: true, left: box('grid', '문항 목록', '<p class="gg-small gg-muted">' + n + '문제 중 ' + st.ans.filter(function (x) { return x.length; }).length + '문제에 답했어요</p>' + qnav()), leftName: '문항 목록',
           right: box('info', '시험 정보', '<dl class="gg-kv"><div><dt>시험</dt><dd>' + esc(m.code) + '</dd></div><div><dt>방식</dt><dd>' + (st.practice ? '연습' : '실전') + '</dd></div><div><dt>합격선</dt><dd>' + m.pass + '%</dd></div>' + (st.practice ? '' : '<div><dt>제한 시간</dt><dd>' + m.min + '분</dd></div>') + '</dl>') +
             box('bulb', '키보드로 풀기', '<p class="gg-small"><kbd>1</kbd>~<kbd>' + q.o.length + '</kbd> 보기 고르기</p><p class="gg-small"><kbd>Enter</kbd> 다음으로</p>') });
-      $$('.ox-left [data-q]').forEach(function (b) { b.onclick = function () { go(+b.getAttribute('data-q')); }; });
+      $$('.ox-left [data-q]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-q'); go(+k); var c = $('.ox-left [data-q="' + k + '"]'); if (c) c.focus({ preventScroll: true }); }; });
+      if (railTop) $('.ox-left').scrollTop = railTop;
       dress(app);
       $('#act').innerHTML = '<button type="button" class="gg-icon-btn" id="prev" aria-label="이전 문제"' + (i ? '' : ' disabled') + '>' + ic('back') + '</button>' +
         (st.practice && !fin && multi ? btn('정답 확인', { kind: 'primary', attr: 'id="go"', off: !mine.length }) : btn(last ? (st.practice ? '결과 보기' : '제출하기') : fin || !st.practice ? '다음 문제' : '건너뛰기', { kind: fin || !st.practice ? 'primary' : '', attr: 'id="go"' }));
       $('#prev').onclick = function () { go(i - 1); };
       $('#go').onclick = function () { if (st.practice && !fin && multi) check(); else if (!last) go(i + 1); else if (st.practice) finish(); else openNav(); };
       $('[data-exit]').onclick = function () { location.hash = (m.mock ? 'mock-' : 'exam-') + m.id; };
-      if (!st.practice) { $('#flag').onclick = function () { st.flag[i] = !st.flag[i]; this.setAttribute('aria-pressed', st.flag[i]); }; $('#grid').onclick = openNav; tick(); }
+      if (!st.practice) { $('#flag').onclick = function () { st.flag[i] = !st.flag[i]; this.setAttribute('aria-pressed', st.flag[i]); var c = $('.ox-left [data-q="' + i + '"]'); if (c) { c.classList.toggle('flag', st.flag[i]); c.setAttribute('aria-label', (i + 1) + (st.flag[i] ? ' 표시함' : '')); } }; $('#grid').onclick = openNav; tick(); }
       $$('.gg-answer').forEach(function (b) { b.onclick = function () { pick(+b.getAttribute('data-i')); }; });
       keyHandler = { pick: pick, enter: function () { if (!$('#go').disabled) $('#go').click(); } };
       function pick(j) { if (fin || j >= q.o.length) return; st.ans[i] = toggleMulti(mine, j, multi); if (st.practice && !multi) check(); else { var y = scrollY; paint(); scrollTo(0, y); $$('.gg-answer')[j].focus({ preventScroll: true }); } }
