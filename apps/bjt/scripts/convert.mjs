@@ -10,15 +10,27 @@ const json = (f) => JSON.parse(fs.readFileSync(path.join(src, 'assets/data', f),
 const out = (f, o) => { const p = path.join(here, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(o)); };
 const map = (f, kind) => Object.fromEntries([...fs.readFileSync(path.join(src, 'lib/data', f), 'utf8').matchAll(new RegExp(`'((?:blue|mock)-P\\dS\\d-\\d+)':\\s*'assets/${kind}/([^']+)'`, 'g'))].map((m) => [m[1], m[2]]));
 
-// 원본에서 보기 2와 4가 같은 글로 잘못 옮겨진 문항. 해설이 말하는 보기 2('〜になってください')로 바로잡음
-const FIX = { 'mock-P1S2-10': (q) => { const from = '2. こちらでお待ちくださいませ。', to = 'こちらでお待ちになってください。'; if (q.choices[1] === q.choices[3]) { q.choices[1] = to; q.transcript = q.transcript.replace(from, `2. ${to}`); } } };
 const fix = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixes.json'), 'utf8'));
-// 고칠 글자가 원본에 없으면 멈춤 (원본이 바뀐 것이니 fixes.json 도 다시 봐야 함)
-const mend = (q) => { const r = fix.replace[q.id]; if (!r) return; if (!q.prompt.includes(r[0])) { if (q.prompt.includes(r[1])) return; throw new Error(`${q.id}: '${r[0]}' 가 없어요`); } for (const k of ['prompt', 'transcript']) if (q[k]) q[k] = q[k].replaceAll(r[0], r[1]); };
+// 음원을 받아 적어 대조한 결과로 문제와 스크립트를 바로잡음. 고칠 조각은 '처음<>끝' 으로 구간을 가리킬 수도 있음
+// 조각이 딱 한 번 나오지 않으면 멈춤 (원본이 바뀐 것이니 fixes.json 도 다시 봐야 함)
+const swap = (id, text, [from, to]) => {
+  const [head, tail = ''] = from.split('<>'), at = text.indexOf(head), end = text.indexOf(tail, at + head.length);
+  if (at < 0 || end < 0 || text.indexOf(head, at + 1) >= 0) throw new Error(`${id}: '${from}' 를 한 곳에서 찾지 못했어요`);
+  return text.slice(0, at) + to + text.slice(end + tail.length);
+};
+const mend = (q) => {
+  for (const r of fix.replace[q.id] ?? []) for (const k of ['prompt', 'transcript']) if (q[k]?.includes(r[0]) || k === 'prompt') q[k] = swap(q.id, q[k], r);
+  for (const [n, to] of Object.entries(fix.choice[q.id] ?? {})) {
+    if (!q.choices[n - 1]) throw new Error(`${q.id}: 보기 ${n} 이 없어요`);
+    q.choices[n - 1] = to;
+    q.transcript = q.transcript?.replace(new RegExp(`^(${n}\\. ?|${'①②③④'[n - 1]} ?).*$`, 'm'), (_, no) => no + to);
+  }
+  for (const r of fix.script[q.id] ?? []) q.transcript = swap(q.id, q.transcript, r);
+};
 const audio = map('audio_map.dart', 'audio'), image = map('image_map.dart', 'images'), books = {};
 const order = (q) => { const [, p, s, n] = q.id.match(/P(\d)S(\d)-(\d+)$/); return p * 1e4 + s * 1e3 + +n; };
 for (const [book, files] of [['blue', ['blue-questions', 'blue-p3']], ['mock', ['mock-questions', 'mock-p3']]]) {
-  books[book] = files.flatMap((f) => json(`${f}.json`).questions).sort((a, b) => order(a) - order(b)).map((q) => (FIX[q.id]?.(q), mend(q), {
+  books[book] = files.flatMap((f) => json(`${f}.json`).questions).sort((a, b) => order(a) - order(b)).map((q) => (mend(q), {
     id: q.id, q: q.prompt.replace(/([^。\n]{8,}。)\s+\1/g, '$1').replace(fix.cut[q.id] ? new RegExp(`\\s*${fix.cut[q.id]}(?=\\s|$)`) : /$^/, ''), o: q.choices, a: q.answer, e: fix.explain[q.id] ?? q.explanation_ko,
     ...(q.transcript && { t: q.transcript }), ...(audio[q.id] && { au: audio[q.id] }), ...(image[q.id] && !fix.noImage.includes(q.id) && { im: image[q.id] }), ...(fix.crop[q.id] && { cr: fix.crop[q.id] }), ...(fix.noFigure.includes(q.id) && { nf: 1 }),
   }));
