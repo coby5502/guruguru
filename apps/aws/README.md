@@ -1,6 +1,6 @@
 # AWS 자격증 (`/aws/`)
 
-AWS 자격증 12개 시험, 5,458문제. 화면은 `design/`(@gg), 문제와 자료는 한국어·일본어·영어.
+AWS 자격증 12개 시험, 5,436문제. 화면은 `design/`(@gg), 문제와 자료는 한국어·일본어·영어.
 
 - `scripts/data.mjs` 원본(`~/Git/AWS/web`)을 `public/data/`(문제 40개씩, 언어별)와 `src/data/exams.json` 으로 바꿈: `npm run data`
 - `src/lib/record.ts` 학습 기록의 모양과 합치기. 문제마다 4글자라 전부 풀어도 40KB 아래

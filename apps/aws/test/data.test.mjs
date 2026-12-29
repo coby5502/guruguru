@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, '..'), read = (f) => JSON.parse(f
 const exams = read('src/data/exams.json'), expand = (s) => s.split(',').flatMap((r) => { const [a, b = a] = r.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
 const files = (e, l) => Array.from({ length: Math.ceil(e.total / 40) }, (_, i) => read(`public/data/q/${e.id}.${l}.${i}.json`));
 
-test('시험 12개, 문제 5,458개', () => { assert.equal(exams.length, 12); assert.equal(exams.reduce((n, e) => n + e.total, 0), 5458); });
+test('시험 12개, 문제 5,436개', () => { assert.equal(exams.length, 12); assert.equal(exams.reduce((n, e) => n + e.total, 0), 5436); });
 for (const e of exams) test(`${e.code}: 세 언어의 문항 번호·정답·보기 수·그림이 같다`, () => {
   const nos = expand(e.nos), ko = files(e, 'ko').flat();
   assert.equal(nos.length, e.total);
@@ -28,6 +28,7 @@ test('글에 깨진 자국이 없다', () => {
     no(l === 'ko' ? /[ぁ-んァ-ヶ]/ : /[가-힣]/, '다른 언어');
     no(/\d+\s*(자|字|文字|chars?|characters)[)）]/, '글자 수 지시', q.e);
     no(/\[(미제공|未提供|Not provided)\]|옵션 내용 누락|ExamTopics/, '자리 채움');
+    if (l === 'en') no(/Singapore|PDPA|Cisco|Juniper|SRX Series|Genesys|Microsoft Purview|Azure network security group/, 'AWS와 관계없음', qo);
     if (l === 'en') { no(/\b(VP|AL|NL)[A-Z][a-z]{2,}/, '붙은 낱말', qo); no(/[a-z]\.(What|Which|The|How) /, '붙은 문장', qo); }
     if (!q.oi) { if (q.o.some((x) => !x)) bad.push(`${e.id}-${q.n}.${l} 빈 보기`); if (new Set(q.o).size !== q.o.length) bad.push(`${e.id}-${q.n}.${l} 같은 보기`); }
     if ((q.e.match(/^【/gm) ?? []).length < 3) bad.push(`${e.id}-${q.n}.${l} 해설 묶음`);

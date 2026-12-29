@@ -12,7 +12,7 @@ const int = (s: string | null, min: number, max: number, d: number) => { const n
 export function RunPage({ e, query }: { e: Exam; query: URLSearchParams }) {
   const lang = useQLang(), d = store.use(), mode = query.get('mode'), ranged = query.has('to');
   const from = int(query.get('from'), 1, e.total, 1), to = int(query.get('to'), from, e.total, e.total), end = Math.min(from + SET - 1, to);
-  const newMock = (): MockRun => ({ pos: pickMock(e, shuffle), picked: {}, i: 0, end: 0 });
+  const newMock = (): MockRun => ({ pos: pickMock(e, shuffle), picked: {}, i: 0, end: 0, n: e.total });
   const [run, setRun] = useState<Run>(() => {
     const here = resume(store.get(), e).pos;   // 이 세트를 풀던 중이면 그 문제부터 (새로고침 포함)
     if (mode === 'mock') { const m = mockRun.get(e.id) ?? newMock(); return { key: 0, pos: m.pos, start: m.i, mock: m }; }
