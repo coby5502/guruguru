@@ -2,8 +2,9 @@ import { ActionBar, Button, FlashDeck, go, IconButton, Main, QuizHead, Result, s
 import { useMemo, useState } from 'react';
 import { Ja, lang, Loaded, mean, reading } from '../components/Bits';
 import { KanjiView } from '../components/KanjiView';
+import { Recall } from '../components/Recall';
 import { Run } from '../components/Run';
-import { details, kankenOf, kanjis, orders, strokes, useLoad, words } from '../data';
+import { details, kankenOf, kanjis, orders, pictures, strokes, useLoad, words } from '../data';
 import { bare } from '../lib/gen';
 import { checkQuestions } from '../lib/questions';
 import { alive, decode, today } from '../lib/record';
@@ -12,16 +13,19 @@ import { getState, learn, review, wordIds } from '../store';
 
 const home = () => go('/');
 
-/** 오늘의 새 한자. 넘길 때마다 배운 것으로 적음 */
+/** 보기가 모자랄 때 쓸, 같은 급의 가까운 한자 */
+const nearby = (cs: string[], lv: string) => { const o = orders[lv], at = o.indexOf(cs[0]); return o.slice(Math.max(0, at - 6), at + cs.length + 6).filter((c) => !cs.includes(c)); };
+/** 오늘의 새 한자. 넘길 때마다 배운 것으로 적고, 다 넘기면 섞어서 다시 물음 */
 export function StudyPage({ ahead }: { ahead: boolean }) {
   const [cs] = useState(() => { const d = getState(), p = d.plan; return p ? todays(d.k, orders[p.lv], today(), p.per, p.start, ahead).fresh : []; });
-  const [i, setI] = useState(0), [quiz, setQuiz] = useState(false), lv = getState().plan?.lv ?? '10';
-  const st = useLoad(`study/${cs.join('')}`, async () => { const [k, d, s] = await Promise.all([kanjis(cs), details(cs), strokes(cs)]); return { k, d, s }; });
+  const [i, setI] = useState(0), [quiz, setQuiz] = useState(false), [missed, setMissed] = useState<string[] | null>(null), lv = getState().plan?.lv ?? '10';
+  const st = useLoad(`study/${cs.join('')}`, async () => { const [k, d, s, book, near] = await Promise.all([kanjis(cs), details(cs), strokes(cs), pictures(), kanjis(nearby(cs, lv))]); return { k, d, s, book, near }; });
   if (!cs.length) return <Main read><Empty icon="calendar" title={tr('오늘 배울 새 한자가 없어요', '今日の新しい漢字はありません')} action={<Button href="#/">{tr('홈으로', 'ホームへ')}</Button>}>{tr('계획을 세우거나 하루 한자 수를 늘려 보세요.', '計画を立てるか、1日の字数を増やしてみましょう。')}</Empty></Main>;
   if (quiz) return <Run id={`check/${cs.join('')}`} lv={lv} load={() => checkQuestions(cs, lv, lang())} onExit={home} />;
+  if (i >= cs.length && cs.length > 1 && !missed) return <Main read><Loaded of={st}>{({ k, near, book }) => <Recall ks={k} near={near} book={book} onExit={home} onDone={setMissed} />}</Loaded></Main>;
   if (i >= cs.length) {
     const canCheck = cs.some((c) => !['p1', '1'].includes(kankenOf(c)));
-    return <Main read><Result pct={100} title={tr(`새 한자 ${cs.length}자를 배웠어요`, `新しい漢字を${cs.length}字学びました`)} note={<><Ja>{cs.join(' ')}</Ja><br />{tr('잊을 때쯤 복습 카드로 다시 나와요', '忘れそうなころに復習カードで出てきます')}</>}>
+    return <Main read><Result pct={100} title={tr(`새 한자 ${cs.length}자를 배웠어요`, `新しい漢字を${cs.length}字学びました`)} note={<><Ja>{cs.join(' ')}</Ja><br />{missed?.length ? <>{tr('헷갈린 한자는 복습 카드로 더 일찍 나와요', '迷った漢字は復習カードに早めに出ます')}<br /><Ja>{missed.join(' ')}</Ja></> : tr('잊을 때쯤 복습 카드로 다시 나와요', '忘れそうなころに復習カードで出てきます')}</>}>
       {canCheck && <Button variant="primary" onClick={() => setQuiz(true)}>{tr('확인 문제 풀기', '確認問題を解く')}</Button>}<Button variant={canCheck ? 'ghost' : 'primary'} onClick={home}>{tr('홈으로', 'ホームへ')}</Button>
     </Result></Main>;
   }
@@ -30,7 +34,7 @@ export function StudyPage({ ahead }: { ahead: boolean }) {
     <Main read>
       <h1 className="gg-sr">{tr('새 한자 배우기', '新しい漢字を学ぶ')}</h1>
       <QuizHead index={i} total={cs.length} onExit={home} />
-      <Loaded of={st}>{({ k, d, s }) => <KanjiView key={cs[i]} k={k[i]} d={d[cs[i]]} paths={s[cs[i]]} />}</Loaded>
+      <Loaded of={st}>{({ k, d, s, book }) => <KanjiView key={cs[i]} k={k[i]} d={d[cs[i]]} paths={s[cs[i]]} book={book} />}</Loaded>
       <ActionBar>
         <IconButton name="back" label={tr('이전 한자', '前の漢字')} disabled={!i} onClick={() => setI(i - 1)} />
         <Button disabled={!st.data} onClick={() => next(true)}>{tr('이미 알아요', '知っている')}</Button>

@@ -7,6 +7,11 @@ export type Radical = [n: number, glyph: string, strokes: number, name: string, 
 export type Sentence = [ja: string, ko: string];
 export type Detail = { w: Word[]; wn: number; s: Sentence[]; a: [number, string][]; r: [number, string][]; m: string[] };
 export type WordFull = { id: number; s: string; r: string; ko: string; ja: string; jl: string; ex: Sentence[]; rel: [antonym: number, id: number, surface: string][] };
+/** 한자로 변하는 그림. shapes 의 k 는 그 한자의 k 번째 획을 그대로 쓰는 것 */
+export type Shape = { d?: string; k?: number; f?: string; s?: string; w?: number };
+export type Pic = { bg: string; shapes: Shape[]; strokes: string[]; ko: string; ja: string };
+/** p: 그림이 있는 한자 · b: 그림끼리 합친 한자 → 부품 */
+export type Book = { p: Record<string, Pic>; b: Record<string, string> };
 export type Gen = { okuri: Word[]; radical: [string, string, string[]][] };
 
 /** 받은 파일은 계속 가지고 있음. 실패한 것은 잊어서 다시 시도할 수 있게 */
@@ -73,9 +78,13 @@ export async function words(ids: number[]): Promise<WordFull[]> {
   return ids.flatMap((id) => { const r = files.get(n(id))?.[(id - 1) % index.wchunk]; return r ? [{ id, s: r[0], r: r[1], ko: r[2], ja: r[3], jl: r[4], ex: r[5], rel: r[6] }] : []; });
 }
 export const vocab = (lv: string) => get<Word[]>(`vocab/${lv}.json`);
+/** 읽기가 둘 이상인 말 → 모든 읽기 */
+export const readings = () => get<Record<string, string[]>>('readings.json');
 export const yojis = () => get<Yoji[]>('yoji.json');
 export const taigis = () => get<Taigi[]>('taigirui.json');
 export const radicals = () => get<Radical[]>('radicals.json');
+export const pictures = () => get<Book>('pictures.json');
+export const homePictures = () => get<Book>('pictures-home.json');
 export const gen = (lv: string) => get<Gen>(`gen/${lv}.json`);
 export const wordIndex = (lang: 'ko' | 'ja') => Promise.all([get<{ s: string[]; r: string[]; c: string; j: string }>('words/base.json'), get<string[]>(`words/${lang}.json`)]);
 

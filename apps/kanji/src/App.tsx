@@ -9,13 +9,15 @@ import { ExamPage, NotesPage } from './pages/Exam';
 import { Home } from './pages/Home';
 import { MePage } from './pages/MePage';
 import { PaperPage } from './pages/PaperPage';
+import { PicturesPage } from './pages/Pictures';
 import { PlanPage } from './pages/PlanPage';
+import { SpeedPage } from './pages/Speed';
 import { ReviewPage, StudyPage } from './pages/Study';
 import { WritePage } from './pages/WritePage';
 import { useStore } from './store';
 
 const tabs = (): (NavItem & { match: RegExp })[] => [
-  { href: '#/', label: tr('홈', 'ホーム'), icon: 'home', match: /^\/$|^\/(plan|study|review|level)/ },
+  { href: '#/', label: tr('홈', 'ホーム'), icon: 'home', match: /^\/$|^\/(plan|study|review|level|pictures|speed)/ },
   { href: '#/write', label: tr('쓰기', '書く'), icon: 'pen', match: /^\/write/ },
   { href: '#/exam', label: tr('문제', '問題'), icon: 'quiz', match: /^\/(exam|paper|notes)/ },
   { href: '#/dict', label: tr('사전', '辞典'), icon: 'search', match: /^\/(dict|kanji|word|yoji|radical)/ },
@@ -27,6 +29,8 @@ function Page() {
   if (!page) return <Home />;
   if (page === 'plan') return <PlanPage key={key} preset={query.get('lv')} />;
   if (page === 'study') return <StudyPage key={key} ahead={query.has('more')} />;
+  if (page === 'pictures') return <PicturesPage key={key} quiz={query.has('quiz')} />;
+  if (page === 'speed') return <SpeedPage key={key} preset={query.get('lv')} />;
   if (page === 'review') return <ReviewPage />;
   if (page === 'level' && isLevel(a)) return <LevelPage lv={a} />;
   if (page === 'write') return <WritePage key={key} char={query.get('k')} />;
