@@ -39,10 +39,12 @@ export const lastExam = (d: Rec) => exams.filter((e) => d.p[e.id]).sort((a, b) =
 /** 문제와 자료의 언어. 고르기 전에는 화면 언어 */
 export const useQLang = (): QLang => store.use().q || (document.documentElement.lang === 'ja' ? 'ja' : readLang());
 
+const totalOf = (id: string) => exams.find((e) => e.id === id)?.total;
 /** 보던 모의시험. 이 기기에만 저장 (새로고침해도 이어짐) */
-export type MockRun = { pos: number[]; picked: Record<string, number[]>; i: number; end: number };
+export type MockRun = { pos: number[]; picked: Record<string, number[]>; i: number; end: number; n?: number };
 const mkey = (id: string) => `aws:mock:${id}`;
 export const mockRun = {
-  get: (id: string): MockRun | null => { try { return JSON.parse(localStorage.getItem(mkey(id)) || 'null'); } catch { return null; } },
+  /** pos 는 문항 순서라, 문항을 빼거나 더해 전체 수(n)가 달라진 시험은 이어서 풀 수 없음. n 이 없는 예전 기록은 문항을 뺀 두 시험만 버림 */
+  get: (id: string): MockRun | null => { try { const m: MockRun | null = JSON.parse(localStorage.getItem(mkey(id)) || 'null'); return m && (m.n ? m.n === totalOf(id) : id !== 'ans' && id !== 'mla') ? m : null; } catch { return null; } },
   set: (id: string, m: MockRun | null) => { try { if (m) localStorage.setItem(mkey(id), JSON.stringify(m)); else localStorage.removeItem(mkey(id)); } catch { /* 저장할 수 없는 환경 */ } },
 };
