@@ -31,6 +31,9 @@ const CFG = {
   cookie: 'gg_sid',
   sessionDays: 180,
 };
+// 배포가 실제로 반영됐는지 확인용(scripts/smoke.mjs): 돌고 있는 코드의 지문과 자료 파일 수
+const CODE = crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex').slice(0, 12);
+const libCount = () => { try { return Object.fromEntries(fs.readdirSync(CFG.library, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => [d.name, fs.readdirSync(path.join(CFG.library, d.name), { recursive: true, withFileTypes: true }).filter(f => f.isFile()).length])); } catch { return {}; } };
 const KO = '/korean/';   // 한국어 앱 경로 (허브는 /)
 const JWKS_URL = env('GOOGLE_JWKS_URL', 'https://www.googleapis.com/oauth2/v3/certs');
 
@@ -485,7 +488,7 @@ async function handle(req, res) {
     if (CFG.origins.length && !o && !req.headers['sec-fetch-site']?.startsWith('same')) return send(res, 403, { error: 'origin' });
   }
 
-  if (p === '/api/health') return send(res, 200, { ok: true });
+  if (p === '/api/health') return send(res, 200, { ok: true, code: CODE, library: libCount() });
   if (p === '/api/config' && m === 'GET') return send(res, 200, { googleClientId: CFG.clientId, auth: !!CFG.clientId });
 
   if (p === '/api/auth/google' && m === 'POST') {

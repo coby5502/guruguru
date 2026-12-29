@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Accordion, Button, Buttons, Course, Example, Grid, Icon, List, Main, PageHead, Row, Search, Section, Stack, Table, go, speak } from '@gg';
-import { Cards, Load, NotFound, Runner, WordList, pickWords } from '../components/Bits';
+import { Cards, Load, NotFound, Runner, pickWords } from '../components/Bits';
+import { WordList } from '../components/Words';
 import { loadExpr, loadVocab, useLoad, type Entry } from '../lib/data';
 import { CONFUSE, KEIGO, PHRASES } from '../lib/keigo';
 import { CATS, catOf } from '../lib/parts';
@@ -18,23 +19,23 @@ export function StudyPage() {
         <Row href="#/study/keigo" lead={<Icon name="users" />} title="경어 구분" sub="존경어와 겸양어, 헷갈리는 짝" />
         {ex.data?.map((c) => <Row key={c.id} href={`#/study/expr/${c.id}`} lead={<Icon name="chat" />} title={c.t} end={`${c.x.length}문장`} />)}
       </List></Section>
-      <Section title="단어"><Load from={got}>{(v) => <Grid>{CATS.map((c) => { const ws = v.list.filter((e) => e[3] === c.id), n = done(d, ws); return <Course key={c.id} href={`#/study/words/${c.id}`} pct={(n / ws.length) * 100} title={c.name} note={n ? `${ws.length.toLocaleString()}개 중 ${n.toLocaleString()}개 외움` : `${ws.length.toLocaleString()}개`} />; })}</Grid>}</Load></Section>
+      <Section title="단어" end={<Button size="sm" variant="soft" icon="search" href="#/study/words/all">단어 찾기</Button>}><Load from={got}>{(v) => <Grid>{CATS.map((c) => { const ws = v.list.filter((e) => e[3] === c.id), n = done(d, ws); return <Course key={c.id} href={`#/study/words/${c.id}`} pct={(n / ws.length) * 100} title={c.name} note={n ? `${ws.length.toLocaleString()}개 중 ${n.toLocaleString()}개 외움` : `${ws.length.toLocaleString()}개`} />; })}</Grid>}</Load></Section>
     </Main>
   );
 }
 /** 분류별 단어. m=cards 카드, m=quiz 문제 */
 export function CatPage({ cat, mode }: { cat: string; mode: string | null }) {
-  const d = useData(), got = useLoad('vocab', loadVocab), [q, setQ] = useState(''), here = `/study/words/${cat}`, exit = () => go(here), c = catOf(cat);
+  const d = useData(), got = useLoad('vocab', loadVocab), [q, setQ] = useState(''), here = `/study/words/${cat}`, exit = () => go(here), c = cat === 'all' ? { name: '모든 단어' } : catOf(cat), of = (l: Entry[]) => (cat === 'all' ? l : l.filter((e) => e[3] === cat));
   if (!c) return <NotFound />;
-  if (mode) return <Main read><Load from={got}>{(v) => { const ws = v.list.filter((e) => e[3] === cat); return mode === 'cards' ? <Cards items={ws} onExit={exit} /> : <WordQuiz items={ws} pool={v.list} onExit={exit} />; }}</Load></Main>;
+  if (mode) return <Main read><Load from={got}>{(v) => { const ws = of(v.list); return mode === 'cards' ? <Cards items={ws} onExit={exit} /> : <WordQuiz items={ws} pool={v.list} onExit={exit} />; }}</Load></Main>;
   return (
     <Main read>
-      <PageHead back="#/study" title={c.name} sub={got.data && (() => { const ws = got.data.list.filter((e) => e[3] === cat); return `${ws.length.toLocaleString()}개 중 ${done(d, ws).toLocaleString()}개 외움`; })()} />
-      <Load from={got}>{(v) => { const ws = v.list.filter((e) => e[3] === cat), t = q.trim(), hit = t ? ws.filter((e) => e[0].includes(t) || e[1].includes(t) || e[2].includes(t)) : ws; return (
+      <PageHead back="#/study" title={c.name} sub={got.data && (() => { const ws = of(got.data.list); return `${ws.length.toLocaleString()}개 중 ${done(d, ws).toLocaleString()}개 외움`; })()} />
+      <Load from={got}>{(v) => { const ws = of(v.list), t = q.trim(), hit = t ? ws.filter((e) => e[0].includes(t) || e[1].includes(t) || e[2].includes(t)) : ws; return (
         <Stack>
           <Buttons><Button variant="primary" href={`#${here}?m=cards`}>카드로 외우기</Button><Button href={`#${here}?m=quiz`}>문제 풀기</Button></Buttons>
           <Search value={q} onChange={setQ} label="단어 찾기" placeholder="일본어, 읽기, 뜻" />
-          {hit.length ? <WordList key={t} items={hit} /> : <p className="gg-muted">찾는 단어가 이 분류에 없어요.</p>}
+          {hit.length ? <WordList key={t} items={hit} /> : <p className="gg-muted">{cat === 'all' ? '찾는 단어가 없어요.' : '찾는 단어가 이 분류에 없어요.'}</p>}
         </Stack>); }}</Load>
     </Main>
   );

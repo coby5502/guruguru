@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Account, Badge, Button, Buttons, Callout, Empty, FlashDeck, IconButton, List, Main, PageHead, Quiz, Row, Sheet, Skeleton, Stack, shuffle, speak, type QuizItem, type QuizResult } from '@gg';
-import { loadBooks, loadHanja, useLoad, type Entry, type Loaded } from '../lib/data';
-import { PARTS, catOf } from '../lib/parts';
-import { learn, level, record, store, toggleWord, useData } from '../lib/store';
+import { Account, Button, Buttons, Callout, Empty, FlashDeck, Main, PageHead, Quiz, Skeleton, Stack, shuffle, speak, type QuizItem, type QuizResult } from '@gg';
+import { loadBooks, useLoad, type Entry, type Loaded } from '../lib/data';
+import { PARTS, estimate } from '../lib/parts';
+import { learn, level, record, store } from '../lib/store';
 import { Ja } from '../lib/text';
 
 const Waiting = () => <div role="status" aria-label="불러오는 중"><Stack><Skeleton height={64} /><Skeleton height={64} /><Skeleton height={64} /></Stack></div>;
@@ -21,35 +21,6 @@ export function Books({ children }: { children: ReactNode }) {
   return <Load from={got}>{() => null}</Load>;
 }
 export const NotFound = () => <Main read><PageHead back="#/" title="BJT 준비" /><Empty icon="search" title="페이지를 찾을 수 없어요" action={<Button href="#/">홈으로</Button>} /></Main>;
-export const Say = ({ text }: { text: string }) => <IconButton name="speaker" label="듣기" onClick={() => speak(text.replace(/[○〜～]/g, ''))} />;
-
-const LEVEL = ['연습 중', '1단계', '2단계', '3단계', '4단계', '외웠어요'];
-export function WordSheet({ word, onClose }: { word: Entry | null; onClose: () => void }) {
-  const [shown, setShown] = useState(word); if (word && word !== shown) setShown(word);
-  const d = useData(), hanja = useLoad(shown ? 'hanja' : null, loadHanja), [w, r, m, cat] = shown ?? ['', '', '', ''], has = (d.b[w] ?? 0) > 0, lv = level(d, w), ks = [...new Set([...w])].filter((c) => /[一-龯々]/.test(c) && (!hanja.data || hanja.data[c]));
-  return (
-    <Sheet open={!!word} title="단어 뜻" onClose={onClose}>
-      <Stack>
-        <div className="gg-hstack gg-between"><div><p className="gg-h1" lang="ja">{w}</p>{r !== w && <p className="gg-muted" lang="ja">{r}</p>}</div><Say text={r || w} /></div>
-        <p>{m}</p>
-        {!!ks.length && <List>{ks.map((k) => <Row key={k} lead={<span className="gg-h2 gg-kanji" lang="ja">{k}</span>} title={hanja.data?.[k] ?? (hanja.failed ? '훈음을 불러오지 못했어요' : ' ')} />)}</List>}
-        <Button variant={has ? 'default' : 'primary'} block icon="bookmark" onClick={() => toggleWord(w)}>{has ? '단어장에서 빼기' : '단어장에 담기'}</Button>
-        <p className="gg-caption">{catOf(cat)?.name}{lv >= 0 && `, ${LEVEL[lv]}`}</p>
-      </Stack>
-    </Sheet>
-  );
-}
-export function WordList({ items }: { items: Entry[] }) {
-  const d = useData(), [n, setN] = useState(50), [on, setOn] = useState<Entry | null>(null);
-  return (
-    <Stack>
-      <List>{items.slice(0, n).map((e) => { const lv = level(d, e[0]); return <Row key={e[0]} title={<span lang="ja">{e[0]}{e[1] !== e[0] && <small className="gg-muted"> {e[1]}</small>}</span>} sub={e[2]} end={lv >= 0 ? <Badge tone={lv >= 5 ? 'ok' : undefined}>{LEVEL[lv]}</Badge> : undefined} onClick={() => setOn(e)} />; })}</List>
-      {items.length > n && <Button block onClick={() => setN(n + 100)}>{(items.length - n).toLocaleString()}개 더 보기</Button>}
-      <WordSheet word={on} onClose={() => setOn(null)} />
-    </Stack>
-  );
-}
-
 /** 한 번에 공부할 단어: 덜 외운 것부터, 같은 단계끼리는 섞어서 */
 export const pickWords = (items: Entry[], n = 20) => { const d = store.get(); return shuffle(items).sort((a, b) => level(d, a[0]) - level(d, b[0])).slice(0, n); };
 export function Cards({ items, onExit }: { items: Entry[]; onExit: () => void }) {
@@ -60,6 +31,8 @@ export function Cards({ items, onExit }: { items: Entry[]; onExit: () => void })
 
 /** 부문별 점수 */
 export const byPart = (rs: { id: string; ok: boolean }[]) => PARTS.flatMap((p) => { const x = rs.filter((r) => r.id.includes(`-${p.id}`)); return x.length ? [{ id: p.id, name: p.name, ok: x.filter((r) => r.ok).length, n: x.length }] : []; });
+/** 전체를 실전으로 풀었을 때의 어림 점수. 실제 시험은 문항마다 배점이 달라 참고만 */
+export const estNote = (rs: QuizResult[]) => { const e = estimate(rs.filter((r) => r.ok).length, rs.length); return <>{scoreNote(rs)}<br /><b>추정 점수 {e.score}점, {e.level}</b><br /><small>정답률로 어림한 점수예요. 실제 시험의 채점 방식은 달라요.</small></>; };
 export const scoreNote = (rs: QuizResult[]) => { const g = byPart(rs); return g.length > 1 ? <span className="bjt-score">{g.map((x) => [<span key={x.id}>{x.name}</span>, <b key={`${x.id}n`}>{x.ok} / {x.n}</b>])}</span> : undefined; };
 /** 연습 풀이: 고르면 바로 채점하고 저장. again 을 주면 다시 할 때 새 문제를 뽑음 */
 export function Runner({ items, onExit, words, again }: { items: QuizItem[]; onExit: () => void; words?: boolean; again?: () => QuizItem[] }) {

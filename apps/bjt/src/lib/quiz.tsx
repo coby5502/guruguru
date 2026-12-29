@@ -1,21 +1,29 @@
-import { Accordion, AudioPlayer, Card, Prose, Stack, shuffle, type QuizItem } from '@gg';
+import { Accordion, AudioPlayer, Callout, Card, Prose, Stack, shuffle, type QuizItem } from '@gg';
 import { audioSrc, imageSrc, loadBooks, type BookQ, type Entry } from './data';
+import { QWords } from '../components/Words';
 import { bookOf, sectionOf, type BookId } from './parts';
 import { Doc, Ja, Lookup, Mix, split } from './text';
 
+/** 교재 사진. crop [원본 폭, 높이, x, y, 폭, 높이] 이 있으면 스캔 여백을 빼고 그 자리만 */
+function Photo({ src, crop }: { src: string; crop?: number[] }) {
+  if (!crop) return <img className="bjt-photo" src={src} alt="문제 사진" />;
+  const [W, , x, y, w, h] = crop;
+  return <div className="bjt-photo bjt-crop" style={{ aspectRatio: `${w} / ${h}` }}><img src={src} alt="문제 사진" style={{ width: `${(W / w) * 100}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` }} /></div>;
+}
 /** 교재 문항 → 공통 Quiz 문제. test 면 풀이 중 낱말 뜻을 막음 */
 function item(x: BookQ, test: boolean, mixed: boolean): QuizItem {
   const { ask, guide, doc } = split(x.q), s = sectionOf(x.id), [book, , n] = x.id.split('-'), name = `${s.name} ${n}번`;
   return {
     id: x.id, source: <>{mixed && `${bookOf(book)!.name}, `}{name}{guide && <><br /><Ja>{guide}</Ja></>}</>,
-    context: (x.au || x.im || doc) ? <div className="bjt-context"><Stack>
+    context: (x.au || x.im || x.nf || doc) ? <div className="bjt-context"><Stack>
       {x.au && <AudioPlayer src={audioSrc(x.au)} label={`${name} 듣기`} />}
-      {x.im && <img className="bjt-photo" src={imageSrc(x.im)} alt="문제 사진" />}
+      {x.im && <Photo src={imageSrc(x.im)} crop={x.cr} />}
+      {x.nf && <Callout tone="warn" title="그래프나 표가 없는 문제예요">원본 자료에 그림이 들어 있지 않아요. 교재가 있으면 함께 보고, 없으면 해설로 확인하세요.</Callout>}
       {doc && <Card><Lookup off={test}><Doc text={doc} /></Lookup></Card>}
     </Stack></div> : undefined,
     prompt: <Lookup off={test}><Ja>{ask.split('\n').map((l, i) => <span key={i}>{i > 0 && <br />}{l}</span>)}</Ja></Lookup>,
     choices: x.o.map((o) => <Ja>{o}</Ja>), answer: [x.a],
-    explain: <Lookup><Stack><Prose><p><Mix text={x.e} /></p></Prose>{x.t && <Accordion items={[{ id: 't', title: '스크립트', body: <Doc text={x.t} /> }]} />}</Stack></Lookup>,
+    explain: <Stack><Lookup><Stack><Prose><p><Mix text={x.e} /></p></Prose>{x.t && <Accordion items={[{ id: 't', title: '스크립트', body: <Doc text={x.t} /> }]} />}</Stack></Lookup><QWords text={[x.q.replace(/^(ビジネスシーンの|次の文の).*(ください。|どれですか。)/, ''), ...x.o, x.t ?? ''].join('\n')} /></Stack>,
   };
 }
 export async function bookItems(ids: string[], { test = false } = {}): Promise<QuizItem[]> {

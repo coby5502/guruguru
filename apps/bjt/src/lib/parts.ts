@@ -37,6 +37,8 @@ export const LEVELS: [string, string, string][] = [
   ['J4', '200~319', '한정된 비즈니스 상황에서 최소한으로 소통할 수 있어요'],
   ['J5', '0~199', '비즈니스 일본어로 소통하기가 거의 어려워요'],
 ];
+/** 정답률을 800점으로 옮긴 어림 점수와 급 */
+export const estimate = (ok: number, n: number) => { const score = n ? Math.round((ok / n) * 800) : 0; return { score, level: LEVELS.find(([, r]) => score >= parseInt(r, 10))![0] }; };
 /** 단어 분류 */
 export const CATS = [
   { id: 'meeting', name: '회의' }, { id: 'comm', name: '전화와 메일' }, { id: 'keigo', name: '경어' }, { id: 'org', name: '조직과 인사' },

@@ -58,6 +58,8 @@ cd apps/japanese && npm run dev                 # 앱 하나만 개발 서버로
 ### BJT (`apps/bjt`)
 
 - 단어, 표현, 한자는 `public/data` 에 있어요. 교재 문제·음원·그림은 `private/` 에 생기고 git 에서 제외돼요. `node scripts/convert.mjs <bjt-web 폴더>` 로 둘 다 만들어요.
+- 원본에서 바로잡는 내용(어긋난 해설, 사진 여백, 그림이 없는 문항, 단어 조각)은 `scripts/fixes.json` 에 적어요. 원본은 그대로 두고 변환할 때 적용돼요.
+- 배포 끝의 확인(`scripts/smoke.mjs`)이 `/api/health` 로 API 가 새 코드로 다시 시작했는지, 교재 파일이 다 올라갔는지도 봐요.
 - **교재 자료는 시판 교재를 옮긴 개인 학습용이에요. 이 저장소에 커밋하지 마세요.** 원본은 비공개 저장소 `bjt-web` 에 있어요.
 - 배포 때 Repository secret `BJT_SOURCE_KEY`(bjt-web 의 읽기 전용 배포 키)가 있으면 자료를 받아 API 코드 옆 `library/bjt/` 로 올려요. 없으면 시험 화면에 자료가 없다고 나와요.
 - 자료는 `ADMIN_EMAILS` 계정으로 로그인했을 때만 `/api/library/bjt/…` 로 열려요. `dist/` 에 들어가면 `npm run check` 가 막아요. Nginx 설정은 바꿀 것이 없어요.
