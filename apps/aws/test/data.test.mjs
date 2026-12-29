@@ -41,6 +41,21 @@ test('글에 깨진 자국이 없다', () => {
   }
   assert.deepEqual(bad, []);
 });
+test('똑같은 문제는 정답도 같고, 번역과 해설이 온전하다', () => {
+  const bad = [], norm = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const e of exams) {
+    const [ko, ja, en] = ['ko', 'ja', 'en'].map((l) => files(e, l).flat()), seen = new Map();
+    en.forEach((q, i) => {
+      const id = `${e.id}-${q.n}`, key = norm(q.q) + q.o.map(norm).sort().join('|') + q.oi, a = q.a.map((x) => norm(q.o[x])).sort().join('|');
+      if (seen.has(key) && seen.get(key).a !== a) bad.push(`${seen.get(key).id}, ${id} 같은 문제인데 정답이 다름`); else seen.set(key, { id, a });
+      for (const [l, t] of [['ko', ko[i]], ['ja', ja[i]]]) if (q.q.length > 150 && t.q.length < q.q.length * 0.33) bad.push(`${id}.${l} 줄인 번역`);
+      if (/[가-힣]{14,}/.test(ko[i].e)) bad.push(`${id} 띄어쓰기 없는 해설`);
+      if ([ko[i], ja[i], q].some((x) => /\bQ\d{2,3}\b/.test(x.e))) bad.push(`${id} 해설이 다른 문제 번호를 가리킴`);
+      if (/guardrail/i.test(q.o.join()) && !/security polic/i.test(q.o.join()) && /보안 ?정책/.test(ko[i].o.join())) bad.push(`${id} guardrail 번역`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
 test('모든 문제를 풀어도 기록은 40KB 아래', () => {
   let d = empty;
   for (const e of exams) for (const n of expand(e.nos)) d = mark(d, e.id, n, n % 3 > 0);
