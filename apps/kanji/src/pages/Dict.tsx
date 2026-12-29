@@ -2,7 +2,7 @@ import { Button, Buttons, Chip, Chips, Empty, Field, go, Icon, IconButton, KeyVa
 import { useDeferredValue, useMemo, useState } from 'react';
 import { goBack, Ja, KanjiGrid, lang, Loaded, lvName, MarkButton, mean, NotFound, reading, Sentences, WordList } from '../components/Bits';
 import { KanjiView } from '../components/KanjiView';
-import { allKanji, details, has, kanjis, orders, radicals, strokes, useLoad, wordIndex, words, yojis, type WordFull } from '../data';
+import { allKanji, details, has, kanjis, orders, pictures, radicals, strokes, useLoad, wordIndex, words, yojis, type WordFull } from '../data';
 import { isJlpt, KANKEN, LEVELS } from '../lib/exam';
 import { bare, hasKanji, normKana, type Kanji, type Yoji } from '../lib/gen';
 import { alive } from '../lib/record';
@@ -109,12 +109,12 @@ function YojiDict() {
 const YojiRows = ({ items }: { items: Yoji[] }) => <List>{items.map((y) => <Row key={y[0]} href={`#/yoji/${y[0]}`} title={<Ja>{y[1]}</Ja>} sub={<><Ja>{y[2]}</Ja><br />{mean({ ko: y[3], ja: y[4] })}</>} />)}</List>;
 
 export function KanjiPage({ c }: { c: string }) {
-  const st = useLoad(`kanji/${c}`, async () => { const [[k], d, s, rs] = await Promise.all([kanjis([c]), details([c]), strokes([c]), radicals()]); return { k, d: d[c], s: s[c] as string[] | undefined, r: rs.find((x) => x[0] === k.rad) }; });
+  const st = useLoad(`kanji/${c}`, async () => { const [[k], d, s, rs, book] = await Promise.all([kanjis([c]), details([c]), strokes([c]), radicals(), pictures()]); return { k, book, d: d[c], s: s[c] as string[] | undefined, r: rs.find((x) => x[0] === k.rad) }; });
   return (
     <Main read>
       <PageHead onBack={goBack('/dict')} title={<span lang="ja" className="gg-kanji">{c}</span>} sub={st.data ? mean(st.data.k) : undefined} end={<MarkButton c={c} />} />
-      <Loaded of={st}>{({ k, d, s, r }) => <>
-        <KanjiView k={k} d={d} paths={s} full />
+      <Loaded of={st}>{({ k, d, s, r, book }) => <>
+        <KanjiView k={k} d={d} paths={s} book={book} full />
         <Section title={tr('더 보기', 'もっと見る')}><List>
           {r && <Row href={`#/radical/${r[0]}`} lead={<span className="kanji-lead" lang="ja">{r[1]}</span>} title={tr('같은 부수의 한자', '同じ部首の漢字')} sub={<><Ja>{r[3]}</Ja>, {tr(`${r[6]}자`, `${r[6]}字`)}</>} />}
           {s && <Row href={`#/write?k=${encodeURIComponent(c)}`} lead={<Icon name="pen" />} title={tr('쓰기 연습', '書く練習')} sub={tr('본보기를 끄고 외워서 써 볼 수 있어요', 'お手本を消して書けます')} />}

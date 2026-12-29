@@ -97,6 +97,13 @@ for i, lv in enumerate(KKS):
     put(f'vocab/{lv}.json', ok[:400])
 for lv in JLS: put(f'vocab/{lv}.json', [w for w in W.values() if WX[w[0]][1] == lv and len(w[1]) >= 2])
 
+# 스피드 퀴즈: 급별 단어에 있는 말의 읽기가 사전에 둘 이상이면 모두 적어 둠(다른 읽기를 오답으로 내지 않게)
+asked = {w[1] for lv in KKS + JLS for w in json.load(open(os.path.join(OUT, f'vocab/{lv}.json'), encoding='utf-8'))}
+says = defaultdict(set)
+for w in W.values():
+    if w[1] in asked: says[w[1]].add(w[2])
+put('readings.json', {s: sorted(r) for s, r in sorted(says.items()) if len(r) > 1})
+
 # ---------- 만들어 내는 문제의 재료 ----------
 hira, stem = re.compile(r'^[\u3040-\u309f]+$'), re.compile(r'^[\u4e00-\u9fff]$')
 for lv in KKS:
@@ -125,6 +132,16 @@ for (kind, kk), rows in bank.items():
         put(f'q/{kind}-{kk}-{c // QCHUNK}.json', part)
         qi[kind][kk].append([part[0][0], len(part), [by[j] for j in range(6)]])   # [첫 id, 수, [JLPT 없음, N1, … N5]]
 
+# ---------- 그림으로 외우기: 손으로 그린 그림(KanjiVG 와 같은 109×109 칸)과 그림끼리 합친 글자 ----------
+SRC = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(DB)), '../..'))
+book = json.load(open(next(f for d in ('PictureArt', 'WritingCanvas') if os.path.exists(f := os.path.join(SRC, d, 'Resources/pictures.json'))), encoding='utf-8'))
+lits = {k['lit']: k for k in master}
+for c, p in book['pictures'].items(): assert strokes[lits[c]['id']] == p['strokes'], f'{c}: 그림과 획순 자료의 획이 다름'
+assert all(c in book['pictures'] for b in book['builds'].values() for c in b)
+art = {c: dict(bg=p['bg'], shapes=p['shapes'], strokes=p['strokes'], ko=p['story']['ko'], ja=p['story']['ja']) for c, p in book['pictures'].items()}
+put('pictures.json', dict(p={k['lit']: art[k['lit']] for k in master if k['lit'] in art}, b=book['builds']))
+put('pictures-home.json', dict(p={c: art[c] for c in '山犬木出魚火王花'}, b={}))   # 홈에 띄우는 몇 장만
+
 put('index.json', dict(chunk=CHUNK, wchunk=WCHUNK, order={lv: ''.join(k['lit'] for k in v) for lv, v in order.items()}, q=qi))
 put('meta.json', dict(source=dict(
     kanji=one('select count(*) from kanji'), levels={KK[a]: b for a, b in q('select level_label, count(*) from kanken_membership group by 1')},
@@ -132,7 +149,7 @@ put('meta.json', dict(source=dict(
     readings=one("select count(*) from reading where lang_axis in ('on','kun')"), strokes=one('select count(*) from stroke_order'), strokeKanji=one('select count(distinct kanji_id) from stroke_order'),
     words=one('select count(*) from word'), jlptWords=one('select count(*) from word where jlpt_level is not null'), sentences=one('select count(*) from sentence'),
     questions=one('select count(*) from jlpt_question'), kinds=dict(q('select kind, count(*) from jlpt_question group by 1')),
-    yoji=one('select count(*) from yojijukugo'), taigirui=one('select count(*) from taigirui'), radicals=one('select count(*) from radical_reference'))))
+    yoji=one('select count(*) from yojijukugo'), taigirui=one('select count(*) from taigirui'), radicals=one('select count(*) from radical_reference'), pictures=len(art), builds=len(book['builds']))))
 linked = {i for v in ks.values() for i in v} | {i for v in ws.values() for i in v}
 size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs)
 files = sum(len(fs) for _, _, fs in os.walk(OUT))

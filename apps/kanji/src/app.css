@@ -27,3 +27,39 @@ div.kanji-fig { margin-bottom: var(--gg-4); }
 .kanji-chart i > b { width: 100%; border-radius: var(--gg-r-s) var(--gg-r-s) 0 0; border: var(--gg-bd); border-bottom: 0; background: var(--gg-pop); }
 /* 단어에서 쓸 글자 고르기: 한 글자라 좁아서 누름 영역을 지킴 */
 .kanji-chars .gg-chip { min-width: var(--gg-12); }
+/* 그림으로 외우기: 색은 그림 자료의 것. 한자는 어두운 테마에서도 진하게 */
+.kanji-pic { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--gg-r-l); }
+.kanji-pic path { stroke-linecap: round; stroke-linejoin: round; }
+.kanji-pic > .kanji-pic-ink { fill: none; stroke: var(--gg-on-pop); stroke-width: 6.5; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.kanji-pic.on > .kanji-pic-ink { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--gg-slow) var(--gg-ease) calc(var(--i) * var(--gg-fast)), opacity 0s calc(var(--i) * var(--gg-fast)); }
+.kanji-morph { display: block; width: 100%; max-width: calc(var(--gg-16) * 4); margin-inline: auto; border: var(--gg-bd); border-radius: var(--gg-r-xl); box-shadow: var(--gg-stick); overflow: hidden; }
+.kanji-morph:active { transform: translate(3px, 3px); box-shadow: none; }
+.kanji-morph .kanji-pic { border-radius: 0; }
+.kanji-story { display: grid; gap: var(--gg-4); justify-items: center; text-align: center; }
+.kanji-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gg-8); }
+.kanji-parts > div { position: relative; display: grid; gap: var(--gg-1); width: var(--gg-16); text-align: center; font-family: var(--gg-f-kanji); font-size: var(--gg-t-xl); line-height: 1.2; }
+.kanji-parts > div + div::before { content: '+'; position: absolute; top: calc(var(--gg-8) - .6em); left: calc(var(--gg-8) * -1); width: var(--gg-8); color: var(--gg-ink2); }
+.kanji-story .kanji-parts > div { width: calc(var(--gg-16) + var(--gg-6)); }
+.kanji-story .kanji-parts > div + div::before { top: calc((var(--gg-16) + var(--gg-6)) / 2 - .6em); }
+.kanji-tip { display: grid; grid-template-columns: calc(var(--gg-16) + var(--gg-6)) minmax(0, 1fr); gap: var(--gg-4); align-items: center; margin-top: var(--gg-2); }
+.gg-feedback > .kanji-parts { justify-content: flex-start; margin-block: var(--gg-2); }
+.kanji-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--gg-16) + var(--gg-8)), 1fr)); gap: var(--gg-3); }
+.kanji-pics > a { border: var(--gg-bd); border-radius: var(--gg-r-l); box-shadow: var(--gg-stick-s); overflow: hidden; content-visibility: auto; contain-intrinsic-size: calc(var(--gg-16) * 1.5); }
+.kanji-pics > a:active { transform: translate(2px, 2px); box-shadow: none; }
+.kanji-pics .kanji-pic { border-radius: 0; }
+.kanji-ask { max-width: calc(var(--gg-16) * 3); margin: 0 auto var(--gg-4); }
+.kanji-ask .kanji-pic { border: var(--gg-bd); }
+/* 홈의 그림 띠: 몇 장이 오른쪽으로 이어짐 */
+.kanji-strip { display: grid; gap: var(--gg-1); margin-bottom: var(--gg-4); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-l); background: var(--gg-pink-s); box-shadow: var(--gg-stick); overflow: hidden; }
+.kanji-strip > b { font: 700 var(--gg-t-lg)/var(--gg-lh-tight) var(--gg-d); }
+.kanji-strip > small { font-size: var(--gg-t-sm); color: var(--gg-ink2); }
+.kanji-strip > span { display: flex; gap: var(--gg-3); height: calc(var(--gg-16) + var(--gg-6)); margin-top: var(--gg-2); }
+.kanji-strip .kanji-pic { width: calc(var(--gg-16) + var(--gg-6)); flex-shrink: 0; }
+.kanji-strip:active { transform: translate(3px, 3px); box-shadow: none; }
+/* 스피드 퀴즈와 마무리 복습: 크게 묻는 말, 한자 보기, 점수 줄 */
+.kanji-word { display: block; font-size: min(calc(var(--gg-t-3xl) * 1.4), 12vw); font-weight: 600; line-height: 1.4; text-align: center; }
+.kanji-word:not([lang]) { font-size: var(--gg-t-2xl); }
+.gg-question > .kanji-gloss { min-height: 2lh; margin: var(--gg-1) 0 0; text-align: center; }
+.kanji-opt { font-family: var(--gg-f-kanji); font-size: var(--gg-t-2xl); }
+.kanji-score { display: flex; align-items: center; gap: var(--gg-3); min-height: var(--gg-8); margin-bottom: var(--gg-3); font-variant-numeric: tabular-nums; }
+.kanji-score > b { font: 700 var(--gg-t-xl)/1.2 var(--gg-d); }

@@ -25,6 +25,10 @@ export function ExamPage({ preset }: { preset: string | null }) {
           <Row onClick={() => setRun({ id: `weak/${lv}`, load: async () => shuffled((await Promise.all(weak.map((w) => questions(lv, w.id, 7, lang())))).flat()) })} lead={<Icon name="target" />} title={tr('약한 유형 모아 풀기', '苦手な形式をまとめて')} sub={names} />
         </List>
       </Section>
+      <Section title={tr('가볍게 풀기', '気軽に解く')}><List>
+        <Row href={`#/speed?lv=${lv}`} lead={<Icon name="flame" />} title={tr('60초 스피드 퀴즈', '60秒スピードクイズ')} sub={d.sp[lv] ? tr(`최고 ${d.sp[lv]}점`, `ベスト${d.sp[lv]}点`) : tr('단어의 읽는 법을 골라요', '単語の読み方を選びます')} />
+        <Row href="#/pictures?quiz" lead={<Icon name="cards" />} title={tr('그림 퀴즈', '絵クイズ')} sub={tr('그림을 보고 한자를 맞혀요', '絵を見て漢字を当てます')} />
+      </List></Section>
       <Section title={tr('유형별 연습', '形式別の練習')} note={tr('20문제씩', '20問ずつ')}>
         <List>{secs.map((s) => { const st = d.st[`${lv}|${s.id}`]; return <Row key={s.id} onClick={() => setRun({ id: `${lv}/${s.id}`, load: () => questions(lv, s.id, 20, lang()) })} title={tr(SECTIONS[s.id].ko, s.title)} sub={tr(SECTIONS[s.id].askKo, SECTIONS[s.id].askJa)} end={st && <><span className="gg-sr">{tr('정답률', '正答率')} </span>{Math.round((st[1] / st[0]) * 100)}%</>} />; })}</List>
       </Section>

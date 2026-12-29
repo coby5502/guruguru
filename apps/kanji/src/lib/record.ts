@@ -24,14 +24,15 @@ export function grade(rec: Rec | null, g: Grade, day: number): Rec {
   return { ...r.state, due: day + r.days, last: day, lapses: (rec?.lapses ?? 0) + (g === 1 ? 1 : 0), reps: (rec?.reps ?? 0) + 1 };
 }
 
-/** 두 기기의 기록을 합침: 나중에 본 쪽, 같은 날이면 지운 것보다 있는 쪽, 더 많이 본 쪽 */
+/** 두 기기의 기록을 합침: 나중에 본 쪽, 같은 날이면 지운 것보다 있는 쪽, 더 많이 본 쪽, 더 많이 틀린 쪽 */
 export function mergeRecs(a: Record<string, string>, b: Record<string, string>) {
   const r = { ...a };
   for (const [k, v] of Object.entries(b)) {
     const o = r[k];
     if (!o) { r[k] = v; continue; }
     const d = lastOf(v) - lastOf(o);
-    if (d > 0 || (d === 0 && alive(v) && (!alive(o) || decode(v).reps > decode(o).reps))) r[k] = v;
+    const more = () => { const x = decode(v), y = decode(o); return x.reps - y.reps || x.lapses - y.lapses; };
+    if (d > 0 || (d === 0 && alive(v) && (!alive(o) || more() > 0))) r[k] = v;
   }
   return r;
 }
