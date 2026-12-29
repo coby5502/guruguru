@@ -3,8 +3,10 @@
 const LOOK = { А: 'A', В: 'B', С: 'C', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', Т: 'T', Х: 'X', Ш: 'I', а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', ю: '.' };
 /** 스캔에서 잘못 읽힌 글자 */
 const OCR = [['ECSLinearl OPercentEveryl Minutes', 'ECSLinear10PercentEvery1Minutes'], ['CodeDepioy', 'CodeDeploy'], ['lambd:Vpclds', 'lambda:VpcIds'], ['lambda Vpclds', 'lambda:VpcIds'], ['Vpclds', 'VpcIds'], ['VpcSourcelp', 'VpcSourceIp'],
-  ['InvokeFunclion', 'InvokeFunction'], ['DeleleItem', 'DeleteItem'], ['CPUUtilizalion', 'CPUUtilization'], ['PrincipalOrglD', 'PrincipalOrgID'], ['CryptoCurroncy', 'CryptoCurrency'], [' oc2:RunInstances', ' ec2:RunInstances'], ['the focal AWS Region', 'the local AWS Region'], ['CIoudFront', 'CloudFront']];
-export const ocr = (s) => OCR.reduce((t, [x, y]) => t.replaceAll(x, y), s).replace(/(dynamodb:[A-Z]\w+?)(?=dynamodb:)/g, '$1\n');
+  ['InvokeFunclion', 'InvokeFunction'], ['DeleleItem', 'DeleteItem'], ['CPUUtilizalion', 'CPUUtilization'], ['PrincipalOrglD', 'PrincipalOrgID'], ['CryptoCurroncy', 'CryptoCurrency'], [' oc2:RunInstances', ' ec2:RunInstances'], ['the focal AWS Region', 'the local AWS Region'], ['CIoudFront', 'CloudFront'], ['Cioud', 'Cloud']];
+export const ocr = (s) => OCR.reduce((t, [x, y]) => t.replaceAll(x, y), s).replace(/(dynamodb:[A-Z]\w+?)(?=dynamodb:)/g, '$1\n')
+  // 붙은 단계 번호: "Amazon EC2.2. Package" → "Amazon EC2. 2. Package"
+  .replace(/(?<=EC2|S3|[a-z)])\.([2-9])\. (?=[A-Z])/g, '. $1. ');
 /** 점 뒤에 대문자가 와도 한 낱말인 것 */
 const DOTTED = /aws_bedrock\.|CodeDeployDefault\.|StackVariables\.|Content\.Bucket|GetRecords\.|DeliveryToS3\.|FailedHealthChecks|Elb\.Internal|States\.(ALL|Runtime)|driver\.Block|Connection\.Thing|RequestTag\.|\.OutsideAWS|LoginSuccess\.B|tag\.Env/;
 const COLON = /(?<![:\w/.-])(following|follows|below|data|values|tiers|that|policy|text|requires|is|endpoint|attached|bucket|repository|section|root|function|error|parameter|mappings|code|permissions|template|deployment|users|components|requirements|security|account|authentication|statement|in|level|entry|user|records|message|table|format|role|EventBridge|Zone|IaC\)|IdPs\)):(?=["A-Z])/g;

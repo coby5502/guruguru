@@ -492,7 +492,7 @@ code { font-family: var(--gg-f-mono); font-size: .9em; }
 .gg-qhead > .gg-icon-btn:last-child:not(:first-child), .gg-pagehead > .gg-icon-btn:last-child:not(:first-child) { margin-right: -10px; }
 .gg-qhead > .gg-bar { flex: 1; }
 .gg-qhead > .gg-count { font-size: var(--gg-t-sm); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gg-ink2); white-space: nowrap; }
-.gg-question { font-size: var(--gg-t-lg); font-weight: 500; line-height: 1.7; margin-bottom: var(--gg-5); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-l); background: var(--gg-surface); }
+.gg-question { font-size: var(--gg-t-lg); font-weight: 500; line-height: 1.7; margin-bottom: var(--gg-5); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-l); background: var(--gg-surface); overflow-wrap: anywhere; }
 .gg-question > small { display: block; margin-bottom: var(--gg-1); font-size: var(--gg-t-sm); font-weight: 400; color: var(--gg-ink2); }
 .gg-question u { text-decoration-color: var(--gg-accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .gg-answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gg-3); }
@@ -512,7 +512,7 @@ code { font-family: var(--gg-f-mono); font-size: .9em; }
 @keyframes gg-pop { 40% { transform: scale(1.02); } }
 @keyframes gg-shake { 25% { transform: translateX(-5px); } 60% { transform: translateX(5px); } }
 
-.gg-feedback { position: relative; margin-top: var(--gg-6); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-l); background: var(--gg-surface); box-shadow: var(--gg-stick); font-size: var(--gg-t-md); }
+.gg-feedback { position: relative; margin-top: var(--gg-6); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-l); background: var(--gg-surface); box-shadow: var(--gg-stick); font-size: var(--gg-t-md); overflow-wrap: anywhere; }
 .gg-feedback > b:first-child { display: flex; align-items: center; gap: var(--gg-2); min-height: 32px; margin-bottom: var(--gg-1); font-size: 20px; }
 .gg-feedback > .gg-mascot { position: absolute; right: var(--gg-4); top: -26px; width: 72px; height: 72px; }
 .gg-feedback:has(> .gg-mascot) > b:first-child { padding-right: 84px; }
