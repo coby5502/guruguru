@@ -12,6 +12,8 @@ test('단어: 개수, 분류, 뜻, 겹침', () => {
   assert.equal(base.length, +src('store.ts').match(/WORDS = (\d+)/)[1]);
   assert.equal(new Set(base.map((e) => e[0])).size, base.length);
   for (const e of v) assert.ok(e[0] && e[1] && e[2] && cats.includes(e[3]), e.join());
+  for (const e of v) if (e[4]) assert.ok(v.some((x) => x[0] === e[4]), `${e[0]} → ${e[4]}`);
+  assert.ok(!v.some((e) => /불완전|단편/.test(e[2])));
   for (const c of cats) assert.ok(base.some((e) => e[3] === c), c);
 });
 test('표현과 한자 음훈', () => {
@@ -26,6 +28,7 @@ test('교재: 문항 번호, 정답, 해설, 음원, 그림', { skip: !fs.exists
       assert.ok(q.q && q.e && q.o.length === 4 && new Set(q.o).size === 4 && q.o[q.a], q.id);
       assert.equal(!!q.au, !q.id.includes('-P3'), q.id);
       if (q.au) assert.ok(q.t && fs.statSync(path.join(root, 'private/audio', q.au)).size > 10000, q.id);
+      if (q.cr) assert.ok(q.im && q.cr.length === 6 && q.cr[2] + q.cr[4] <= q.cr[0] && q.cr[3] + q.cr[5] <= q.cr[1], q.id);
       if (q.im) assert.ok(fs.existsSync(path.join(root, 'private/images', q.im)), q.id);
       if (q.id.includes('P1S1')) assert.ok(q.im, q.id);
     }

@@ -33,7 +33,7 @@ export function merge(a: Data, b: Data): Data {
 /** 외운 단어로 치는 단계 */
 export const KNOWN = 1;
 /** 사전형 단어 수 (test 가 data 와 맞는지 확인) */
-export const WORDS = 2547;
+export const WORDS = 2533;
 export const knownWords = (d: Data) => Object.values(d.s).filter((x) => x[0] >= KNOWN).length;
 export const total = BOOKS.reduce((s, b) => s + qids(b.id).length, 0) + WORDS;
 export const store = createStore<Data>({ app: 'bjt', key: 'bjt:v1', empty, merge, summary: (d) => ({ done: Object.keys(d.q).length + knownWords(d), total, streak: liveStreak(d.streak) }) });
@@ -53,6 +53,7 @@ export const learn = (w: string, ok: boolean) => store.set((d) => {
   return { s: { ...d.s, [w]: [ok ? Math.min(5, Math.max(1, lv + 1)) : Math.max(0, lv - 1), seen + 1, wrong + (ok ? 0 : 1), Date.now()] } };
 }, true);
 export const toggleWord = (w: string) => store.set((d) => ({ b: { ...d.b, [w]: (d.b[w] ?? 0) > 0 ? -Date.now() : Date.now() } }));
+export const saveWords = (ws: string[]) => store.set((d) => ({ b: { ...d.b, ...Object.fromEntries(ws.map((w) => [w, Date.now()])) } }));
 export const clearBook = (book: BookId) => store.set((d) => {
   const mock = { ...d.mock }; delete mock[book];
   return { q: Object.fromEntries(Object.entries(d.q).filter(([id]) => !id.startsWith(`${book}-`))), mock, r: { ...d.r, [book]: Date.now() }, ...(d.draft?.book === book && { draft: null, draftAt: Date.now() }) };

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Buttons, Callout, Empty, Icon, List, Main, Options, PageHead, Quiz, Ring, Row, Section, Sheet, Stack, Table, go, toast, type QuizItem } from '@gg';
-import { Books, Load, Runner, byPart, scoreNote } from '../components/Bits';
+import { Books, Load, Runner, byPart, estNote, scoreNote } from '../components/Bits';
 import { useLoad } from '../lib/data';
-import { BOOKS, PARTS, SECTIONS, bookOf, minutes, qids, scopeName, type BookId } from '../lib/parts';
+import { BOOKS, PARTS, SECTIONS, bookOf, minutes, estimate, qids, scopeName, type BookId } from '../lib/parts';
 import { bookItems } from '../lib/quiz';
 import { clearBook, record, saveDraft, saveMock, score, store, useData, wrongIds, type Draft } from '../lib/store';
 import { Ja } from '../lib/text';
@@ -37,7 +37,7 @@ export function BookPage({ book, solve }: { book: BookId; solve: string | null }
       <PageHead back="#/exams" title={b.name} sub={`${all.n}문제 중 ${all.done}문제 풂`} end={<Ring pct={all.pct} />} />
       <Books>
         <Buttons><Button variant="primary" href={`#${here}?s=all`}>{!all.done ? '연습으로 풀기' : all.done < all.n ? '이어서 풀기' : '처음부터 다시 풀기'}</Button><Button href={`#${here}/test`}>실전처럼 풀기</Button></Buttons>
-        {mock && <Section title="최근 실전 결과" note={`${new Date(mock.t).getMonth() + 1}월 ${new Date(mock.t).getDate()}일`}><Table rowHead head={['부문', '맞은 문제', '정답률']} rows={Object.entries(mock.g).map(([g, [ok, n]]) => [scopeName(g), `${ok} / ${n}`, `${Math.round((ok / n) * 100)}%`])} /></Section>}
+        {mock && <Section title="최근 실전 결과" note={`${new Date(mock.t).getMonth() + 1}월 ${new Date(mock.t).getDate()}일`}><Stack><Table rowHead head={['부문', '맞은 문제', '정답률']} rows={Object.entries(mock.g).map(([g, [ok, n]]) => [scopeName(g), `${ok} / ${n}`, `${Math.round((ok / n) * 100)}%`])} />{mock.s === 'all' && (() => { const g = Object.values(mock.g), e = estimate(g.reduce((s, x) => s + x[0], 0), g.reduce((s, x) => s + x[1], 0)); return <p className="gg-small gg-muted">추정 점수 {e.score}점, {e.level}. 정답률로 어림한 점수예요.</p>; })()}</Stack></Section>}
         {PARTS.map((p) => { const s = score(d, qids(book, p.id)); return (
           <Section key={p.id} title={p.name} note={s.done ? `${s.done}문제 중 ${s.ok}문제 맞음` : `${s.n}문제`} end={<Button size="sm" variant="soft" href={`#${here}?s=${p.id}`} aria-label={`${p.name} 모두 풀기`}>모두 풀기</Button>}>
             <List>{SECTIONS.filter((x) => x.id.startsWith(p.id)).map((x) => { const y = score(d, qids(book, x.id)); return <Row key={x.id} href={`#${here}?s=${x.id}`} title={x.name} sub={<><Ja>{x.ja}</Ja>{y.done ? `, ${y.done}문제 중 ${y.ok}문제 맞음` : `, ${y.n}문제`}</>} end={y.done ? `${y.done} / ${y.n}` : undefined} />; })}</List>
@@ -81,8 +81,8 @@ function Paper({ items, run, onExit, onAgain }: { items: QuizItem[]; run: Draft;
   return (
     <Quiz mode="exam" items={items} minutes={run.left / 60} start={run.i} initial={Object.fromEntries(Object.entries(run.p).map(([id, x]) => [id, [x]]))}
       onMove={(i, picked) => { pos.current = { i, p: Object.fromEntries(Object.entries(picked).filter(([, v]) => v.length).map(([id, v]) => [id, v[0]])) }; keep(); }}
-      onExit={() => { keep(); onExit(); }} onRetryWrong={onAgain} resultNote={scoreNote}
-      onFinish={(r) => { over.current = true; record(r); saveMock(run.book, { s: run.scope, g: Object.fromEntries(byPart(r).map((x) => [x.id, [x.ok, x.n]])) }); saveDraft(null); }} />
+      onExit={() => { keep(); onExit(); }} onRetryWrong={onAgain} resultNote={run.scope === 'all' ? estNote : scoreNote}
+      onFinish={(r) => { over.current = true; record(r.filter((x) => x.picked.length)); saveMock(run.book, { s: run.scope, g: Object.fromEntries(byPart(r).map((x) => [x.id, [x.ok, x.n]])) }); saveDraft(null); }} />
   );
 }
 

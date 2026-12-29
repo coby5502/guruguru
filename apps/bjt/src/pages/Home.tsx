@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Accordion, Account, Button, Buttons, Chip, Chips, Course, Empty, Grid, Icon, List, Main, PageHead, Row, Section, Sheet, Stack, Stats, Table, Today, go, liveStreak, toast } from '@gg';
-import { Cards, Load, WordList } from '../components/Bits';
+import { Cards, Load } from '../components/Bits';
+import { WordList } from '../components/Words';
 import { loadBooks, loadVocab, useLoad, type Entry } from '../lib/data';
 import { BOOKS, LEVELS, bookOf, qids, scopeName } from '../lib/parts';
 import { WORDS, knownWords, saved, score, store, total, useData, wrongIds } from '../lib/store';

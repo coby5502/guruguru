@@ -80,6 +80,7 @@ const lib = (u, cookie, range) => fetch(base + '/api/library/' + u, { headers: {
 for (const u of ['bjt/books.json', 'bjt/audio/t1.mp3']) { assert.equal((await lib(u)).status, 401); assert.equal((await lib(u, st.cookie)).status, 403); assert.equal((await lib(u, te.cookie)).status, 403); assert.equal((await lib(u, ad.cookie)).status, 200); }
 { const p1 = await lib('bjt/audio/t1.mp3', ad.cookie, 'bytes=2-4'); assert.equal(p1.status, 206); assert.equal(p1.headers.get('content-range'), 'bytes 2-4/10'); assert.equal(await p1.text(), '234'); assert.match(p1.headers.get('cache-control'), /private/);
   assert.equal(await (await lib('bjt/audio/t1.mp3', ad.cookie, 'bytes=-3')).text(), '789'); assert.equal((await lib('bjt/audio/t1.mp3', ad.cookie, 'bytes=50-')).status, 416); }
+{ const h = (await call('GET', '/api/health')).j; assert.equal(h.ok, true); assert.match(h.code, /^[0-9a-f]{12}$/); assert.deepEqual(h.library, { bjt: 2 }); }
 for (const u of ['bjt/none.json', 'bjt/..%2F..%2Ft.db', '../t.db', 'bjt/audio/..%2F..%2F..%2Fkorean/pdf/l1-guide.pdf']) assert.equal((await lib(u, ad.cookie)).status, 404, u);
 // 반려
 r = await call('POST', `/api/admin/users/${te.j.id}`, { cookie: ad.cookie, body: { action: 'reject' } });
