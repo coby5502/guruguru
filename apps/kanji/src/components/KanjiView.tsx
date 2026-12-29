@@ -1,23 +1,26 @@
 import { Button, Chip, Chips, go, KeyValue, List, Row, Section, Stack, StrokeOrder, Tabs, tr } from '@gg';
 import { useState } from 'react';
-import type { Detail } from '../data';
+import type { Book, Detail } from '../data';
 import type { Kanji } from '../lib/gen';
 import { alive, decode } from '../lib/record';
 import { useStore } from '../store';
 import { day, Ja, lvName, mean, reading, Sentences, WordList } from './Bits';
+import { Morph, Parts, story } from './Picture';
 import { WriteTrainer } from './Write';
 
-/** 한자 하나: 획순과 써 보기, 뜻·읽기, 단어, 예문. 학습 카드와 사전이 함께 씀 */
-export function KanjiView({ k, d, paths, full }: { k: Kanji; d: Detail; paths?: string[]; full?: boolean }) {
+/** 한자 하나: 그림, 획순과 써 보기, 뜻·읽기, 단어, 예문. 학습 카드와 사전이 함께 씀 */
+export function KanjiView({ k, d, paths, book, full }: { k: Kanji; d: Detail; paths?: string[]; book: Book; full?: boolean }) {
   const { set, k: recs } = useStore();
-  const [tab, setTab] = useState<'see' | 'write'>('see'), [play, setPlay] = useState(0), rec = recs[k.c];
+  const pic = book.p[k.c], parts = book.b[k.c];
+  const [tab, setTab] = useState<'pic' | 'see' | 'write'>(pic || parts ? 'pic' : 'see'), [play, setPlay] = useState(0), rec = recs[k.c];
   const words = d.w.map(([id, s, r, ko, ja]) => ({ id, s, r, ko, ja }));
   return (
     <>
       {paths ? (
         <Stack>
-          <Tabs label={tr('한자 보기 방식', '表示の切り替え')} value={tab} onChange={setTab} items={[{ id: 'see', label: tr('획순 보기', '筆順を見る') }, { id: 'write', label: tr('써 보기', '書いてみる') }]} />
-          {tab === 'see' ? <><StrokeOrder paths={paths} play={play} label={tr(`${k.c}, ${paths.length}획`, `${k.c}、${paths.length}画`)} /><Button size="sm" fit icon="play" onClick={() => setPlay(play + 1)}>{tr('획순 재생', '筆順を再生')}</Button></>
+          <Tabs label={tr('한자 보기 방식', '表示の切り替え')} value={tab} onChange={setTab} items={[...(pic || parts ? [{ id: 'pic' as const, label: tr('그림', '絵') }] : []), { id: 'see', label: tr('획순 보기', '筆順を見る') }, { id: 'write', label: tr('써 보기', '書いてみる') }]} />
+          {tab === 'pic' ? (pic ? <div className="kanji-story"><Morph c={k.c} p={pic} /><p>{story(pic)}</p></div> : <div className="kanji-story"><Parts cs={parts} book={book} /><p>{tr('이 그림들이 합쳐진 한자예요', 'この絵を組み合わせた漢字です')}</p></div>)
+            : tab === 'see' ? <><StrokeOrder paths={paths} play={play} label={tr(`${k.c}, ${paths.length}획`, `${k.c}、${paths.length}画`)} /><Button size="sm" fit icon="play" onClick={() => setPlay(play + 1)}>{tr('획순 재생', '筆順を再生')}</Button></>
             : <WriteTrainer key={k.c} char={k.c} paths={paths} guide={set.guide} />}
         </Stack>
       ) : <><p lang="ja" className="kanji-glyph">{k.c}</p><p className="gg-small gg-muted">{tr('획순 자료가 없는 한자예요', '筆順データのない漢字です')}</p></>}

@@ -48,7 +48,7 @@ test('급마다 모든 대문이 채워지고, 문제마다 정답은 하나', (
 test('은행의 모든 문제는 정답 보기가 있고, 급마다 유형에 문제가 있음', () => {
   let n = 0;
   for (const [kind, by] of Object.entries(index.q)) for (const [kk, cs] of Object.entries(by)) cs.forEach((_, i) => json(`q/${kind}-${kk}-${i}.json`).forEach((r) => { n++; assert.ok(r[4][r[5]] !== undefined && new Set(r[4]).size === r[4].length, `${r[0]} ${r[4]}`); }));
-  assert.equal(n, 18617);
+  assert.equal(n, json('meta.json').source.questions);
   for (const lv of JLPT) for (const s of sectionsOf(lv)) assert.ok(Object.values(index.q[SECTIONS[s.id].kind]).flat().reduce((a, c) => a + c[2][+lv[1]], 0) >= 20, `${lv} ${s.id}`);
 });
 test('음독·훈독 보기에 같은 한자의 다른 읽기가 없음', () => {

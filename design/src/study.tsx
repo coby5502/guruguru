@@ -26,8 +26,8 @@ export function QuestionNav({ items, current, onPick }: { items: { state?: QNavS
   return <div className="gg-qnav">{items.map((q, i) => <button key={i} type="button" className={cx(q.state, q.flag && 'flag', i === current && 'cur')} aria-current={i === current ? 'true' : undefined} aria-label={`${i + 1}${q.flag ? tr(' 표시함', ' マーク') : ''}`} onClick={() => onPick(i)}>{i + 1}</button>)}</div>;
 }
 export const clock = (s: number) => { const p = (n: number) => String(n).padStart(2, '0'), h = Math.floor(s / 3600); return (h ? `${h}:` : '') + p(Math.floor((s % 3600) / 60)) + ':' + p(Math.floor(s % 60)); };
-/** 남은 시간. 5분 아래면 빨강 */
-export function Timer({ seconds }: { seconds: number }) { return <span className={cx('gg-timer', seconds < 300 && 'low')} role="timer"><Icon name="clock" />{clock(seconds)}</span>; }
+/** 남은 시간. low 초(기본 5분) 아래면 빨강 */
+export function Timer({ seconds, low = 300 }: { seconds: number; low?: number }) { return <span className={cx('gg-timer', seconds < low && 'low')} role="timer"><Icon name="clock" />{clock(seconds)}</span>; }
 /** 끝난 화면: 링 + 한마디 + 다음 행동 */
 export function Result({ pct, label, title, note, children }: Kids & { pct: number; label?: string; title: string; note?: ReactNode }) {
   return <div className="gg-result"><Mascot mood={ui.moodOf(pct)} /><Ring pct={pct} size="lg" label={label} /><h1>{title}</h1>{note && <p>{note}</p>}{children && <Buttons>{children}</Buttons>}</div>;
