@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { BookId } from './parts';
 
-/** 단어 한 줄: 말, 읽기, 뜻, 분류, 활용형이면 사전형 */
+/** 단어 한 줄: 말, 읽기, 뜻, 분류, 활용형이면 사전형. 사전형이 자기 자신이면 글에서 찾을 때만 쓰는 말 */
 export type Entry = [w: string, r: string, m: string, cat: string, base?: string];
 export type Expr = { id: string; t: string; x: [ja: string, ko: string, note: string][] };
-/** 교재 문항. t 스크립트, au 음원, im 그림 */
-export type BookQ = { id: string; q: string; o: string[]; a: number; e: string; t?: string; au?: string; im?: string };
+/** 교재 문항. t 스크립트, au 음원, im 그림, cr 그림에서 보여 줄 자리, nf 원본에 그래프나 표가 없음 */
+export type BookQ = { id: string; q: string; o: string[]; a: number; e: string; t?: string; au?: string; im?: string; cr?: number[]; nf?: 1 };
 export type Books = Record<BookId, BookQ[]>;
 export type Vocab = { list: Entry[]; word: Map<string, Entry>; head: Map<string, Entry[]> };
 
@@ -45,6 +45,17 @@ export function wordAt(text: string, at: number, d: Vocab): Entry | undefined {
     if (e && at < i + e[0].length) return (e[4] && d.word.get(e[4])) || e;
     i += e ? e[0].length : 1;
   }
+}
+
+/** 글에 나온 단어 (사전형으로, 한 번씩) */
+export function wordsIn(text: string, d: Vocab): Entry[] {
+  const out = new Map<string, Entry>();
+  for (let i = 0; i < text.length;) {
+    const e = d.head.get(text[i])?.find((x) => text.startsWith(x[0], i)), b = e && ((e[4] && d.word.get(e[4])) || e);
+    if (b && !b[4]) out.set(b[0], b);
+    i += e ? e[0].length : 1;
+  }
+  return [...out.values()];
 }
 
 export type Loaded<T> = { data?: T; failed: boolean; status?: number; retry: () => void };
