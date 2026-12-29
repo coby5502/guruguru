@@ -22,7 +22,7 @@ const PART = {
 };
 const JP = 'ぁ-んァ-ヶー一-龯々';
 /** 긁어올 때 끼어든 줄바꿈·빈칸만 고침. 글자는 바꾸지 않음. cells: 표의 칸을 나누는 빈칸은 둠 */
-const tidy = (s = '', cells = false) => s.replace(/<\/?ruby>|<rt>.*?<\/rt>/g, '').replace(new RegExp(`([${JP}、])\\r\\n(?=[${JP}])`, 'g'), '$1').replace(/\r\n?/g, '\n').replace(new RegExp(cells ? '$^' : `([${JP}、]) (?=[${JP}])`, 'g'), '$1').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const tidy = (s = '', cells = false) => s.replace(cells ? /$^/ : /([０-９]) (?=[０-９])/g, '$1').replace(/<\/?ruby>|<rt>.*?<\/rt>/g, '').replace(new RegExp(`([${JP}、])\\r\\n(?=[${JP}])`, 'g'), '$1').replace(/\r\n?/g, '\n').replace(new RegExp(cells ? '$^' : `([${JP}、]) (?=[${JP}])`, 'g'), '$1').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 /** 표가 한 줄로 뭉개진 문제: 보기(행 이름)가 나올 때마다 줄을 바꿈 */
 function tableStem(s, opts) {
   const at = opts.map((o) => s.indexOf(o.replace(/。$/, '').trim()));
@@ -36,6 +36,17 @@ const pick = (o, ...k) => Object.fromEntries(k.filter((x) => o[x] !== undefined 
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
 const title = (id) => { const [, y, m] = id.match(/(\d{4})-(\w+)$/); return m === 'vol2' ? `공식 문제집 ${y}` : `${y}년 ${+m}월`; };
+/** 원본에서 보기 두 개가 똑같거나 글자가 깨진 문항. o: 보기 번호 → 바른 보기, e: 해설에서 바꿀 [전, 후] */
+const FIX = {
+  'n2-2022-12#0': { o: { 2: 'けひ' }, e: [['· 3 「けび」 — 警를 ケ로 짧게 잘못 읽음. 표준 음독 ケイ의 장음 누락.\n· 4 「けび」 — 옵션 3과 동일한 오독(중복 표기).', '· 3 「けひ」 — 警를 짧게, 備를 탁음 없이 읽은 것.\n· 4 「けび」 — 警를 짧게 읽은 것. ケイ의 장음 누락.']] },
+  'n2-2023-07#9': { o: { 2: '遺失' }, e: [['「消失」 — 1번과 동일. 잘못.', '「遺失」(いしつ) — 유실. 물건을 잃어버림.']] },
+  'n3-2021-07#11': { o: { 3: '薬曲' }, e: [['4 楽曲=중복 오답', '4 薬曲=존재하지 않음']] },
+  'n3-2022-07#12': { o: { 3: '図画' }, e: [['4 図面: 중복 오답.', '4 図画: ずが(도화, 그림 그리기).']] },
+  'n2-2022-07#37': { o: { 0: '伺うんでしたら', 1: '伺いますと', 2: 'いらっしゃるんでしたら', 3: 'いらっしゃいますと' }, e: [['4 「いらっしゃいますと」 — 활용 오류.', '4 「いらっしゃいますと」 — 높임말은 맞지만 「~と」 뒤에는 권하는 말이 자연스럽게 이어지지 않음.']] },
+};
+const fixed = new Set();
+/** 바로잡을 글이 원본에 없으면(원본이 바뀌었으면) 멈춤 */
+const fix = (key, q) => { const f = FIX[key]; if (!f) return q; fixed.add(key); for (const k in f.o) q.o[k] = f.o[k]; for (const [x, y] of f.e) { if (q.e.split(x).length !== 2) throw new Error(`${key}: 해설에서 바꿀 곳을 못 찾음`); q.e = q.e.replace(x, y); } return q; };
 const index = {}, report = [], notes = [];
 const strokes = read('strokes.json');
 const audioSeen = new Map(), audioFiles = [];
@@ -101,7 +112,7 @@ for (const lv of ['n1', 'n2', 'n3']) {
       if (text) pas[p] ??= { ja: tidy(text, info).replace(/【(\d+)】/g, '[$1]').replace(/\[([０-９]+)\]/g, (_, x) => `[${x.normalize('NFKC')}]`), ko: d.passages[p].ko?.trim() || undefined };
       const lost = !text && 'gr'.includes(c[0]) && !['g-form', 'g-order'].includes(c); if (lost) noPass++;
       const stem = info ? tableStem(tidy(q.stem, true), q.opts) : tidy(q.stem), u = q.stem_u && tidy(q.stem_u);
-      group[c[0]].push({ i: i++, c, ...(text && { p }), ...(lost && { x: 1 }), ...(c === 'g-text' && { n: no }), ...(stem && { s: stem }), ...(u && stem.includes(u) && { u }), o: q.opts.map(tidy), a: q.correct, e: q.expl_ko.trim() });
+      group[c[0]].push(fix(`${lv}-${key}#${i}`, { i: i++, c, ...(text && { p }), ...(lost && { x: 1 }), ...(c === 'g-text' && { n: no }), ...(stem && { s: stem }), ...(u && stem.includes(u) && { u }), o: q.opts.map((o) => tidy(o)), a: q.correct, e: q.expl_ko.trim() }));
     });
     pr += i; trans += Object.values(pas).filter((p) => p.ko).length;
     const listen = good.map((s) => {
@@ -116,7 +127,7 @@ for (const lv of ['n1', 'n2', 'n3']) {
       parts.push([c, s.questions.length]);
       return { c, au: `${id}/${file}`, in: ruby(s.intro_html), sc, q: s.questions.map((q) => lq(q, html.indexOf(q.script_html))) };
     });
-    function lq(q, k) { pl++; return { i: i++, o: q.opts_html.map(ruby), a: q.correct, e: q.expl_ko.trim(), s: k }; }
+    function lq(q, k) { pl++; return { i: i++, o: q.opts_html.map(ruby).filter((o, k, a) => o || k < a.length - 1), a: q.correct, e: q.expl_ko.trim(), s: k }; }
     for (const g of 'vgr') if (group[g].length) write(`${lv}/p/${key}.${g}.json`, { q: group[g], ...(g !== 'v' && { pas: Object.fromEntries(Object.entries(pas).filter(([k]) => group[g].some((q) => q.p === k))) }) });
     if (listen.length) write(`${lv}/p/${key}.l.json`, listen);
     papers.push({ id, t: title(id), parts });
@@ -127,6 +138,7 @@ for (const lv of ['n1', 'n2', 'n3']) {
   notes.push(`${lv}: 문항 원본 ${sr}+${sl}=${sr + sl} → ${pr}+${pl}=${pr + pl} (똑같은 문항이 두 번 든 것 ${dup}개 뺌, 청해에 섞인 독해 ${moved}개 옮김) · 지문 ${srcPass}개 중 번역 ${trans}개 · 원본에 지문이 없는 문항 ${noPass}개 · 음원 ${srcAudio} → ${portAudio}`);
   index[lv] = { papers, vocab: vocab.map((u) => [u.title, u.items.length]), expr: expr.map((u) => u.length), gram: gram.map((u) => u.items.length), kanji: kanji.map((u) => u.items.length), tips: st.tips.length };
 }
+eq('바로잡은 문항', Object.keys(FIX).length, fixed.size);
 /* ---------- 사전 ---------- */
 const dict = read('vocab.json');
 write('dict.json', dict.map((x) => [x.w, x.r === x.w ? '' : x.r, x.m_ko || x.m, +x.lv[1]]));

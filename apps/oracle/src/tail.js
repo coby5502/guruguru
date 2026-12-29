@@ -251,6 +251,7 @@
   var again = function () { return '<p style="margin-top:12px">' + btn('다시 풀기', { sm: true, attr: 'data-again' }) + '</p>'; };
 
   function stepMC(host, s, k, act) {
+    s = mixChoices(s);
     var A = arr(s.a), multi = A.length > 1, sel = [], fin = !!S.done[k], old = fin, H = null;
     function paint() {
       host.innerHTML = question(richText(s.q), multi && A.length, STEP_NAME.mc) + answers(s.o, multi, function (i) { return fin ? (A.indexOf(i) >= 0 ? 'ok' : sel.indexOf(i) >= 0 ? 'ng' : 'dim') : sel.indexOf(i) >= 0 ? 'sel' : ''; }, fin) +
@@ -436,10 +437,16 @@
     $$('[data-mode]').forEach(function (e) { e.onclick = function () { opt.mode = e.getAttribute('data-mode'); $$('[data-mode]').forEach(function (x) { x.setAttribute('aria-checked', x === e); }); }; });
     $('#start').onclick = function () { if (m.mock) { opt.ko = $('#optKo').checked; opt.shuffle = $('#optSh').checked; } S.mockOpt = opt; save(); startExam(m, opt); };
   }
+  function mixChoices(q) {
+    var ix = shuffle(q.o.map(function (_, i) { return i; })), by = function (a) { return a && ix.map(function (i) { return a[i]; }); };
+    return Object.assign({}, q, { o: by(q.o), ex: by(q.ex), a: arr(q.a).map(function (a) { return ix.indexOf(a); }) });
+  }
   function startExam(m, opt, only) {
     var qs = only || m.qs();
-    if (!only && !m.mock) qs = shuffle(qs).slice(0, m.n).map(function (q) { var ix = shuffle(q.o.map(function (_, i) { return i; })); return { q: q.q, o: ix.map(function (i) { return q.o[i]; }), a: arr(q.a).map(function (a) { return ix.indexOf(a); }), why: q.why, from: q.from, t: q.t }; });
+    // 보기는 언제나 섞음. 데이터에는 정답이 앞쪽에 몰려 있어서 그대로 보이면 자리로 맞힐 수 있음
+    if (!only && !m.mock) qs = shuffle(qs).slice(0, m.n);
     else if (opt.shuffle || only) qs = shuffle(qs);
+    qs = qs.map(mixChoices);
     curExam = { m: m, opt: opt, practice: opt.mode === 'practice' || !!only, partial: !!only, qs: qs, ans: qs.map(function () { return []; }), checked: [], flag: [], cur: 0, end: Date.now() + m.min * 60000 };
     if (location.hash !== '#exam-run') location.hash = 'exam-run';
     runExam(curExam);

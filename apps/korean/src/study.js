@@ -62,6 +62,8 @@ function srsItem(key){
   if(key.startsWith('w:')){const k=key.slice(2),w=ALLW.find(x=>x.k===k);return w?{type:'w',w}:null}
   const m=/^q:(\d+):(\d+)$/.exec(key);if(!m)return null;const l=L.find(x=>x.no===+m[1]);if(!l)return null;const q=V(l).quiz[+m[2]];return q?{type:'q',q,no:+m[1]}:null}
 let RV=null;
+/* 복습 중인 카드. 보기 순서는 한 카드에 답하는 동안 바뀌지 않게 붙잡아 둠 */
+function rvItem(){const k=RV.keys[RV.i];if(RV.it&&RV.it.k===k+LANG)return RV.it.v;const v=srsItem(k);if(v&&v.type==='q')v.q=mixQ(v.q);RV.it={k:k+LANG,v};return v}
 
 const mockCard=()=>row({href:'#/mock',lead:ic('clock'),title:S2().mock,sub:S2().mockS});
 function vReview(){
@@ -69,7 +71,7 @@ function vReview(){
   if(!RV)return U.pagehead({back:'#/',title:o.revT,sub:o.revLead})+sect('',stats([[tr('오늘 복습','今日の復習'),n],[tr('등록 카드','登録カード'),tot],[tr('연속 학습','連続学習'),tr(`${streak()}일`,`${streak()}日`)]]))
     +sect('',n?btn(tr(`${Math.min(20,n)}장 복습하기`,`${Math.min(20,n)}枚を復習する`),{v:'primary',block:true,id:'rvGo'}):empty('check',tr('지금 복습할 카드가 없어요','いま復習するカードはありません'),tr('레슨과 퀴즈를 하면 자동으로 추가돼요.','レッスンやクイズを進めると自動で追加されます。'),btn(tr('레슨 하러 가기','レッスンへ'),{href:'#/l/'+L[nextIdx()].no})));
   if(RV.i>=RV.keys.length)return result(RV.ok/Math.max(1,RV.done)*100,tr(`${RV.done}장 중 ${RV.ok}장을 기억했어요`,`${RV.done}枚中 ${RV.ok}枚 覚えていました`),'',(n?btn(o.again,{v:'primary',id:'rvMore'}):'')+btn(tr('끝내기','終わる'),{v:n?'ghost':'primary','data-q':'exit'}));
-  const it=srsItem(RV.keys[RV.i]);if(!it){RV.i++;return vReview()}
+  const it=rvItem();if(!it){RV.i++;return vReview()}
   if(it.type==='w')return qhead(RV.i,RV.keys.length,ibtn('speaker',tr('듣기','聞く'),{'data-say':it.w.k}))+flash(it.w,RV.open)+actionbar(RV.open?btn(o.dont,{'data-g':'0'})+btn(o.know,{v:'primary','data-g':'1'}):btn(o.show,{v:'primary','data-d':'flip'}));
   const q=it.q,ans=RV.ans;
   return qhead(RV.i,RV.keys.length)+`<div class="gg-question"><small>${lessonName(it.no)}</small>${esc(q.q)}</div>`+answers(q.o,j=>ans==null?'':j===q.a?'ok':j===ans?'ng':'dim',ans!=null)+(ans!=null?feedback(ans===q.a,q.e):'')+'<div class="ko-gap"></div>'
@@ -79,7 +81,7 @@ function srsGrade(key,ok){const s=store.get('srs',{}),x=s[key];if(!x)return;if(o
 function bindReview(){
   bindSay($('#app'));const x=$('#app [data-q=exit]');if(x)x.onclick=()=>{const end=RV.i>=RV.keys.length;RV=null;if(end)homeBack();else render(true)};
   const g=$('#rvGo')||$('#rvMore');if(g)g.onclick=()=>{RV={keys:srsDue().slice(0,20),i:0,done:0,ok:0,open:false,ans:null};render(true);scrollTo(0,0)};
-  if(!RV||RV.i>=RV.keys.length)return;const key=RV.keys[RV.i],it=srsItem(key);
+  if(!RV||RV.i>=RV.keys.length)return;const key=RV.keys[RV.i],it=rvItem();
   const flip=()=>{RV.open=!RV.open;render(true);if(RV.open)say(it.w.k)},gr=ok=>{srsGrade(key,ok);RV.i++;RV.done++;if(ok)RV.ok++;RV.open=false;render(true)};
   const pickA=j=>{if(RV.ans!=null||j>=it.q.o.length)return;RV.ans=j;const ok=j===it.q.a;srsGrade(key,ok);RV.done++;if(ok)RV.ok++;if(isKo(it.q.o[it.q.a]))say(it.q.o[it.q.a]);render(true)};
   const next=()=>{RV.i++;RV.ans=null;render(true);scrollTo(0,0)};

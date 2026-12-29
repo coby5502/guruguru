@@ -6,6 +6,7 @@
 //   → public/data/terms.<언어>.json          모든 시험의 용어 (검색)
 import fs from 'node:fs';
 import path from 'node:path';
+import { english, explain, ocr } from './tidy.mjs';
 
 const here = path.resolve(import.meta.dirname, '..');
 const web = path.resolve(process.argv[2] || path.join(here, '../../../AWS/web'));
@@ -18,6 +19,31 @@ const ABC = 'ABCDEFGH';
 // 원본에서 보기 글자가 건너뛰는 문항(A, B, D …). 화면은 A 부터 차례로 붙이므로 해설 속 글자도 맞춤(true).
 // soa-440 은 해설이 이미 차례대로이고, saa-710 은 원본의 보기 자체가 비어 있음
 const GAPS = new Map([['saa-756', true], ['saa-868', true], ['dop-201', true], ['dop-395', true], ['soa-440', false], ['saa-710', false]]);
+
+/**
+ * 원본의 잘못을 바로잡은 글. "시험#번호" → { a 정답 글자, 언어: {…} }
+ *   q 문제 통째로 · e 해설 통째로 · o 보기: { 글자: 글 } 또는 전부 [글, …] · s 문제나 보기 속 [[글, 바꿀 글]] · r 해설 속 [[글, 바꿀 글]]
+ */
+const FIX = JSON.parse(fs.readFileSync(path.join(here, 'scripts/fixes.json'), 'utf8')), used = new Set();
+/** 바꿀 글이 원본에 꼭 한 번 나오지 않으면(원본이 바뀌었으면) 멈춤 */
+function fix(id, l, r) {
+  const f = FIX[id]; if (!f) return r; used.add(id);
+  const { q, e, o = {}, s = [], r: rep = [] } = f[l] ?? {}, once = (t, x) => t.split(x).length === 2;
+  for (const [x, y] of s) {
+    const at = [r.q, ...r.o].flatMap((t, i) => (t.includes(x) ? [i] : []));
+    if (at.length !== 1 || !once([r.q, ...r.o][at[0]], x)) throw new Error(`${id}.${l}: 문제에서 바꿀 곳이 하나가 아님 "${x}"`);
+    if (at[0]) r.o[at[0] - 1] = r.o[at[0] - 1].replace(x, () => y); else r.q = r.q.replace(x, () => y);
+  }
+  if (q) r.q = q;
+  if (Array.isArray(o)) r.o = o; else for (const k in o) { if (r.o[ABC.indexOf(k)] === undefined) throw new Error(`${id}: 보기 ${k}`); r.o[ABC.indexOf(k)] = o[k]; }
+  if (f.a) r.a = [...f.a].map((k) => ABC.indexOf(k));
+  if (r.a.some((i) => i >= r.o.length)) throw new Error(`${id}.${l}: 정답이 보기 밖`);
+  if (e) r.e = e;
+  for (const [x, y] of rep) { if (!once(r.e, x)) throw new Error(`${id}.${l}: 해설에서 바꿀 곳이 하나가 아님 "${x}"`); r.e = r.e.replace(x, () => y); }
+  return r;
+}
+/** 바로잡은 뒤 되풀이되는 흠을 규칙으로 고침 */
+const tidy = (l, r) => { const en = (x, sep) => (l === 'en' ? english(ocr(x), sep) : ocr(x)); return { ...r, q: en(r.q, '\n'), o: r.o.map((x) => en(x, ' ')), e: explain(ocr(r.e)) }; };
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'q'), { recursive: true });
@@ -50,7 +76,7 @@ for (const e of read('public/data/index.json')) {
       if (GAPS.get(q.id)) r.e = r.e.replace(/(?<![A-Za-z])[A-F](?=\)| 선택| の選択|: \(1\))/g, (k) => { const i = q.options.findIndex((p) => p.key === k); return i < 0 ? k : ABC[i]; });
       if (q.question_images.length) r.i = q.question_images;
       if (q.options.some((p) => p.image_url)) r.oi = q.options.map((p) => p.image_url || 0);
-      return r;
+      return tidy(l, fix(`${e.slug}#${q.seq}`, l, r));
     });
     for (let i = 0; i < list.length; i += CHUNK) write(path.join(out, `q/${e.slug}.${l}.${i / CHUNK}.json`), list.slice(i, i + CHUNK));
     if (l === 'ko') count.q += list.length;
@@ -77,6 +103,7 @@ for (const e of read('public/data/index.json')) {
   const name = e.title.replace(/^AWS Certified /, '').replace(/ – (Associate|Professional|Specialty)$/, '');
   exams.push({ id: e.slug, code: e.code, name, tier: e.tier, total: nos.length, nos: ranges(nos), mock: MOCK[e.slug], ...e.has });
 }
+if (used.size !== Object.keys(FIX).length) throw new Error(`fixes.json: 없는 문항 ${Object.keys(FIX).filter((k) => !used.has(k))}`);
 for (const l of LANGS) write(path.join(out, `terms.${l}.json`), terms[l]);
 fs.writeFileSync(path.join(here, 'src/data/exams.json'), `[\n${exams.map((e) => '  ' + JSON.stringify(e)).join(',\n')}\n]\n`);
 console.log(`시험 ${exams.length} · 문제 ${count.q} × ${LANGS.length} · 학습 자료 ${count.study} · 용어 ${terms.ko.length} · 번역이 없어 한국어로 채운 글 ${count.fallback} · ${(bytes / 1e6).toFixed(1)}MB`);

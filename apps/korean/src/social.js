@@ -237,7 +237,7 @@ let TST=null;
 const myTest=()=>authed()&&ME.test?ME.test:store.get('test',null);
 function stepPool(n){const ls=L.filter(l=>stepOfLesson(l.no)===n);const pool=[];ls.forEach(l0=>{const l=V(l0);(l.quiz||[]).forEach(q=>{if(q&&q.o&&q.o.length>1)pool.push(q)})});return pool}
 function pick(arr,k){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)}
-function testStart(){TST={step:0,k:0,qs:pick(stepPool(0),4),ok:0,res:[],ans:null,done:false,score:0,total:0}}
+function testStart(){TST={step:0,k:0,qs:pick(stepPool(0),4).map(mixQ),ok:0,res:[],ans:null,done:false,score:0,total:0}}
 const testCard=()=>{const t=TT(),r=myTest();return row({href:'#/test',lead:ic('target'),title:t.homeT,sub:r?esc(t.last(r,new Date(r.at*1000).toLocaleDateString(loc()))):t.homeS})};
 function vTest(){
   const t=TT(),r=myTest();
@@ -261,7 +261,7 @@ function bindTest(){
     if(j===q.a){TST.ok++;buzz(15)}else buzz([30,40,30]);render(true);
     setTimeout(()=>{if(TST!==run||route().v!=='test')return;TST.ans=null;TST.k++;
       if(TST.k>=TST.qs.length){const pass=TST.ok>=3;TST.res.push({step:TST.step,ok:TST.ok,pass});
-        if(pass&&TST.step<6){TST.step++;TST.k=0;TST.ok=0;TST.qs=pick(stepPool(TST.step),4)}else return testFinish()}
+        if(pass&&TST.step<6){TST.step++;TST.k=0;TST.ok=0;TST.qs=pick(stepPool(TST.step),4).map(mixQ)}else return testFinish()}
       render(true);scrollTo(0,0)},j===q.a?550:1100)};
   $$('#app [data-j]').forEach(b=>b.onclick=()=>choose(+b.dataset.j));ACT={pick:choose};
 }
