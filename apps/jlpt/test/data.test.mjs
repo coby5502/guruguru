@@ -8,6 +8,16 @@ const pub = path.join(import.meta.dirname, '../public'), json = (f) => JSON.pars
 const index = json(path.join(import.meta.dirname, '../src/data/index.json'));
 
 for (const [lv, L] of Object.entries(index)) {
+  test(`${lv} 기출: 보기가 비거나 겹치지 않고, 낱말 사이에 빈칸이 끼지 않음`, () => {
+    for (const p of L.papers) for (const g of new Set(p.parts.map(([c]) => c[0]))) {
+      const f = data(`${lv}/p/${p.id.slice(3)}.${g}.json`), info = (q) => q.c === 'r-info';
+      for (const q of g === 'l' ? f.flatMap((s) => s.q) : f.q) {
+        const at = `${p.id}#${q.i} ${q.o.join(' | ')}`;
+        assert.ok(q.o.length >= 3 && q.o.every((o) => o.trim()), at); assert.equal(new Set(q.o).size, q.o.length, at);
+        if (g !== 'l' && !info(q)) assert.ok(!q.o.some((o) => /[ぁ-ん一-龯０-９] [ぁ-ん一-龯０-９]/.test(o)), at);
+      }
+    }
+  });
   test(`${lv} 기출: 문항 수·번호·정답·지문·음원`, () => {
     for (const p of L.papers) {
       const want = p.parts.flatMap(([c, n]) => Array(n).fill(c)), got = [];
