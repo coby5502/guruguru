@@ -19,9 +19,11 @@ const ABC = 'ABCDEFGH';
 // 원본에서 보기 글자가 건너뛰는 문항(A, B, D …). 화면은 A 부터 차례로 붙이므로 해설 속 글자도 맞춤(true).
 // soa-440 은 해설이 이미 차례대로이고, saa-710 은 원본의 보기 자체가 비어 있음
 const GAPS = new Map([['saa-756', true], ['saa-868', true], ['dop-201', true], ['dop-395', true], ['soa-440', false], ['saa-710', false]]);
+// AWS 시험과 관계없는 문항(싱가포르 개인정보법, Cisco, Juniper, Genesys, Microsoft 등)은 뺌. 번호는 기록에 쓰이므로 당기지 않음
+const DROP = { ans: [173, 174, 175, 176, 177, 178, 179, 180, 182, 183, 184, 185, 186, 187, 188, 189, 190], mla: [231, 232, 236, 237, 239] };
 
 /**
- * 원본의 잘못을 바로잡은 글. "시험#번호" → { a 정답 글자, 언어: {…} }
+ * 원본의 잘못을 바로잡은 글. "시험#번호" → { a 정답 글자, text 보기 그림 대신 글만 씀, 언어: {…} }
  *   q 문제 통째로 · e 해설 통째로 · o 보기: { 글자: 글 } 또는 전부 [글, …] · s 문제나 보기 속 [[글, 바꿀 글]] · r 해설 속 [[글, 바꿀 글]]
  */
 const FIX = JSON.parse(fs.readFileSync(path.join(here, 'scripts/fixes.json'), 'utf8')), used = new Set();
@@ -43,7 +45,7 @@ function fix(id, l, r) {
   return r;
 }
 /** 바로잡은 뒤 되풀이되는 흠을 규칙으로 고침 */
-const tidy = (l, r) => { const en = (x, sep) => (l === 'en' ? english(ocr(x), sep) : ocr(x)); return { ...r, q: en(r.q, '\n'), o: r.o.map((x) => en(x, ' ')), e: explain(ocr(r.e)) }; };
+const tidy = (l, r) => { const en = (x, sep) => (l === 'en' ? english(ocr(x), sep) : ocr(x)); if (l === 'ko') r.o = r.o.map((x) => x.replace(/(Bedrock )보안정책(\(guardrails\))?/g, '$1가드레일')); return { ...r, q: en(r.q, '\n'), o: r.o.map((x) => en(x, ' ')), e: explain(ocr(r.e)) }; };
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'q'), { recursive: true });
@@ -59,6 +61,8 @@ const guides = read('lib/content/guides.json'), exams = [], terms = { ko: [], ja
 for (const e of read('public/data/index.json')) {
   const base = read(`public/data/${e.slug}.json`), over = { ja: read(`public/data/${e.slug}.ja.json`), en: read(`public/data/${e.slug}.en.json`) };
   if (base.questions.length !== e.question_count) throw new Error(`${e.slug}: 문항 수가 목록과 달라요`);
+  for (const n of DROP[e.slug] ?? []) if (!base.questions.some((q) => q.seq === n)) throw new Error(`${e.slug}: 뺄 문항 ${n}`);
+  base.questions = base.questions.filter((q) => !DROP[e.slug]?.includes(q.seq));
   base.questions.sort((a, b) => a.seq - b.seq);   // saa 두 문항만 순서가 바뀌어 있음
   const nos = base.questions.map((q) => q.seq);
   if (nos.some((n, i) => i && n === nos[i - 1]) || base.questions.some((q) => q.id !== `${e.slug}-${q.seq}`)) throw new Error(`${e.slug}: 문항 번호 순서`);
@@ -75,7 +79,7 @@ for (const e of read('public/data/index.json')) {
       if (r.a.includes(-1) || r.a.length !== q.num_answers || (q.options.some((p, i) => p.key !== ABC[i]) && !GAPS.has(q.id))) throw new Error(`${q.id}: 정답·보기`);
       if (GAPS.get(q.id)) r.e = r.e.replace(/(?<![A-Za-z])[A-F](?=\)| 선택| の選択|: \(1\))/g, (k) => { const i = q.options.findIndex((p) => p.key === k); return i < 0 ? k : ABC[i]; });
       if (q.question_images.length) r.i = q.question_images;
-      if (q.options.some((p) => p.image_url)) r.oi = q.options.map((p) => p.image_url || 0);
+      if (q.options.some((p) => p.image_url) && !FIX[`${e.slug}#${q.seq}`]?.text) r.oi = q.options.map((p) => p.image_url || 0);
       return tidy(l, fix(`${e.slug}#${q.seq}`, l, r));
     });
     for (let i = 0; i < list.length; i += CHUNK) write(path.join(out, `q/${e.slug}.${l}.${i / CHUNK}.json`), list.slice(i, i + CHUNK));
