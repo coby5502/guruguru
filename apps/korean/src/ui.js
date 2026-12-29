@@ -38,7 +38,9 @@ const syncFocus=()=>document.body.classList.toggle('gg-focus',!!$('.gg-actionbar
    items: {q 문제, o 보기, a 정답 번호, e 해설, src 문제 위 작은 글씨}
    상태를 화면 밖에 두어, 동기화로 다시 그려져도 풀던 자리가 남는다. */
 let ACT=null; // 지금 숫자 키·Enter 를 받을 화면
-const newQuiz=(items,o={})=>({items,i:0,pick:{},chk:{},end:null,...o});
+/* 보기 순서를 섞는다. 데이터에는 정답이 거의 1번에 몰려 있어서 그대로 보이면 자리로 맞힐 수 있음 */
+const mixQ=q=>{const ix=pick(q.o.map((_,i)=>i),q.o.length);return {...q,o:ix.map(i=>q.o[i]),a:ix.indexOf(q.a)}};
+const newQuiz=(items,o={})=>({items:items.map(mixQ),i:0,pick:{},chk:{},end:null,...o});
 const clock=s=>{const p=n=>String(n).padStart(2,'0'),h=Math.floor(s/3600);return (h?h+':':'')+p(Math.floor(s%3600/60))+':'+p(Math.floor(s%60))};
 const left=q=>Math.max(0,Math.round((q.deadline-Date.now())/1000));
 const qhead=(i,n,end='')=>`<div class="gg-qhead">${ibtn('x',tr('그만하기','やめる'),{'data-q':'exit'})}${U.bar(i/Math.max(1,n)*100,tr('진행','進み具合'))}<span class="gg-count">${Math.min(i+1,n)} / ${n}</span>${end}</div>`;
