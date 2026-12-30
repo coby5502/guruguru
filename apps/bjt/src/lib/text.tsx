@@ -1,6 +1,6 @@
-import { Fragment, useCallback, useState, type MouseEvent, type ReactNode } from 'react';
-import { Button, Popover, Prose, Table, toast } from '@gg';
-import { loadVocab, wordAt, type Entry } from './data';
+import { Fragment, type ReactNode } from 'react';
+import { entryAt, loadDict, Lookup as Find, Prose, Table } from '@gg';
+import { loadVocab, wordAt } from './data';
 import { toggleWord, useData } from './store';
 
 export const Ja = ({ children }: { children: ReactNode }) => <span lang="ja">{children}</span>;
@@ -33,20 +33,12 @@ export function split(q: string): { ask: string; guide?: string; doc?: string } 
   return p.length > 1 ? { ask: p[0], doc: p.slice(1).join('\n\n') } : { ask: q };
 }
 
-/** 글 속 낱말을 누르면 뜻을 보여 줌 */
+/** 글 속 낱말을 누르면 뜻과 한자 풀이를 보여 줌. BJT 단어에 없으면 JLPT 사전에서 찾음 (단어장에는 BJT 단어만 담음) */
 export function Lookup({ children, off }: { children: ReactNode; off?: boolean }) {
-  const [hit, setHit] = useState<{ x: number; y: number; e: Entry } | null>(null), d = useData(), close = useCallback(() => setHit(null), []);
-  const tap = async (ev: MouseEvent) => {
-    if (off || (ev.target as HTMLElement).closest('button,a,summary,input')) return;
-    const { clientX: x, clientY: y } = ev, doc = document as Document & { caretPositionFromPoint?(x: number, y: number): { offsetNode: Node; offset: number } | null };
-    const pos = doc.caretPositionFromPoint?.(x, y), rg = pos ? null : document.caretRangeFromPoint?.(x, y), node = pos?.offsetNode ?? rg?.startContainer, at = pos?.offset ?? rg?.startOffset ?? 0;
-    if (node?.nodeType !== 3 || !getSelection()?.isCollapsed) return;
-    // 글자의 오른쪽 절반을 누르면 다음 자리로 잡히므로 실제로 누른 글자를 찾음
-    const text = node.textContent ?? '', box = (i: number) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); };
-    const i = [at, at - 1].find((k) => { if (k < 0 || k >= text.length) return false; const b = box(k); return x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 4 && y <= b.bottom + 4; });
-    if (i === undefined || !/[ぁ-んァ-ヶー一-龯々]/.test(text[i])) return;
-    try { const e = wordAt(text, i, await loadVocab()); if (e) setHit({ x, y: y + 16, e }); else toast('단어 목록에 없는 말이에요'); } catch { toast('단어 목록을 불러오지 못했어요'); }
+  const d = useData();
+  const find = async (t: string, i: number) => {
+    const e = wordAt(t, i, await loadVocab()); if (e) return { w: e[0], r: e[1], m: e[2], key: e[0] };
+    const x = entryAt(t, i, await loadDict()); return x && { w: x[0], r: x[1], m: x[2] };
   };
-  const w = hit?.e[0] ?? '';
-  return <><div onClick={tap}>{children}</div>{hit && <Popover x={hit.x} y={hit.y} title={<span lang="ja">{w}{hit.e[1] && hit.e[1] !== w && `（${hit.e[1]}）`}</span>} onClose={close}><p>{hit.e[2]}</p><Button size="sm" variant="soft" icon="bookmark" onClick={() => toggleWord(w)}>{(d.b[w] ?? 0) > 0 ? '단어장에서 빼기' : '단어장에 담기'}</Button></Popover>}</>;
+  return <Find off={off} find={find} saved={(k) => (d.b[k] ?? 0) > 0} onSave={(h) => toggleWord(h.key!)}>{children}</Find>;
 }

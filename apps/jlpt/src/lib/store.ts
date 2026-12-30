@@ -97,6 +97,7 @@ export const saveMock = (paper: string, m: Omit<Mock, 't'>) => store.set((d) => 
 export const wordKey = (w: string, r = '') => `${w}|${r}`;
 export const hasWord = (d: Data, key: string) => !!d.b[key]?.m;
 export const toggleWord = (key: string, m: string, h?: string) => store.set((d) => ({ b: { ...d.b, [key]: hasWord(d, key) ? { m: '', t: Date.now() } : { m: m.slice(0, 60) || ' ', t: Date.now(), ...(h && { h }) } } }));
+export const saveWords = (ws: [key: string, m: string][]) => store.set((d) => { const t = Date.now(); return { b: { ...d.b, ...Object.fromEntries(ws.map(([k, m]) => [k, { m: m.slice(0, 60) || ' ', t }])) } }; });
 /** 문항 결과를 묶음(문자·어휘, 문법, 독해, 청해)별로 셈 */
 export function byGroup(rs: { id: string; ok: boolean }[]) {
   const g: Record<string, [number, number]> = {};

@@ -8,7 +8,9 @@ import { execFileSync } from 'node:child_process';
 const app = path.resolve(import.meta.dirname, '..');
 const src = path.resolve(process.argv[2] || path.join(app, '../../../jlpt-all-app'), 'assets');
 const out = path.join(app, 'public/data');
-const read = (f) => JSON.parse(fs.readFileSync(path.join(src, 'data', f), 'utf8'));
+/** 스캔하며 깨진 글자 */
+const TYPO = [['2,网円', '2,000円'], ['审', '審'], ['でしようか', 'でしょうか'], ['行きましよう', '行きましょう']];
+const read = (f) => JSON.parse(TYPO.reduce((s, [a, b]) => s.replaceAll(a, b), fs.readFileSync(path.join(src, 'data', f), 'utf8')));
 let bytes = 0;
 const write = (f, d) => { const p = path.join(out, f), s = JSON.stringify(d); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); bytes += Buffer.byteLength(s); };
 fs.rmSync(out, { recursive: true, force: true });
@@ -140,9 +142,8 @@ for (const lv of ['n1', 'n2', 'n3']) {
 }
 eq('바로잡은 문항', Object.keys(FIX).length, fixed.size);
 /* ---------- 사전 ---------- */
-const dict = read('vocab.json');
+const dict = read('vocab.json').filter((x) => x.w !== '网円');   // 깨진 글자에서 나온 없는 말
 write('dict.json', dict.map((x) => [x.w, x.r === x.w ? '' : x.r, x.m_ko || x.m, +x.lv[1]]));
-write('hanja.json', Object.fromEntries(Object.entries(read('kanji_ko.json')).filter(([, v]) => v[0]).map(([k, [on, mean]]) => [k, mean && mean !== on ? `${mean} ${on}` : on])));
 eq('사전 단어', dict.length, JSON.parse(fs.readFileSync(path.join(out, 'dict.json'))).length);
 for (const lv of ['n1', 'n2', 'n3']) index[lv].dict = dict.filter((x) => x.lv === lv).length;
 fs.writeFileSync(path.join(app, 'src/data/index.json'), JSON.stringify(index));

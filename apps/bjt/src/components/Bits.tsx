@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Account, Button, Buttons, Callout, Empty, FlashDeck, Main, PageHead, Quiz, Skeleton, Stack, shuffle, speak, type QuizItem, type QuizResult } from '@gg';
+import { Account, Button, Buttons, Callout, Empty, FlashDeck, KanjiLine, Main, PageHead, Quiz, Skeleton, Stack, shuffle, speak, type QuizItem, type QuizResult } from '@gg';
 import { loadBooks, useLoad, type Entry, type Loaded } from '../lib/data';
 import { PARTS, estimate } from '../lib/parts';
 import { learn, level, record, store } from '../lib/store';
@@ -24,7 +24,7 @@ export const NotFound = () => <Main read><PageHead back="#/" title="BJT 준비" 
 /** 한 번에 공부할 단어: 덜 외운 것부터, 같은 단계끼리는 섞어서 */
 export const pickWords = (items: Entry[], n = 20) => { const d = store.get(); return shuffle(items).sort((a, b) => level(d, a[0]) - level(d, b[0])).slice(0, n); };
 export function Cards({ items, onExit }: { items: Entry[]; onExit: () => void }) {
-  const make = (es: Entry[]) => es.map((e) => ({ id: e[0], front: <span lang="ja" className={e[0].length > 6 ? 'gg-h1' : 'gg-big'}>{e[0]}</span>, back: <>{e[1] !== e[0] && <span lang="ja" className="gg-muted">{e[1]}</span>}<span className="gg-mean">{e[2]}</span></>, speak: () => speak(e[1] || e[0]) }));
+  const make = (es: Entry[]) => es.map((e) => ({ id: e[0], front: <span lang="ja" className={e[0].length > 6 ? 'gg-h1' : 'gg-big'}>{e[0]}</span>, back: <>{e[1] !== e[0] && <span lang="ja" className="gg-muted">{e[1]}</span>}<span className="gg-mean">{e[2]}</span><KanjiLine word={e[0]} /></>, speak: () => speak(e[1] || e[0]) }));
   const [run, setRun] = useState(() => ({ items: make(pickWords(items)), n: 0 })), start = (list: typeof run.items) => setRun({ items: list, n: run.n + 1 });
   return <FlashDeck key={run.n} items={run.items} onGrade={learn} onExit={onExit} onRetry={() => start(make(pickWords(items)))} onRetryUnknown={(ids) => start(run.items.filter((c) => ids.includes(c.id)))} />;
 }

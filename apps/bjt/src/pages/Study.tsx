@@ -52,10 +52,12 @@ export function ExprPage({ id }: { id: string }) {
 export function KeigoPage() {
   return (
     <Main read>
-      <PageHead back="#/study" title="경어 구분" sub="누구의 동작인지에 따라 말이 달라져요" />
+      <PageHead back="#/study" title="경어 구분" sub="누구의 동작인지에 따라 말이 달라져요. 낱말을 누르면 뜻이 나와요" />
+      <Lookup>
       {KEIGO.map((k) => <Section key={k.id} title={k.name} note={<Ja>{k.ja}</Ja>}><Stack><p>{k.desc}</p><Table rowHead head={['경어', '뜻', '보통 말']} rows={k.rows.map(([a, b, c]) => [<Ja>{a}</Ja>, b, <Mix text={c} />])} /></Stack></Section>)}
       <Section title="꼭 쓰는 인사말"><Stack>{PHRASES.map(([ja, ko]) => <Example key={ja} src={<Ja>{ja}</Ja>} tr={ko} onSpeak={() => speak(ja)} />)}</Stack></Section>
       <Section title="헷갈리는 짝"><Accordion items={CONFUSE.map((c) => ({ id: c.id, title: <Mix text={c.title} />, body: <Stack gap="s"><p><Mix text={c.body} /></p><p><Ja>{c.ex}</Ja></p></Stack> }))} /></Section>
+      </Lookup>
     </Main>
   );
 }

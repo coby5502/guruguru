@@ -40,5 +40,4 @@ for (const [from, to] of [['audio', 'audio'], ['images', 'images']]) fs.cpSync(p
 
 out('public/data/vocab.json', json('vocab.json').filter((v) => !fix.dropWords.includes(v.w)).map((v) => { const base = v.base || fix.lookupOnly[v.w]; return [v.w, v.r || v.w, v.m_ko, v.cat, ...(base ? [base] : [])]; }));
 out('public/data/expr.json', json('expressions.json').categories.map((c) => ({ id: c.id, t: c.title, x: c.expressions.map((e) => [e.jp, e.ko, e.note]) })));
-out('public/data/hanja.json', Object.fromEntries(Object.entries(json('kanji_ko.json')).filter(([, v]) => v[0]).map(([k, [on, kun]]) => [k, [kun, on].filter(Boolean).join(' ')])));
 console.log(Object.entries(books).map(([k, v]) => `${k} ${v.length}`).join(', '), Object.keys(audio).length, Object.keys(image).length);

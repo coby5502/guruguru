@@ -12,7 +12,7 @@ export function DictPage() {
   const set = (x: Partial<typeof kept>) => { kept = { ...f, ...x }; setF(kept); };
   return (
     <Main read>
-      <PageHead title="사전" sub="N1부터 N3까지 15,176개 단어" />
+      <PageHead title="사전" sub="N1부터 N3까지 15,175개 단어" />
       <Stack>
         <Search label="단어 찾기" placeholder="確保, かくほ, 확보" value={f.q} onChange={(v) => set({ q: v })} />
         <Chips label="급수">{[undefined, ...LEVELS].map((l) => <Chip key={l ?? 'all'} pressed={f.lv === l} onClick={() => set({ lv: l })}>{l ? LV(l) : '전체'}</Chip>)}</Chips>

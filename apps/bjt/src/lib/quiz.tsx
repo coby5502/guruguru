@@ -1,4 +1,4 @@
-import { Accordion, AudioPlayer, Callout, Card, Prose, Stack, shuffle, type QuizItem } from '@gg';
+import { Accordion, AudioPlayer, Callout, Card, KanjiList, Prose, Stack, shuffle, type QuizItem } from '@gg';
 import { audioSrc, imageSrc, loadBooks, type BookQ, type Entry } from './data';
 import { QWords } from '../components/Words';
 import { bookOf, sectionOf, type BookId } from './parts';
@@ -44,7 +44,7 @@ export function wordItems(words: Entry[], pool: Entry[]): QuizItem[] {
     return {
       id: e[0], source: { mean: '뜻을 고르세요', word: '이 뜻을 가진 말을 고르세요', yomi: '어떻게 읽나요?' }[kind],
       prompt: kind === 'word' ? e[2] : <Ja>{e[0]}</Ja>, choices: opts.map((o) => (kind === 'mean' ? o : <Ja>{o}</Ja>)), answer: [opts.indexOf(e[k] as string)],
-      explain: <p><Ja>{e[0]}{e[1] !== e[0] && `（${e[1]}）`}</Ja> {e[2]}</p>,
+      explain: <Stack gap="s"><p><Ja>{e[0]}{e[1] !== e[0] && `（${e[1]}）`}</Ja> {e[2]}</p><KanjiList word={e[0]} /></Stack>,
     };
   });
 }
