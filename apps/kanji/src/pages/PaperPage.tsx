@@ -11,17 +11,20 @@ import { addPaper, answered } from '../store';
 
 type Written = { text?: string; ink?: Stroke[][] };
 type Mode = 'pick' | 'write';
+/** 고르는 시험지의 채점: end 는 시간을 재고 끝에 한 번에, each 는 답할 때마다 */
+type Check = 'end' | 'each';
 const partTitle = (lv: string, i: number) => tr(`${i + 1}. ${secName(PAPERS[lv].parts[i].sec)}`, `${numeral(i)} ${PAPERS[lv].parts[i].title}`);
 
 /** 漢検 짜임의 연습 시험지. 열 때마다 새로 만듦 */
 export function PaperPage({ lv }: { lv: string }) {
   const p = PAPERS[lv], n = p.parts.reduce((a, x) => a + x.count, 0);
-  const [mode, setMode] = useState<Mode>('pick'), [run, setRun] = useState(0);
-  if (run) return <Sitting key={run} n={run} lv={lv} mode={mode} onExit={() => setRun(0)} onNew={() => setRun(run + 1)} />;
+  const [mode, setMode] = useState<Mode>('pick'), [check, setCheck] = useState<Check>('end'), [run, setRun] = useState(0);
+  if (run) return <Sitting key={run} n={run} lv={lv} mode={mode} each={mode === 'pick' && check === 'each'} onExit={() => setRun(0)} onNew={() => setRun(run + 1)} />;
   return (
     <Main read>
       <PageHead back={`#/exam?lv=${lv}`} title={tr(`${lvName(lv)} 연습 시험지`, `${lvName(lv)}の練習用紙`)} sub={tr(`${n}문제, ${p.minutes}분, 만점 ${p.total}점, 합격선 ${p.pass}점`, `${n}問、${p.minutes}分、${p.total}点満点、合格${p.pass}点`)} />
-      <Section title={tr('답하는 방법', '答え方')}><Options label={tr('답하는 방법', '答え方')} value={mode} onChange={setMode} items={[{ id: 'pick', label: tr('보기에서 고르기', '選択肢から選ぶ'), note: tr('끝나면 바로 채점돼요', '終わるとすぐ採点されます') }, { id: 'write', label: tr('직접 쓰기', '自分で書く'), note: tr('손으로 쓴 답은 스스로 채점해요', '手書きの答えは自己採点です') }]} /></Section>
+      <Section title={tr('답하는 방법', '答え方')}><Options label={tr('답하는 방법', '答え方')} value={mode} onChange={setMode} items={[{ id: 'pick', label: tr('보기에서 고르기', '選択肢から選ぶ'), note: tr('모두 자동으로 채점돼요', 'すべて自動で採点されます') }, { id: 'write', label: tr('직접 쓰기', '自分で書く'), note: tr('손으로 쓴 답은 스스로 채점해요', '手書きの答えは自己採点です') }]} /></Section>
+      {mode === 'pick' && <Section title={tr('채점하는 방법', '採点のしかた')}><Options label={tr('채점하는 방법', '採点のしかた')} value={check} onChange={setCheck} items={[{ id: 'end', label: tr('다 풀고 한 번에', '最後にまとめて'), note: tr('실제 시험처럼 시간을 재요', '本番のように時間を計ります') }, { id: 'each', label: tr('한 문제씩 바로', '1問ずつすぐに'), note: tr('답할 때마다 해설을 봐요. 시간제한이 없어요', '答えるたびに解説が出ます。時間制限なし') }]} /></Section>}
       <Section><Button variant="primary" block onClick={() => { setRun(1); scrollTo(0, 0); }}>{tr('시험 시작하기', '試験を始める')}</Button></Section>
       <Section title={tr('시험지 구성', '問題の構成')}><Table head={[tr('대문', '大問'), tr('문제', '問題数'), tr('배점', '配点')]} rows={p.parts.map((x, i) => [partTitle(lv, i), x.count, tr(`${x.points}점`, `${x.points}点`)])} /></Section>
       <Section><p className="gg-small gg-muted">{tr('실제 시험의 구성을 따라 만든 연습 문제예요. 기출문제가 아니고, 한자검정협회와 관계없어요.', '実際の試験の構成に合わせた練習問題です。過去問題ではなく、日本漢字能力検定協会とは関係ありません。')}</p></Section>
@@ -29,12 +32,12 @@ export function PaperPage({ lv }: { lv: string }) {
   );
 }
 
-function Sitting({ n, lv, mode, onExit, onNew }: { n: number; lv: string; mode: Mode; onExit: () => void; onNew: () => void }) {
+function Sitting({ n, lv, mode, each, onExit, onNew }: { n: number; lv: string; mode: Mode; each: boolean; onExit: () => void; onNew: () => void }) {
   const st = useLoad(`paper/${lv}/${n}`, () => paperQuestions(lv, lang()));
-  return <Main read><Loaded of={st}>{(items) => (items.length ? <Paper items={items} lv={lv} mode={mode} onExit={onExit} onNew={onNew} /> : <Empty icon="quiz" title={tr('풀 문제가 없어요', '問題がありません')} />)}</Loaded></Main>;
+  return <Main read><Loaded of={st}>{(items) => (items.length ? <Paper items={items} lv={lv} mode={mode} each={each} onExit={onExit} onNew={onNew} /> : <Empty icon="quiz" title={tr('풀 문제가 없어요', '問題がありません')} />)}</Loaded></Main>;
 }
 
-function Paper({ items, lv, mode, onExit, onNew }: { items: Q[]; lv: string; mode: Mode; onExit: () => void; onNew: () => void }) {
+function Paper({ items, lv, mode, each, onExit, onNew }: { items: Q[]; lv: string; mode: Mode; each: boolean; onExit: () => void; onNew: () => void }) {
   const p = PAPERS[lv], steps = useMemo(() => stepsOf(items, mode === 'write'), [items, mode]);
   const [at, setAt] = useState(0), [ok, setOk] = useState<Record<string, boolean>>({}), [wrote, setWrote] = useState<Record<string, Written>>({}), [phase, setPhase] = useState<'solve' | 'mark' | 'end'>('solve'), [leave, setLeave] = useState(false), [again, setAgain] = useState(false);
   const deadline = useRef(Date.now() + p.minutes * 60000), left = () => Math.max(0, deadline.current - Date.now()) / 60000;
@@ -74,7 +77,7 @@ function Paper({ items, lv, mode, onExit, onNew }: { items: Q[]; lv: string; mod
   return (
     <>
       {step.written ? <WrittenStep key={at} lv={lv} items={step.items} wrote={wrote} onChange={setWrote} deadline={deadline.current} last={at + 1 === steps.length} onExit={() => setLeave(true)} onDone={() => advance({})} />
-        : <Quiz key={at} items={step.items.map((q) => toItem(q, partTitle(lv, q.part!)))} mode="exam" minutes={left()} onExit={() => setLeave(true)} onFinish={(r) => advance(Object.fromEntries(r.map((x) => [x.id, x.ok])))} />}
+        : <Quiz key={at} items={step.items.map((q) => toItem(q, partTitle(lv, q.part!)))} mode={each ? 'practice' : 'exam'} minutes={each ? undefined : left()} onExit={() => setLeave(true)} onFinish={(r) => advance(Object.fromEntries(r.map((x) => [x.id, x.ok])))} />}
       <LeaveSheet open={leave} onStay={() => setLeave(false)} onLeave={onExit} />
     </>
   );

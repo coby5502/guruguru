@@ -13,6 +13,15 @@
 .kanji-pad > * { grid-area: 1 / 1; }
 .kanji-hint { pointer-events: none; background: none; border-color: transparent; }
 .kanji-hint .gg-stroke { stroke: var(--gg-accent); opacity: .45; }
+/* 획순 연습: 시작점, 세 단계, 두 줄까지 늘어나도 버튼이 밀리지 않는 안내 */
+.kanji-coach .gg-write { max-width: clamp(200px, 100dvh - 400px, 360px); }   /* 낮은 화면에서도 칸이 아래 버튼에 가리지 않게 */
+.kanji-hint circle { fill: var(--gg-accent); }
+.kanji-hint text { fill: var(--gg-surface); font: 700 7px var(--gg-d); text-anchor: middle; }
+.kanji-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gg-2); margin: 0; padding: 0; list-style: none; font-size: var(--gg-t-sm); text-align: center; color: var(--gg-ink2); }
+.kanji-steps > li { padding-top: var(--gg-1); border-top: 4px solid var(--gg-line2); }
+.kanji-steps > .ok { border-color: var(--gg-ok); }
+.kanji-steps > .on { border-color: var(--gg-pop); font-weight: 700; color: var(--gg-ink); }
+.kanji-say { min-height: 2lh; text-align: center; }
 /* 획순 문제의 그림, 채점할 때 다시 보는 손글씨 */
 div.kanji-fig { margin-bottom: var(--gg-4); }
 .kanji-fig .gg-write { max-width: calc(var(--gg-16) * 3); }

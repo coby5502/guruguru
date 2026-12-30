@@ -47,10 +47,10 @@ type Source = { name: string; url: string; use: [string, string]; licence: strin
 const by3 = 'https://creativecommons.org/licenses/by-sa/3.0/', edrdg = 'https://www.edrdg.org/edrdg/licence.html';
 /** 원본 앱 README 의 Data sources 와 지원 페이지에 적힌 목록 그대로 */
 const sources: Source[] = [
-  { name: 'KANJIDIC2 (EDRDG)', url: 'https://www.edrdg.org/wiki/index.php/KANJIDIC_Project', use: ['한자의 읽기와 뜻', '漢字の読みと意味'], licence: 'EDRDG License (CC BY-SA 4.0)', terms: edrdg },
-  { name: 'JMdict (EDRDG)', url: 'https://www.edrdg.org/jmdict/j_jmdict.html', use: ['단어', '単語'], licence: 'EDRDG License (CC BY-SA 4.0)', terms: edrdg },
+  { name: 'KANJIDIC2 (EDRDG)', url: 'https://www.edrdg.org/wiki/index.php/KANJIDIC_Project', use: ['한자의 읽기 등', '漢字の読みなど'], licence: 'EDRDG License (CC BY-SA 4.0)', terms: edrdg },
+  { name: 'JMdict (EDRDG)', url: 'https://www.edrdg.org/jmdict/j_jmdict.html', use: ['단어의 바탕과 전에 단어장에 넣어 둔 단어', '単語のもとと、以前単語帳に入れた単語'], licence: 'EDRDG License (CC BY-SA 4.0)', terms: edrdg },
   { name: 'KanjiVG', url: 'https://kanjivg.tagaini.net/', use: ['획순', '筆順'], licence: 'CC BY-SA 3.0', terms: by3 },
-  { name: 'Tatoeba', url: 'https://tatoeba.org/', use: ['예문', '例文'], licence: 'CC BY 2.0 FR', terms: 'https://creativecommons.org/licenses/by/2.0/fr/' },
+  { name: 'Tatoeba', url: 'https://tatoeba.org/', use: ['일부 문제의 문장', '一部の問題の文'], licence: 'CC BY 2.0 FR', terms: 'https://creativecommons.org/licenses/by/2.0/fr/' },
   { name: 'Unihan Database', url: 'https://www.unicode.org/charts/unihan.html', use: ['한자의 획수와 부수 등', '画数や部首など'], licence: 'Unicode License', terms: 'https://www.unicode.org/license.txt' },
   { name: 'GlyphWiki', url: 'https://glyphwiki.org/', use: ['옛 글자 모양. 지금 자료에는 들어 있지 않아요', '旧字体の字形。現在のデータには含まれていません'], licence: 'CC BY-SA 3.0', terms: by3 },
   { name: 'open-anki-jlpt-decks (Jamie Sinclair)', url: 'https://github.com/jamsinclair/open-anki-jlpt-decks', use: ['단어의 JLPT 급수', '単語のJLPTレベル'], licence: 'MIT License', terms: 'https://github.com/jamsinclair/open-anki-jlpt-decks/blob/main/LICENSE' },
@@ -63,6 +63,7 @@ export function SourcesPage() {
       <PageHead back="#/me" title={tr('자료 출처와 라이선스', 'データの出典とライセンス')} />
       <Callout>{tr('아래 자료를 골라 정리하고 웹에서 쓰는 형식으로 바꿨어요. 동일조건변경허락(ShareAlike) 자료에서 나온 부분은 같은 라이선스를 따라요.', '以下のデータを選んで整理し、ウェブ用の形式に変えています。継承（ShareAlike）のデータから作った部分は同じライセンスに従います。')}</Callout>
       {sources.map((s) => <Section key={s.name} title={s.name}><p>{s.use[lang() === 'ja' ? 1 : 0]}</p><p>{link(s.url, tr(`${s.name} 사이트`, `${s.name}のサイト`))}</p><p>{link(s.terms, s.licence)}</p></Section>)}
+      <Section title={tr('직접 쓴 자료', '書き下ろしのデータ')}><p>{tr('단어의 뜻과 예문, 사자성어, 그림과 이야기는 이 학습 자료를 위해 새로 쓴 것이에요.', '単語の意味と例文、四字熟語、絵とその話は、この教材のために新しく書いたものです。')}</p></Section>
       <Section title={tr('문제', '問題について')}><p>{tr('연습 문제와 시험지는 시험 형식을 따라 만든 것이에요. 기출문제가 아니고, 일본한자능력검정협회나 JLPT 주최 기관과 관계없어요.', '練習問題と用紙は試験の形式に合わせて作ったものです。過去問題ではなく、日本漢字能力検定協会やJLPTの主催団体とは関係ありません。')}</p></Section>
     </Main>
   );

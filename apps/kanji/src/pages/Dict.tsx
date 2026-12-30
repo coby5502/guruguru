@@ -2,7 +2,7 @@ import { Button, Buttons, Chip, Chips, Empty, Field, go, Icon, IconButton, KeyVa
 import { useDeferredValue, useMemo, useState } from 'react';
 import { goBack, Ja, KanjiGrid, lang, Loaded, lvName, MarkButton, mean, NotFound, reading, Sentences, WordList } from '../components/Bits';
 import { KanjiView } from '../components/KanjiView';
-import { allKanji, details, has, kanjis, orders, pictures, radicals, strokes, useLoad, wordIndex, words, yojis, type WordFull } from '../data';
+import { allKanji, details, has, kanjis, orders, pictures, radicals, strokes, useLoad, wordIndex, words, yojis, type WordBase, type WordFull } from '../data';
 import { isJlpt, KANKEN, LEVELS } from '../lib/exam';
 import { bare, hasKanji, normKana, type Kanji, type Yoji } from '../lib/gen';
 import { alive } from '../lib/record';
@@ -80,15 +80,15 @@ function WordResults({ q }: { q: string }) {
   const l = lang(), st = useLoad(`word-index/${l}`, () => wordIndex(l));
   return <Loaded of={st}>{([base, gloss]) => <WordMatches base={base} gloss={gloss} q={q} />}</Loaded>;
 }
-function WordMatches({ base, gloss, q }: { base: { s: string[]; r: string[]; c: string; j: string }; gloss: string[]; q: string }) {
+function WordMatches({ base, gloss, q }: { base: WordBase; gloss: string[]; q: string }) {
   const found = useMemo(() => {
     const k = normKana(q), low = q.toLowerCase(), hits: [number, number][] = [];
     base.s.forEach((s, i) => {
       const r = normKana(base.r[i]), g = gloss[i];
       const n = s === q || r === k ? 0 : g.split(/[;,、\s]+/).includes(q) ? 1 : s.startsWith(q) || r.startsWith(k) ? 2 : s.includes(q) ? 3 : g.toLowerCase().includes(low) ? 4 : 9;
-      if (n < 9) hits.push([n * 4 - (base.c[i] === '1' ? 2 : 0) - (base.j[i] !== '0' ? 1 : 0), i]);
+      if (n < 9) hits.push([n * 8 - +base.j[i], i])   // 같은 순위에서는 쉬운 말(N5)부터;
     });
-    return hits.sort((a, b) => a[0] - b[0] || base.s[a[1]].length - base.s[b[1]].length).map(([, i]) => ({ id: i + 1, s: base.s[i], r: base.r[i], ko: gloss[i], ja: gloss[i] }));
+    return hits.sort((a, b) => a[0] - b[0] || base.s[a[1]].length - base.s[b[1]].length).map(([, i]) => ({ id: base.i[i], s: base.s[i], r: base.r[i], ko: gloss[i], ja: gloss[i] }));
   }, [base, gloss, q]);
   return found.length ? <More key={q} items={found}>{(xs) => <WordList items={xs} />}</More> : <None q={q} />;
 }
@@ -191,7 +191,7 @@ export function YojiPage({ id }: { id: number }) {
   return (
     <Main read>
       <PageHead onBack={goBack('/dict/yoji')} title={y ? <Ja>{y[1]}</Ja> : tr('사자성어', '四字熟語')} sub={y && <Ja>{y[2]}</Ja>} end={y && <IconButton name="speaker" label={tr('듣기', '聞く')} onClick={() => speak(y[2])} />} />
-      <Loaded of={st}>{(x) => <><KeyValue items={[[tr('뜻', '意味'), mean({ ko: x![3], ja: x![4] })], [tr('한자검정', '漢検'), lvName(x![5])]]} /><KanjiIn s={x![1]} /></>}</Loaded>
+      <Loaded of={st}>{(x) => <><KeyValue items={[[tr('뜻', '意味'), mean({ ko: x![3], ja: x![4] })], [tr('한자검정', '漢検'), lvName(x![5])]]} />{x![6] && <Section title={tr('예문', '例文')}><Sentences items={[[x![6], x![7] ?? '']]} /></Section>}<KanjiIn s={x![1]} /></>}</Loaded>
     </Main>
   );
 }
