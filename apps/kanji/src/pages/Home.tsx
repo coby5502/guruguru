@@ -44,7 +44,7 @@ export function Home() {
       )}
       <Section><Stats items={[{ label: tr('배운 한자', '学んだ漢字'), value: learnedCount(d).toLocaleString() }, { label: tr('다시 볼 오답', '復習する間違い'), value: notesOf(d).length ? dueNotes(d).length : 0 }, { label: tr('연속 학습', '連続学習'), value: tr(`${liveStreak(d.streak)}일`, `${liveStreak(d.streak)}日`) }]} /></Section>
       <Section title={tr('실력 키우기', '力をつける')}>
-        <a className="kanji-strip" href="#/pictures"><b>{tr('그림으로 외우기', '絵で覚える')}</b><small>{tr('그림이 한자로 변해요', '絵が漢字に変わります')}</small><span>{pics ? Object.entries(pics.p).map(([c, p]) => <Picture key={c} p={p} />) : null}</span></a>
+        <a className="kanji-strip" href="#/pictures"><b>{tr('그림으로 외우기', '絵で覚える')}</b><small>{tr('그림이 한자로 변해요', '絵が漢字に変わります')}</small><span>{pics ? Object.entries(pics).map(([c, p]) => <Picture key={c} p={p} />) : null}</span></a>
         <Grid>
           <Course href={`#/speed${plan ? `?lv=${plan.lv}` : ''}`} color="yellow" lead={<Mark size="lg">速</Mark>} title={tr('60초 스피드 퀴즈', '60秒スピードクイズ')} note={plan && d.sp[plan.lv] ? tr(`최고 ${d.sp[plan.lv]}점`, `ベスト${d.sp[plan.lv]}点`) : tr('읽는 법을 몇 개나 맞힐까요?', '読み方をいくつ当てられるでしょう？')} />
           <Course href={`#/exam${plan ? `?lv=${plan.lv}` : ''}`} color="purple" lead={<Mark size="lg">問</Mark>} title={tr('유형별 문제', '形式別の問題')} note={tr('시험에 나오는 유형을 골라 풀어요', '試験に出る形式を選んで解きます')} />

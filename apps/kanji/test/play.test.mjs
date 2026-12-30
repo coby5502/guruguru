@@ -26,18 +26,31 @@ test('스피드 퀴즈: 모든 급에서 60초를 채우고, 보기 넷에 정�
 test('이어서 맞힐수록 점수가 오르고 20점에서 멈춤', () => assert.deepEqual([1, 2, 10, 11, 12, 50].map(pointsFor), [10, 11, 19, 20, 20, 20]));
 
 test('그림 자료: 획, 두 언어의 이야기, 합친 글자의 부품', () => {
-  const { p, b } = json('pictures.json'), home = json('pictures-home.json').p, index = json('index.json');
-  assert.equal(Object.keys(p).length, S.pictures); assert.equal(Object.keys(b).length, S.builds);
-  const master = LV.slice(0, 12).flatMap((l) => [...index.order[l]]);
-  for (const [c, x] of Object.entries(p)) {
-    assert.deepEqual(x.strokes, json(`stroke/${Math.floor(master.indexOf(c) / index.chunk)}.json`)[c], c);
-    assert.ok(x.ko && x.ja && /^[0-9A-F]{6}$/.test(x.bg) && x.shapes.length, c);
-    for (const s of x.shapes) { assert.ok(s.d || x.strokes[s.k], c); assert.ok(s.f || s.s, c); }
+  const { n, p, b } = json('pictures.json'), all = [...p], home = json('pictures-home.json'), index = json('index.json'), on = new Set(all);
+  assert.equal(all.length, S.pictures); assert.equal(on.size, S.pictures); assert.equal(Object.keys(b).length, S.builds);
+  for (const lv of LV) if (!['p1', '1'].includes(lv)) for (const c of index.order[lv]) assert.ok(on.has(c), `${lv} ${c}: 그림 없음`);
+  const at = new Map(LV.slice(0, 12).flatMap((l) => [...index.order[l]]).map((c, i) => [c, i])), strokes = {}, art = {};
+  for (let i = 0; i * n < all.length; i++) { const f = json(`pic/${i}.json`); assert.deepEqual(Object.keys(f), all.slice(i * n, (i + 1) * n)); Object.assign(art, f); }
+  for (const [c, x] of Object.entries(art)) {
+    const s = Math.floor(at.get(c) / index.chunk);
+    assert.deepEqual(x.strokes, (strokes[s] ??= json(`stroke/${s}.json`))[c], c);
+    assert.ok(x.ko && x.ja && /^[0-9A-F]{6}$/.test(x.bg) && x.shapes.length, c); assert.ok(!/[ぁ-んァ-ヶ]/.test(x.ko) && !/[가-힣]/.test(x.ja), c);
+    for (const m of x.shapes) { assert.ok(m.d || x.strokes[m.k], c); assert.ok(m.f || m.s, c); }
   }
-  for (const [c, parts] of Object.entries(b)) { assert.ok(kanji[c] && !p[c], c); assert.ok([...parts].length > 1 && [...parts].every((x) => p[x]), c); }
-  assert.equal(Object.keys(home).length, 8); for (const [c, x] of Object.entries(home)) assert.deepEqual(x, p[c]);
-  const qs = pictureQuestions(Object.keys(p), 1000);
-  assert.equal(qs.length, S.pictures); for (const q of qs) { assert.equal(new Set(q.options).size, 4); assert.ok(q.options.includes(q.c)); }
+  for (const [c, parts] of Object.entries(b)) { assert.ok(kanji[c] && !on.has(c), c); assert.ok([...parts].length > 1 && [...parts].every((x) => on.has(x)), c); }
+  assert.equal(Object.keys(home).length, 8); for (const [c, x] of Object.entries(home)) assert.deepEqual(x, art[c]);
+});
+test('그림 퀴즈: 급마다 보기 넷, 뜻이나 이야기가 같은 한자는 함께 나오지 않음', () => {
+  const { n, p, same } = json('pictures.json'), on = new Set(p), art = {}, order = json('index.json').order;
+  for (let i = 0; i * n < on.size; i++) Object.assign(art, json(`pic/${i}.json`));
+  for (const lv of LV) {
+    const pool = [...order[lv]].filter((c) => on.has(c)), qs = pictureQuestions(pool.map((c) => kanji[c]), 1e4, same);
+    assert.ok(pool.length >= 10, lv); assert.equal(qs.length, pool.length);
+    for (const { c, options } of qs) {
+      assert.equal(new Set(options).size, 4, `${lv} ${c}`); assert.ok(options.includes(c));
+      for (const o of options) if (o !== c) { assert.notEqual(kanji[o].ko, kanji[c].ko); assert.notEqual(art[o].ko, art[c].ko, `${c} ${o}`); }
+    }
+  }
 });
 
 test('마무리 복습: 급마다 모든 한자, 뜻이 겹치지 않는 보기 넷', () => {

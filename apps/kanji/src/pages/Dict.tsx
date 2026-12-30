@@ -109,7 +109,7 @@ function YojiDict() {
 const YojiRows = ({ items }: { items: Yoji[] }) => <List>{items.map((y) => <Row key={y[0]} href={`#/yoji/${y[0]}`} title={<Ja>{y[1]}</Ja>} sub={<><Ja>{y[2]}</Ja><br />{mean({ ko: y[3], ja: y[4] })}</>} />)}</List>;
 
 export function KanjiPage({ c }: { c: string }) {
-  const st = useLoad(`kanji/${c}`, async () => { const [[k], d, s, rs, book] = await Promise.all([kanjis([c]), details([c]), strokes([c]), radicals(), pictures()]); return { k, book, d: d[c], s: s[c] as string[] | undefined, r: rs.find((x) => x[0] === k.rad) }; });
+  const st = useLoad(`kanji/${c}`, async () => { const [[k], d, s, rs, book] = await Promise.all([kanjis([c]), details([c]), strokes([c]), radicals(), pictures([c])]); return { k, book, d: d[c], s: s[c] as string[] | undefined, r: rs.find((x) => x[0] === k.rad) }; });
   return (
     <Main read>
       <PageHead onBack={goBack('/dict')} title={<span lang="ja" className="gg-kanji">{c}</span>} sub={st.data ? mean(st.data.k) : undefined} end={<MarkButton c={c} />} />

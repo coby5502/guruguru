@@ -29,7 +29,7 @@ function Page() {
   if (!page) return <Home />;
   if (page === 'plan') return <PlanPage key={key} preset={query.get('lv')} />;
   if (page === 'study') return <StudyPage key={key} ahead={query.has('more')} />;
-  if (page === 'pictures') return <PicturesPage key={key} quiz={query.has('quiz')} />;
+  if (page === 'pictures') return <PicturesPage key={key} quiz={query.has('quiz')} preset={query.get('lv')} />;
   if (page === 'speed') return <SpeedPage key={key} preset={query.get('lv')} />;
   if (page === 'review') return <ReviewPage />;
   if (page === 'level' && isLevel(a)) return <LevelPage lv={a} />;
