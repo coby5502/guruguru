@@ -639,6 +639,16 @@ code { font-family: var(--gg-f-mono); font-size: .9em; }
 @media (min-width: 960px) { .gg-toast { bottom: var(--gg-8); } }
 .gg-pop { position: fixed; z-index: 70; max-width: min(320px, calc(100vw - 32px)); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-m); background: var(--gg-surface); box-shadow: var(--gg-stick); font-size: var(--gg-t-sm); }
 .gg-pop b { display: block; font-size: var(--gg-t-md); font-weight: 600; }
+.gg-pop { display: grid; gap: var(--gg-2); min-width: 220px; max-height: min(60vh, 440px); overflow-y: auto; overscroll-behavior: contain; }
+/* 말에 든 한자의 뜻과 음 */
+.gg-kjs { display: grid; gap: var(--gg-2); }
+.gg-kjs > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--gg-3); padding: var(--gg-2) var(--gg-3); border-radius: var(--gg-r-m); background: var(--gg-accent-s); }
+.gg-kjs .gg-kanji { font-size: var(--gg-t-xl); line-height: 1.2; }
+.gg-kjs strong { display: block; font-size: var(--gg-t-sm); font-weight: 600; }
+.gg-kjs small { display: block; color: var(--gg-ink2); font-size: var(--gg-t-xs); }
+.gg-kj { display: flex; flex-wrap: wrap; gap: 2px var(--gg-3); color: var(--gg-ink2); font-size: var(--gg-t-xs); font-weight: 400; }
+.gg-flash .gg-kj { justify-content: center; }
+.gg-kj i { font-style: normal; font-weight: 600; color: var(--gg-accent); }
 
 /* =============== 8. 마우스 =============== */
 @media (hover: hover) and (pointer: fine) {

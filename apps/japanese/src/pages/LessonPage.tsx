@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Block, Button, Buttons, Callout, Card, Checkbox, Example, IconButton, List, Main, PageHead, Prose, Quiz, Row, Say, Section, Stack, Switch, Table, Tabs } from '@gg';
 import { lessonMap, quizItems } from '../data';
 import { useStore } from '../lib/store';
-import { Jp, Rich, canSpeak, speak } from '../lib/text';
+import { Jp, Lookup, Rich, canSpeak, speak } from '../lib/text';
 import { lessonPdf, pdfHref } from '../lib/pdf';
 import { toQuiz } from '../lib/quiz';
 import { NotFound } from '../components/Bits';
@@ -31,17 +31,17 @@ export function LessonPage({ id }: { id: string }) {
       <PageHead back={`#/level/${level.id}`} title={<Jp text={lesson.pattern} />} sub={lesson.title} end={<IconButton name="bookmark" label="북마크" pressed={progress.bookmarks.includes(lesson.id)} onClick={() => toggleBookmark(lesson.id)} />} />
       <Stack gap="l">
         <Tabs<Tab> sticky label="레슨" value={tab} onChange={open} items={[{ id: 'theory', label: '이론' }, { id: 'examples', label: '예문', count: lesson.examples.length }, { id: 'quiz', label: '퀴즈', count: lesson.quiz.length }]} />
-        {tab === 'theory' ? <>
+        <Lookup key={tab}><Stack gap="l">{tab === 'theory' ? <>
           <Say><p><Rich text={lesson.summary} /></p></Say>
           <Theory blocks={lesson.theory} />
           {lesson.forms?.map((f, i) => <Block key={i} title={f.title ?? '접속과 활용'}><Table rowHead rows={f.rows.map((r) => [<Rich text={r.label} />, <><Jp text={r.value} />{r.note && <><br /><span className="gg-muted">{r.note}</span></>}</>])} /></Block>)}
           {!!lesson.points?.length && <Callout tone="warn" title="주의할 점"><Prose><ul>{lesson.points.map((p, i) => <li key={i}><Rich text={p} /></li>)}</ul></Prose></Callout>}
           <Button variant="primary" block onClick={() => open('examples')}>예문 보기</Button>
         </> : <>
-          <Card tone="sunken"><Switch label="후리가나 표시" checked={settings.furigana} onChange={(v) => setSettings({ furigana: v })} /><Switch label="번역 보기" checked={settings.showKo} onChange={(v) => { setSettings({ showKo: v }); setShown([]); }} /></Card>
+          <Card tone="sunken"><p className="gg-small gg-muted">낱말을 누르면 뜻과 한자 풀이가 나와요.</p><Switch label="후리가나 표시" checked={settings.furigana} onChange={(v) => setSettings({ furigana: v })} /><Switch label="번역 보기" checked={settings.showKo} onChange={(v) => { setSettings({ showKo: v }); setShown([]); }} /></Card>
           <List>{lesson.examples.map((ex, i) => { const on = settings.showKo || shown.includes(i); return <Example key={i} src={<Jp text={ex.jp} />} onSpeak={canSpeak ? () => speak(ex.jp) : undefined} note={on && ex.note ? <Rich text={ex.note} /> : undefined} tr={on ? ex.ko : <Button size="sm" variant="soft" onClick={() => setShown([...shown, i])}>번역 보기</Button>} />; })}</List>
           <Button variant="primary" block onClick={() => open('quiz')}>퀴즈 풀기</Button>
-        </>}
+        </>}</Stack></Lookup>
       </Stack>
       <Section title="마무리">
         <Stack>

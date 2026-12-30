@@ -4,7 +4,7 @@ import { useLoad } from '../data';
 import { isJlpt, SECTIONS } from '../lib/exam';
 import type { Q } from '../lib/gen';
 import { answered } from '../store';
-import { Ja, Lines, Loaded } from './Bits';
+import { Ja, Lines, Tap, Loaded } from './Bits';
 
 export const secName = (id: string) => tr(SECTIONS[id].ko, SECTIONS[id].ja);
 
@@ -26,7 +26,7 @@ export function Figure({ q }: { q: Q }) {
 export const hasBlank = (q: Q) => ['writing', 'orthography'].includes(q.sec) && q.prompt.includes('＿');
 export const toItem = (q: Q, title?: string): QuizItem => ({
   id: q.id, prompt: <Prompt q={q} />, source: <>{title}{title && <br />}{q.label ?? (hasBlank(q) ? tr('＿＿에 들어갈 한자를 고르세요', '＿＿に入る漢字を選んでください') : tr(SECTIONS[q.sec].askKo, SECTIONS[q.sec].askJa))}</>, context: q.paths && <Figure q={q} />,
-  choices: q.options.map((o) => (q.local ? o : <Ja>{o}</Ja>)), answer: [q.answer], explain: q.explain && <p><Lines text={q.explain} /></p>,
+  choices: q.options.map((o) => (q.local ? o : <Ja>{o}</Ja>)), answer: [q.answer], explain: q.explain && <Tap><p><Lines text={q.explain} /></p></Tap>,
 });
 
 /** 나갈지 한 번 더 묻기 (시험처럼 오래 걸리는 화면) */

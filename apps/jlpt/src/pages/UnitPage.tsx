@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Buttons, FlashDeck, Icon, List, Main, PageHead, Quiz, Ring, Row, Section, go, shuffle, speak, type FlashItem, type QuizItem } from '@gg';
+import { Button, Buttons, FlashDeck, Icon, KanjiLine, List, Main, PageHead, Quiz, Ring, Row, Section, go, shuffle, speak, type FlashItem, type QuizItem } from '@gg';
 import { Load, Word } from '../components/Bits';
 import { unitFile, useFile, type Item, type Kanji, type Unit } from '../lib/data';
 import { itemId, kindOf, LV, unitTitle, type Kind, type Lv } from '../lib/parts';
@@ -30,7 +30,7 @@ function Cards({ lv, kind, unit, items, exit }: P & { items: (Item | Kanji)[]; e
     return {
       id: itemId(lv, kind, unit, i), speak: () => speak(plain(kind === 'kanji' ? word?.w ?? x.w : it.r || x.w)),
       front: <span lang="ja" className={kind === 'kanji' ? 'gg-big gg-kanji' : [...x.w].length > 6 ? 'gg-h1' : 'gg-big'}>{x.w}</span>,
-      back: <>{kind !== 'kanji' && it.r && <span lang="ja" className="gg-muted">{it.r}</span>}<span className="gg-mean">{x.ko}</span>{kind === 'kanji' && <span lang="ja" className="gg-muted">{[...(k.on ?? []), ...(k.kun ?? [])].join('、')}</span>}{word && <span className="gg-small"><Word w={word.w} r={word.r} /> {word.ko}</span>}{ex && <span className="gg-small"><Jp text={ex[0]} /><br /><span className="gg-muted">{ex[1]}</span></span>}</>,
+      back: <>{kind !== 'kanji' && it.r && <span lang="ja" className="gg-muted">{it.r}</span>}<span className="gg-mean">{x.ko}</span>{(kind === 'vocab' || kind === 'expr') && <KanjiLine word={x.w} />}{kind === 'kanji' && <span lang="ja" className="gg-muted">{[...(k.on ?? []), ...(k.kun ?? [])].join('、')}</span>}{word && <span className="gg-small"><Word w={word.w} r={word.r} /> {word.ko}</span>}{ex && <span className="gg-small"><Jp text={ex[0]} /><br /><span className="gg-muted">{ex[1]}</span></span>}</>,
     };
   }), [items, lv, kind, unit]);
   // 못 외운 것부터

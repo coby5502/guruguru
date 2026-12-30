@@ -16,9 +16,8 @@ test('단어: 개수, 분류, 뜻, 겹침', () => {
   assert.ok(!v.some((e) => /불완전|단편/.test(e[2])));
   for (const c of cats) assert.ok(base.some((e) => e[3] === c), c);
 });
-test('표현과 한자 음훈', () => {
+test('표현', () => {
   for (const c of json('public/data/expr.json')) for (const x of c.x) assert.ok(x.length === 3 && x.every(Boolean), c.id);
-  assert.ok(Object.keys(json('public/data/hanja.json')).length > 1500);
 });
 // 교재 자료는 개인 학습용이라 저장소에 없을 수도 있음
 test('교재: 문항 번호, 정답, 해설, 음원, 그림', { skip: !fs.existsSync(path.join(root, 'private/books.json')) }, () => {

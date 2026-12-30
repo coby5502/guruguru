@@ -1,6 +1,6 @@
-import { Fragment, useCallback, useState, type MouseEvent, type ReactNode } from 'react';
-import { Accordion, Button, Popover, Prose, toast } from '@gg';
-import { loadDict, match, type Entry } from './dict';
+import { Fragment, type ReactNode } from 'react';
+import { Accordion, entryAt, Lookup as Find, Prose } from '@gg';
+import { loadDict } from './dict';
 import { hasWord, toggleWord, useData, wordKey } from './store';
 
 const RUBY = /\{([^{}|]+)\|([^{}]+)\}/g;
@@ -44,22 +44,8 @@ export function Paragraphs({ text, now, lang = 'ja' }: { text: string; now?: num
 }
 export const More = ({ items }: { items: { title: string; body: ReactNode }[] }) => (items.length ? <Accordion items={items.map((x) => ({ id: x.title, ...x }))} /> : null);
 
-/** 글 속 낱말을 누르면 사전의 뜻을 보여 줌. 사전은 처음 누를 때 받음 */
+/** 글 속 낱말을 누르면 사전의 뜻과 한자 풀이를 보여 줌. 사전은 처음 누를 때 받음 */
 export function Lookup({ children, off }: { children: ReactNode; off?: boolean }) {
-  const [hit, setHit] = useState<{ x: number; y: number; e: Entry } | null>(null);
-  const d = useData(), close = useCallback(() => setHit(null), []);
-  const tap = async (ev: MouseEvent) => {
-    if (off || (ev.target as HTMLElement).closest('button,a,summary')) return;
-    const { clientX: x, clientY: y } = ev, doc = document as Document & { caretPositionFromPoint?(x: number, y: number): { offsetNode: Node; offset: number } | null };
-    const pos = doc.caretPositionFromPoint?.(x, y), rg = pos ? null : document.caretRangeFromPoint?.(x, y);
-    const node = pos?.offsetNode ?? rg?.startContainer, at = pos?.offset ?? rg?.startOffset ?? 0;
-    if (node?.nodeType !== 3 || !getSelection()?.isCollapsed) return;
-    // 글자의 오른쪽 절반을 누르면 다음 자리로 잡히므로 실제로 누른 글자를 찾음
-    const text = node.textContent ?? '', box = (i: number) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); };
-    const i = [at, at - 1].find((k) => k >= 0 && k < text.length && (() => { const b = box(k); return x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 4 && y <= b.bottom + 4; })());
-    if (i === undefined || !/[ぁ-んァ-ヶー一-龯々]/.test(text[i])) return;
-    try { const s = match(text, await loadDict()).find((k) => i >= k.from && i < k.to); if (s) setHit({ x, y: y + 16, e: s.e }); else toast('사전에 없는 말이에요'); } catch { toast('사전을 불러오지 못했어요'); }
-  };
-  const key = hit ? wordKey(hit.e[0], hit.e[1]) : '';
-  return <><div onClick={tap}>{children}</div>{hit && <Popover x={hit.x} y={hit.y} title={<span lang="ja">{hit.e[0]}{hit.e[1] && `（${hit.e[1]}）`}</span>} onClose={close}><p>{hit.e[2]}</p><Button size="sm" variant="soft" icon="bookmark" onClick={() => toggleWord(key, hit.e[2])}>{hasWord(d, key) ? '단어장에서 빼기' : '단어장에 담기'}</Button></Popover>}</>;
+  const d = useData();
+  return <Find off={off} find={async (t, i, ruby) => { const e = entryAt(t, i, await loadDict(), ruby); return e && { w: e[0], r: e[1], m: e[2], key: wordKey(e[0], e[1]) }; }} saved={(k) => hasWord(d, k)} onSave={(h) => toggleWord(h.key!, h.m!)}>{children}</Find>;
 }

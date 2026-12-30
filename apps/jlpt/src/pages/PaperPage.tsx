@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Buttons, Chip, Chips, Empty, FlashDeck, Icon, List, Main, PageHead, Ring, Row, Section, Sheet, Stack, Table, go, speak, toast } from '@gg';
+import { Button, Buttons, Chip, Chips, Empty, FlashDeck, Icon, KanjiLine, List, Main, PageHead, Ring, Row, Section, Sheet, Stack, Table, go, speak, toast } from '@gg';
 import { Load, WordList } from '../components/Bits';
 import { Practice } from '../components/Solve';
 import { examFile, load, useLoad, type Listening, type Reading } from '../lib/data';
@@ -39,7 +39,7 @@ export function PaperPage({ paper: p, solve, wrong }: { paper: Paper; solve: str
 /** 회차에 나온 단어: 지문·문제·보기·스크립트를 사전과 맞춰 자주 나온 순으로 (문항마다 한 번씩 셈) */
 async function paperWords(p: Paper, scope: string): Promise<[Entry, number][]> {
   const dict = await loadDict(), n = new Map<Entry, number>();
-  const count = (text: string) => new Set(match(text, dict).map((s) => s.e)).forEach((e) => { if (e[0].length > 1 || /[一-龯]/.test(e[0])) n.set(e, (n.get(e) ?? 0) + 1); });
+  const count = (text: string) => new Set(match(text, dict).map((s) => s.e)).forEach((e) => { if (e[3] && (e[0].length > 1 || /[一-龯]/.test(e[0]))) n.set(e, (n.get(e) ?? 0) + 1); });
   await Promise.all([...new Set(ranges(p).map((r) => r.c[0] as Group))].filter((g) => scope === 'all' || scope === g).map(async (g) => {
     if (g === 'l') for (const s of await load<Listening>(examFile(p.id, g))) { const t = (x: string) => x.replace(/\{([^|}]+)\|[^}]+\}/g, '$1'); s.sc.forEach((x) => count(t(x))); s.q.forEach((q) => count(t(q.o.join('\n')))); }
     else { const f = await load<Reading>(examFile(p.id, g)); for (const q of f.q) count([q.s ?? '', ...q.o].join('\n')); for (const x of Object.values(f.pas ?? {})) count(x.ja); }
@@ -64,7 +64,7 @@ const ScopeTabs = ({ value, onChange }: { value: string; onChange: (s: string) =
 
 /** 사전 단어 카드 (단어장·회차 단어) */
 export function WordCards({ items, onExit }: { items: Entry[]; onExit: () => void }) {
-  const make = (es: Entry[]) => es.map((e) => ({ id: `${e[0]}|${e[1]}`, front: <span lang="ja" className={e[0].length > 6 ? 'gg-h1' : 'gg-big'}>{e[0]}</span>, back: <>{e[1] && <span lang="ja" className="gg-muted">{e[1]}</span>}<span className="gg-mean">{e[2]}</span></>, speak: () => speak(e[1] || e[0]) }));
+  const make = (es: Entry[]) => es.map((e) => ({ id: `${e[0]}|${e[1]}`, front: <span lang="ja" className={e[0].length > 6 ? 'gg-h1' : 'gg-big'}>{e[0]}</span>, back: <>{e[1] && <span lang="ja" className="gg-muted">{e[1]}</span>}<span className="gg-mean">{e[2]}</span><KanjiLine word={e[0]} /></>, speak: () => speak(e[1] || e[0]) }));
   const [run, setRun] = useState({ items: make(items), n: 0 }), start = (list: typeof run.items) => setRun({ items: list, n: run.n + 1 });
   return <FlashDeck key={run.n} items={run.items} onExit={onExit} onRetry={() => start(make(items))} onRetryUnknown={(ids) => start(run.items.filter((c) => ids.includes(c.id)))} />;
 }

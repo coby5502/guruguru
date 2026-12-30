@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Accordion, Badge, Button, IconButton, List, Row, Sheet, Stack, speak, toast } from '@gg';
-import { loadHanja, loadVocab, useLoad, wordsIn, type Entry } from '../lib/data';
+import { Accordion, Badge, Button, IconButton, KanjiLine, KanjiList, List, Row, Sheet, Stack, speak, toast } from '@gg';
+import { loadVocab, useLoad, wordsIn, type Entry } from '../lib/data';
 import { catOf } from '../lib/parts';
 import { level, saveWords, toggleWord, useData } from '../lib/store';
 
@@ -9,13 +9,13 @@ export const Say = ({ text }: { text: string }) => <IconButton name="speaker" la
 const LEVEL = ['연습 중', '1단계', '2단계', '3단계', '4단계', '외웠어요'];
 export function WordSheet({ word, onClose }: { word: Entry | null; onClose: () => void }) {
   const [shown, setShown] = useState(word); if (word && word !== shown) setShown(word);
-  const d = useData(), hanja = useLoad(shown ? 'hanja' : null, loadHanja), [w, r, m, cat] = shown ?? ['', '', '', ''], has = (d.b[w] ?? 0) > 0, lv = level(d, w), ks = [...new Set([...w])].filter((c) => /[一-龯々]/.test(c) && (!hanja.data || hanja.data[c]));
+  const d = useData(), [w, r, m, cat] = shown ?? ['', '', '', ''], has = (d.b[w] ?? 0) > 0, lv = level(d, w);
   return (
     <Sheet open={!!word} title="단어 뜻" onClose={onClose}>
       <Stack>
         <div className="gg-hstack gg-between"><div><p className="gg-h1" lang="ja">{w}</p>{r !== w && <p className="gg-muted" lang="ja">{r}</p>}</div><Say text={r || w} /></div>
         <p>{m}</p>
-        {!!ks.length && <List>{ks.map((k) => <Row key={k} lead={<span className="gg-h2 gg-kanji" lang="ja">{k}</span>} title={hanja.data?.[k] ?? (hanja.failed ? '훈음을 불러오지 못했어요' : ' ')} />)}</List>}
+        <KanjiList word={w} />
         <Button variant={has ? 'default' : 'primary'} block icon="bookmark" onClick={() => toggleWord(w)}>{has ? '단어장에서 빼기' : '단어장에 담기'}</Button>
         <p className="gg-caption">{catOf(cat)?.name}{lv >= 0 && `, ${LEVEL[lv]}`}</p>
       </Stack>
@@ -26,7 +26,7 @@ export function WordList({ items }: { items: Entry[] }) {
   const d = useData(), [n, setN] = useState(50), [on, setOn] = useState<Entry | null>(null);
   return (
     <Stack>
-      <List>{items.slice(0, n).map((e) => { const lv = level(d, e[0]); return <Row key={e[0]} title={<span lang="ja">{e[0]}{e[1] !== e[0] && <small className="gg-muted"> {e[1]}</small>}</span>} sub={e[2]} end={lv >= 0 ? <Badge tone={lv >= 5 ? 'ok' : undefined}>{LEVEL[lv]}</Badge> : undefined} onClick={() => setOn(e)} />; })}</List>
+      <List>{items.slice(0, n).map((e) => { const lv = level(d, e[0]); return <Row key={e[0]} title={<span lang="ja">{e[0]}{e[1] !== e[0] && <small className="gg-muted"> {e[1]}</small>}</span>} sub={<>{e[2]}<KanjiLine word={e[0]} /></>} end={lv >= 0 ? <Badge tone={lv >= 5 ? 'ok' : undefined}>{LEVEL[lv]}</Badge> : undefined} onClick={() => setOn(e)} />; })}</List>
       {items.length > n && <Button block onClick={() => setN(n + 100)}>{(items.length - n).toLocaleString()}개 더 보기</Button>}
       <WordSheet word={on} onClose={() => setOn(null)} />
     </Stack>
