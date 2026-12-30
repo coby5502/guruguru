@@ -2,7 +2,7 @@ import { ActionBar, Button, Card, Chip, Chips, Field, Main, Options, PageHead, Q
 import { useState, type ReactNode } from 'react';
 import { goBack, Ja, lang, Lines, Loaded, lvName, mean, reading } from '../components/Bits';
 import { CoachRun } from '../components/Coach';
-import { Prompt } from '../components/Run';
+import { hasBlank, Prompt } from '../components/Run';
 import { WriteTrainer } from '../components/Write';
 import { bankCount, has, kanjis, orders, strokes, useLoad, vocab, words, yojis } from '../data';
 import { isJlpt, KANKEN, LEVELS } from '../lib/exam';
@@ -15,7 +15,7 @@ type Mode = 'kanji' | 'word' | 'yoji' | 'line';
 /** once: 한 번씩 · coach: 도움을 줄여 가며 세 번(획순 연습) */
 type Way = 'once' | 'coach';
 type Scope = 'level' | 'mine' | 'marked';
-type Item = { id: string; text: string; clue: string; read: string; ask?: ReactNode; note?: string };
+type Item = { id: string; text: string; clue: string; read: string; ask?: ReactNode; blank?: boolean; note?: string };
 const STEP = 20;
 
 /** 뜻과 읽기를 보고 한자를 한 획씩 씀 */
@@ -33,7 +33,7 @@ export function WritePage({ char }: { char: string | null }) {
     if (char && has(char)) return k([char]);
     if (mode === 'kanji') return k(scope === 'level' ? orders[level].slice(from, from + STEP) : shuffled(scope === 'mine' ? learned : marked).slice(0, STEP));
     // 문장 속 쓰기: 書き取り 문제의 답을 보기 없이 손으로 씀. 한자만 쓰고 가나는 보여 줌
-    if (mode === 'line') return (await questions(level, isJlpt(level) ? 'orthography' : 'writing', STEP, lang())).map((q) => ({ id: q.id, text: q.options[q.answer], clue: '', read: '', ask: <Prompt q={q} />, note: q.explain?.split('\n').filter((x) => !/^(다른 보기|ほかの選択肢)/.test(x)).join('\n') }));   // 보기가 없으니 다른 보기 설명은 뺌
+    if (mode === 'line') return (await questions(level, isJlpt(level) ? 'orthography' : 'writing', STEP, lang())).map((q) => ({ id: q.id, text: q.options[q.answer], clue: '', read: '', ask: <Prompt q={q} />, blank: hasBlank(q), note: q.explain?.split('\n').filter((x) => !/^(다른 보기|ほかの選択肢)/.test(x)).join('\n') }));   // 보기가 없으니 다른 보기 설명은 뺌
     if (mode === 'yoji') return (await yojis()).filter((y) => y[5] === level).slice(from, from + STEP).map((y) => ({ id: `y${y[0]}`, text: y[1], clue: mean({ ko: y[3], ja: y[4] }), read: y[2] }));
     if (scope !== 'level') return (await words(shuffled(book).slice(0, STEP))).map((w) => ({ id: `w${w.id}`, text: w.s, clue: mean(w), read: w.r }));
     return (await vocab(level)).slice(from, from + STEP).map(([id, s, r, ko, ja]) => ({ id: `w${id}`, text: s, clue: mean({ ko, ja }), read: r }));
@@ -84,7 +84,7 @@ function WriteRun({ id, load, onExit, onAgain }: { id: string; load: () => Promi
         return (
           <Stack>
             <QuizHead index={i} total={items.length} onExit={onExit} end={it.read && <IconButton name="speaker" label={tr('듣기', '聞く')} onClick={() => speak(it.read.split('、').pop()!.replace(/[（）〜]/g, ''))} />} />
-            {it.ask ? <Question source={tr('밑줄 친 말을 한자로 쓰세요', '下線部を漢字で書いてください')}>{it.ask}</Question> : <div><h2>{it.clue}</h2><p className="gg-muted"><Ja>{it.read}</Ja></p></div>}
+            {it.ask ? <Question source={it.blank ? tr('＿＿에 들어갈 한자를 쓰세요', '＿＿に入る漢字を書いてください') : tr('밑줄 친 말을 한자로 쓰세요', '下線部を漢字で書いてください')}>{it.ask}</Question> : <div><h2>{it.clue}</h2><p className="gg-muted"><Ja>{it.read}</Ja></p></div>}
             {chars.length > 1 && <div className="kanji-chars"><Chips label={tr('쓸 글자', '書く字')}>{chars.map((c, n) => <Chip key={n} pressed={n === cur} disabled={!paths[c]} aria-label={paths[c] && !(key(n) in done) ? tr(`${n + 1}번째 글자`, `${n + 1}文字目`) : undefined} onClick={() => setAt(n)}><Ja>{paths[c] && !(key(n) in done) ? n + 1 : c}</Ja></Chip>)}</Chips></div>}
             {cur !== undefined ? <WriteTrainer key={key(cur)} char={key(cur) in done ? chars[cur] : tr('한자', '漢字')} paths={paths[chars[cur]]} guide={guide && !it.ask} onDone={(m) => { setDone((o) => (key(cur) in o ? o : { ...o, [key(cur)]: m })); wrote(1); }} />
               : <><p lang="ja" className="kanji-glyph">{it.text}</p><p className="gg-muted">{tr('획순 자료가 없는 한자예요', '筆順データのない漢字です')}</p></>}
