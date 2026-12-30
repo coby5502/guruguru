@@ -10,7 +10,7 @@ export type WordFull = { id: number; s: string; r: string; ko: string; ja: strin
 /** 한자로 변하는 그림. shapes 의 k 는 그 한자의 k 번째 획을 그대로 쓰는 것 */
 export type Shape = { d?: string; k?: number; f?: string; s?: string; w?: number };
 export type Pic = { bg: string; shapes: Shape[]; strokes: string[]; ko: string; ja: string };
-/** p: 그림이 있는 한자 · b: 그림끼리 합친 한자 → 부품 */
+/** p: 받아 온 그림 · b: 그림끼리 합친 한자 → 부품 */
 export type Book = { p: Record<string, Pic>; b: Record<string, string> };
 export type Gen = { okuri: Word[]; radical: [string, string, string[]][] };
 
@@ -83,8 +83,18 @@ export const readings = () => get<Record<string, string[]>>('readings.json');
 export const yojis = () => get<Yoji[]>('yoji.json');
 export const taigis = () => get<Taigi[]>('taigirui.json');
 export const radicals = () => get<Radical[]>('radicals.json');
-export const pictures = () => get<Book>('pictures.json');
-export const homePictures = () => get<Book>('pictures-home.json');
+const picIndex = () => get<{ n: number; p: string; b: Book['b']; same: string[] }>('pictures.json');
+/** 이야기가 똑같은 한자끼리 묶은 것 */
+export const sameStory = async () => (await picIndex()).same;
+/** 그림이 있는 한자만, 그 급에서 배우는 순서대로 */
+export const drawn = async (lv: string) => { const on = new Set((await picIndex()).p); return orders[lv].filter((c) => on.has(c)); };
+/** 이 한자들의 그림과, 합친 한자라면 그 부품의 그림 */
+export async function pictures(cs: string[]): Promise<Book> {
+  const { n, p, b } = await picIndex(), at = new Map([...p].map((c, i) => [c, Math.floor(i / n)]));
+  const files = new Set(cs.flatMap((c) => (at.has(c) ? [c] : [...(b[c] ?? '')])).map((c) => at.get(c)!));
+  return { p: Object.assign({}, ...await Promise.all([...files].map((i) => get<Book['p']>(`pic/${i}.json`)))), b };
+}
+export const homePictures = () => get<Book['p']>('pictures-home.json');
 export const gen = (lv: string) => get<Gen>(`gen/${lv}.json`);
 export const wordIndex = (lang: 'ko' | 'ja') => Promise.all([get<{ s: string[]; r: string[]; c: string; j: string }>('words/base.json'), get<string[]>(`words/${lang}.json`)]);
 

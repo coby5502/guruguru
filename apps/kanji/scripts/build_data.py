@@ -134,13 +134,21 @@ for (kind, kk), rows in bank.items():
 
 # ---------- 그림으로 외우기: 손으로 그린 그림(KanjiVG 와 같은 109×109 칸)과 그림끼리 합친 글자 ----------
 SRC = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(DB)), '../..'))
-book = json.load(open(next(f for d in ('PictureArt', 'WritingCanvas') if os.path.exists(f := os.path.join(SRC, d, 'Resources/pictures.json'))), encoding='utf-8'))
-lits = {k['lit']: k for k in master}
-for c, p in book['pictures'].items(): assert strokes[lits[c]['id']] == p['strokes'], f'{c}: 그림과 획순 자료의 획이 다름'
-assert all(c in book['pictures'] for b in book['builds'].values() for c in b)
-art = {c: dict(bg=p['bg'], shapes=p['shapes'], strokes=p['strokes'], ko=p['story']['ko'], ja=p['story']['ja']) for c, p in book['pictures'].items()}
-put('pictures.json', dict(p={k['lit']: art[k['lit']] for k in master if k['lit'] in art}, b=book['builds']))
-put('pictures-home.json', dict(p={c: art[c] for c in '山犬木出魚火王花'}, b={}))   # 홈에 띄우는 몇 장만
+# 그림은 pictures.dat 에 JSON 이 이어져 있고, pictures-index.json 이 한자마다 [시작, 길이]를 적음
+ART = os.path.join(SRC, 'PictureArt/Resources')
+book, raw = json.load(open(os.path.join(ART, 'pictures-index.json'), encoding='utf-8')), open(os.path.join(ART, 'pictures.dat'), 'rb').read()
+lits, art = {k['lit']: k for k in master}, {}
+for c, (at, size) in book['pictures'].items():
+    p = json.loads(raw[at:at + size])
+    assert strokes[lits[c]['id']] == p['strokes'], f'{c}: 그림과 획순 자료의 획이 다름'
+    art[c] = dict(bg=p['bg'], shapes=p['shapes'], strokes=p['strokes'], ko=p['story']['ko'], ja=p['story']['ja'])
+assert all(c in art for b in book['builds'].values() for c in b)
+PCHUNK, drawn = 20, [k['lit'] for k in master if k['lit'] in art]   # 다 합치면 커서, 배우는 순서대로 조금씩 나눠 받음
+for c in range(0, len(drawn), PCHUNK): put(f'pic/{c // PCHUNK}.json', {x: art[x] for x in drawn[c:c + PCHUNK]})
+alike = defaultdict(list)   # 이야기가 똑같은 한자(泣와 涙)는 그림 퀴즈에서 서로 오답으로 내지 않음
+for c in drawn: alike[art[c]['ko']].append(c); alike[art[c]['ja']].append(c)
+put('pictures.json', dict(n=PCHUNK, p=''.join(drawn), b=book['builds'], same=sorted({''.join(v) for v in alike.values() if len(v) > 1})))
+put('pictures-home.json', {c: art[c] for c in '山犬木出魚火王花'})   # 홈에 띄우는 몇 장만
 
 put('index.json', dict(chunk=CHUNK, wchunk=WCHUNK, order={lv: ''.join(k['lit'] for k in v) for lv, v in order.items()}, q=qi))
 put('meta.json', dict(source=dict(

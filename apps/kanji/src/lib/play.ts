@@ -37,8 +37,16 @@ export const pointsFor = (combo: number) => 10 + Math.min(combo - 1, 10);
 
 /* ---------- 그림 퀴즈 ---------- */
 export type PicQ = { c: string; options: string[] };
-export const pictureQuestions = (cs: string[], n: number, rnd = Math.random): PicQ[] =>
-  shuffled(cs, rnd).slice(0, n).map((c) => ({ c, options: shuffled([c, ...shuffled(cs.filter((x) => x !== c), rnd).slice(0, 3)], rnd) }));
+/** 뜻을 나눈 것. 한국어는 훈만(해 세 → 해): 歳와 年처럼 훈이 같으면 그림도 비슷해 둘 다 정답으로 보임 */
+const senses = (k: Kanji) => [...k.ko.split(/[;,、；/]\s*/).map((s) => s.trim().split(' ').slice(0, -1).join(' ')), ...k.ja.split(/[;,、；・。]\s*/)].map((s) => s.trim()).filter(Boolean);
+/** 그림을 보고 한자 고르기. 뜻이 겹치거나 이야기가 같은(same) 한자는 보기에 함께 넣지 않음 */
+export function pictureQuestions(ks: Kanji[], n: number, same: string[], rnd = Math.random): PicQ[] {
+  const by = new Map(ks.map((k) => [k.c, [...senses(k), ...same.filter((s) => s.includes(k.c))]]));
+  return shuffled(ks, rnd).slice(0, n).map(({ c }) => {
+    const own = new Set(by.get(c)), wrong = shuffled(ks.filter((x) => x.c !== c && !by.get(x.c)!.some((s) => own.has(s))), rnd).slice(0, 3);
+    return { c, options: shuffled([c, ...wrong.map((x) => x.c)], rnd) };
+  });
+}
 
 /* ---------- 마무리 복습 (원본 WorksheetFeature 의 recall) ---------- */
 export type RecallQ = { k: Kanji; toKanji: boolean; options: string[]; answer: number };
