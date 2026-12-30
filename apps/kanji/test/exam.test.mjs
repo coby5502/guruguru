@@ -59,8 +59,8 @@ test('획순 문제는 첫 획과 마지막 획을 묻지 않음', () => {
   for (const [c, p] of Object.entries(json('stroke/3.json'))) for (let i = 0; i < 5; i++) { const q = G.hitsujunQ(c, p, 'ko'); if (q) { assert.ok(q.mark > 0 && q.mark < p.length - 1); assert.equal(q.options[q.answer], `${q.mark + 1}번째 획`); } }
 });
 test('사자성어 빈칸 보기로 다른 성어가 되지 않음', () => {
-  const known = new Set(yoji.map((y) => y[1]));
-  for (const y of yoji.slice(0, 400)) { const q = G.yojiQ(y, yoji, true, 'ko'); if (q) q.options.forEach((o, i) => i !== q.answer && assert.ok(!known.has(q.prompt.split('\n')[0].replace('□', o)))); }
+  const old = json('yoji-old.json'), known = new Set([...yoji.map((y) => y[1]), ...old]);
+  for (const y of yoji) for (let i = 0; i < 6; i++) { const q = G.yojiQ(y, yoji, true, 'ko', Math.random, old); if (q) q.options.forEach((o, i) => i !== q.answer && assert.ok(!known.has(q.prompt.split('\n')[0].replace('□', o)))); }
 });
 test('가나 맞춰 보기', () => { assert.equal(G.normKana(' ヒト ツ '), 'ひとつ'); assert.ok(G.isKana('ひとつ') && !G.isKana('一つ')); assert.equal(G.toKatakana('みる'), 'ミル'); });
 test('약점은 정답률이 낮은 것부터, 그다음 안 푼 것', () => {

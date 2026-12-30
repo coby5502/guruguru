@@ -12,6 +12,7 @@ const kanji = Object.fromEntries(LV.slice(0, 12).flatMap((lv) => json(`kanji/${l
 test('스피드 퀴즈: 모든 급에서 60초를 채우고, 보기 넷에 정답은 하나', () => {
   const base = json('words/base.json'), all = new Map(), says = json('readings.json');
   base.s.forEach((s, i) => all.set(s, (all.get(s) ?? new Set()).add(base.r[i])));
+  for (let c = 0; c * 500 < json('index.json').wtop; c++) for (const [s, r] of Object.values(json(`word-old/${c}.json`))) all.set(s, (all.get(s) ?? new Set()).add(r));   // 사전에서 빠진 읽기도 정답
   for (const lv of LV) {
     const words = json(`vocab/${lv}.json`), qs = speedQuestions(words, lv[0] === 'n' ? 1e4 : 150, says);
     assert.ok(qs.length >= 60, `${lv}: ${qs.length}`);

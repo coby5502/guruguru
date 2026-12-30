@@ -17,7 +17,7 @@ export type Q = {
 };
 export type Kanji = { c: string; n: number; rad: number; jl: string; grade: number; on: string[]; kun: string[]; ko: string; ja: string; st: number; kk: string };
 export type Word = [id: number, surface: string, reading: string, ko: string, ja: string];
-export type Yoji = [id: number, yoji: string, reading: string, ko: string, ja: string, lv: string];
+export type Yoji = [id: number, yoji: string, reading: string, ko: string, ja: string, lv: string, exJa?: string, exKo?: string];
 export type Taigi = [id: number, word: string, wordReading: string, answer: string, answerReading: string, antonym: number, lv: string];
 export type BankRow = [id: number, k: string, jl: number, prompt: string, options: string[], answer: number, ko: string, ja: string, focus: string];
 
@@ -62,16 +62,18 @@ export function hitsujunQ(c: string, paths: string[], lang: Lang, rnd = Math.ran
   return { id: `h${c}${mark}`, sec: 'hitsujun', type: 'hitsujun', k: c, prompt: c, paths, mark, local: true, ...mk(say(at), shuffled(near, rnd).slice(0, 3).map(say), rnd) };
 }
 const meaning = (y: Yoji, lang: Lang) => (lang === 'ko' ? y[3] || y[4] : y[4] || y[3]);
-/** 사자성어: 빠진 한자 채우기(blank) 또는 뜻 고르기. 다른 성어가 되어 버리는 보기는 뺌 */
-export function yojiQ(y: Yoji, pool: Yoji[], blank: boolean, lang: Lang, rnd = Math.random): Q | null {
+/** 해설 끝에 붙이는 예문. 한국어 화면에는 번역도 */
+const yojiEx = (y: Yoji, lang: Lang) => (y[6] ? `\n${y[6]}${lang === 'ko' && y[7] ? `\n${y[7]}` : ''}` : '');
+/** 사자성어: 빠진 한자 채우기(blank) 또는 뜻 고르기. 다른 성어가 되어 버리는 보기는 뺌(also: 사전에 없는 성어) */
+export function yojiQ(y: Yoji, pool: Yoji[], blank: boolean, lang: Lang, rnd = Math.random, also: string[] = []): Q | null {
   const cs = chars(y[1]), base = { sec: 'yoji', type: 'yoji' as const };
   if (blank && cs.length === 4) {
-    const p = Math.floor(rnd() * 4), known = new Set(pool.map((x) => x[1])), put = (c: string) => cs.map((x, i) => (i === p ? c : x)).join('');
+    const p = Math.floor(rnd() * 4), known = new Set([...pool.map((x) => x[1]), ...also]), put = (c: string) => cs.map((x, i) => (i === p ? c : x)).join('');
     const wrong = others(cs[p], pool.map((x) => chars(x[1])).filter((x) => x.length === 4).map((x) => x[p]).filter((c) => !cs.includes(c) && !known.has(put(c))), rnd);
-    return wrong.length < 3 ? null : { ...base, id: `yb${y[0]}`, prompt: `${put('□')}\n${y[2]}`, label: lang === 'ko' ? '□에 들어갈 한자를 고르세요' : '□に入る漢字を選んでください', explain: `${y[1]}（${y[2]}）\n${meaning(y, lang)}`, ...mk(cs[p], wrong, rnd) };
+    return wrong.length < 3 ? null : { ...base, id: `yb${y[0]}`, prompt: `${put('□')}\n${y[2]}`, label: lang === 'ko' ? '□에 들어갈 한자를 고르세요' : '□に入る漢字を選んでください', explain: `${y[1]}（${y[2]}）\n${meaning(y, lang)}${yojiEx(y, lang)}`, ...mk(cs[p], wrong, rnd) };
   }
   const m = meaning(y, lang), wrong = others(m, pool.map((x) => meaning(x, lang)), rnd);
-  return wrong.length < 1 ? null : { ...base, id: `ym${y[0]}`, prompt: y[1], label: lang === 'ko' ? '알맞은 뜻을 고르세요' : '意味を選んでください', local: true, explain: `${y[1]}（${y[2]}）`, ...mk(m, wrong, rnd) };
+  return wrong.length < 1 ? null : { ...base, id: `ym${y[0]}`, prompt: y[1], label: lang === 'ko' ? '알맞은 뜻을 고르세요' : '意味を選んでください', local: true, explain: `${y[1]}（${y[2]}）${yojiEx(y, lang)}`, ...mk(m, wrong, rnd) };
 }
 /** 오쿠리가나: 한자와 가나의 경계를 옮긴 것을 오답으로 */
 export function okuriQ(w: Word, lang: Lang, rnd = Math.random): Q | null {

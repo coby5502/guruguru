@@ -64,7 +64,7 @@ export function ReviewPage() {
       id: `k${k.c}`, front: <span lang="ja" className="gg-big gg-kanji">{k.c}</span>, speak: () => speak(bare([...k.kun, ...k.on][0] ?? k.c)),
       back: <div className="kanji-back"><span className="gg-mean">{mean(k)}</span>{k.on.length > 0 && <Ja>{k.on.slice(0, 4).map(reading).join('、')}</Ja>}{k.kun.length > 0 && <Ja>{k.kun.slice(0, 3).map(reading).join('、')}</Ja>}{ds[k.c].w.slice(0, 1).map(([id, s, r]) => <span key={id} className="gg-small gg-muted"><Ja>{s} {r}</Ja></span>)}<Hint c={k.c} book={book} /></div>,
     });
-    for (const w of ws) cards.set(`w${w.id}`, { id: `w${w.id}`, front: <span lang="ja" className="gg-big">{w.s}</span>, speak: () => speak(w.r), back: <><span className="gg-mean">{mean(w)}</span><Ja>{w.r}</Ja></> });
+    for (const w of ws) cards.set(`w${w.id}`, { id: `w${w.id}`, front: <span lang="ja" className="gg-big">{w.s}</span>, speak: () => speak(w.r), back: <><span className="gg-mean">{mean(w)}</span><Ja>{w.r}</Ja>{w.ex[0] && <span className="gg-small gg-muted"><Ja>{w.ex[0][0]}</Ja></span>}</> });
     return base.ids.map((x) => cards.get(x)).filter((x): x is FlashItem => !!x);
   });
   const more = (ids: string[]) => { seen.clear(); setAgain(ids); setRound(round + 1); };

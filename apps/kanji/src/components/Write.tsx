@@ -2,7 +2,7 @@ import { Button, Buttons, tr, WritePad, type Stroke } from '@gg';
 import { useMemo, useRef, useState } from 'react';
 import { flatten, judge, type Why } from '../lib/judge';
 
-const why = (w: Why) => ({
+export const whyText = (w: Why) => ({
   start: tr('시작하는 곳이 달라요', '書き始めの位置が違います'), direction: tr('긋는 방향이 반대예요', '書く向きが逆です'), order: tr('먼저 쓸 획이 있어요', '先に書く画があります'),
   short: tr('더 길게 그어 보세요', 'もう少し長く書きましょう'), long: tr('너무 길어요', '長すぎます'), shape: tr('획의 모양이 달라요', '画の形が違います'),
 })[w];
@@ -19,7 +19,7 @@ export function WriteTrainer({ char, paths, guide, onDone }: { char: string; pat
   const draw = (s: Stroke[]) => {
     if (done) return;
     const v = judge(s[s.length - 1], paths, at);
-    if (v.ok) accept(miss); else { setMiss(miss + 1); setHint(true); setMsg(why(v.why)); }
+    if (v.ok) accept(miss); else { setMiss(miss + 1); setHint(true); setMsg(whyText(v.why)); }
   };
   const reset = () => { setAt(0); setHint(false); setMsg(null); setMiss(0); };
   return (

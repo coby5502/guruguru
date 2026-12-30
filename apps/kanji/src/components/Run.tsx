@@ -22,8 +22,10 @@ export function Prompt({ q }: { q: Q }) {
 export function Figure({ q }: { q: Q }) {
   return <div className="kanji-fig"><div className="gg-write" role="img" aria-label={tr(`${q.prompt}, 색칠한 획의 순서를 묻는 그림`, `${q.prompt}、色のついた画の順番を問う図`)}><svg viewBox="0 0 109 109">{q.paths!.map((d, i) => <path key={i} d={d} className={`gg-stroke${i === q.mark ? ' gg-now' : ''}`} />)}</svg></div></div>;
 }
+/** 쓰기 문제 가운데 밑줄 대신 빈칸으로 묻는 문장 */
+export const hasBlank = (q: Q) => ['writing', 'orthography'].includes(q.sec) && q.prompt.includes('＿');
 export const toItem = (q: Q, title?: string): QuizItem => ({
-  id: q.id, prompt: <Prompt q={q} />, source: <>{title}{title && <br />}{q.label ?? tr(SECTIONS[q.sec].askKo, SECTIONS[q.sec].askJa)}</>, context: q.paths && <Figure q={q} />,
+  id: q.id, prompt: <Prompt q={q} />, source: <>{title}{title && <br />}{q.label ?? (hasBlank(q) ? tr('＿＿에 들어갈 한자를 고르세요', '＿＿に入る漢字を選んでください') : tr(SECTIONS[q.sec].askKo, SECTIONS[q.sec].askJa))}</>, context: q.paths && <Figure q={q} />,
   choices: q.options.map((o) => (q.local ? o : <Ja>{o}</Ja>)), answer: [q.answer], explain: q.explain && <p><Lines text={q.explain} /></p>,
 });
 
