@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { isJlpt, KANKEN } from './lib/exam';
 import type { BankRow, Kanji, Taigi, Word, Yoji } from './lib/gen';
 
-type Index = { chunk: number; wchunk: number; order: Record<string, string>; q: Record<string, Record<string, [first: number, n: number, byJlpt: number[]][]>> };
+type Index = { chunk: number; wchunk: number; wtop: number; order: Record<string, string>; q: Record<string, Record<string, [first: number, n: number, byJlpt: number[]][]>> };
 export type Radical = [n: number, glyph: string, strokes: number, name: string, ko: string, ja: string, count: number];
 export type Sentence = [ja: string, ko: string];
 export type Detail = { w: Word[]; wn: number; s: Sentence[]; a: [number, string][]; r: [number, string][]; m: string[] };
@@ -72,15 +72,18 @@ export const details = (cs: string[]) => pick<Detail>('detail', cs.filter(has));
 export const strokes = (cs: string[]) => pick<string[]>('stroke', cs.filter(has));
 
 type WordRow = [string, string, string, string, string, Sentence[], [number, number, string][]];
+/** 사전에서 빠진 단어도 id 로는 찾음: 전에 단어장에 넣어 둔 사람이 계속 볼 수 있게 */
 export async function words(ids: number[]): Promise<WordFull[]> {
-  const n = (id: number) => Math.floor((id - 1) / index.wchunk);
-  const files = new Map(await Promise.all([...new Set(ids.map(n))].map(async (c) => [c, await get<WordRow[]>(`word/${c}.json`)] as const)));
-  return ids.flatMap((id) => { const r = files.get(n(id))?.[(id - 1) % index.wchunk]; return r ? [{ id, s: r[0], r: r[1], ko: r[2], ja: r[3], jl: r[4], ex: r[5], rel: r[6] }] : []; });
+  const read = async <T,>(dir: string, want: number[]): Promise<Record<number, T>> => Object.assign({}, ...await Promise.all([...new Set(want.filter((id) => id >= 1 && id <= index.wtop).map((id) => Math.floor((id - 1) / index.wchunk)))].map((c) => get<Record<number, T>>(`${dir}/${c}.json`))));
+  const now = await read<WordRow>('word', ids), old = await read<[string, string, string, string]>('word-old', ids.filter((id) => !now[id]));
+  return ids.flatMap((id) => { const r = now[id] ?? old[id]; return r ? [{ id, s: r[0], r: r[1], ko: r[2], ja: r[3], jl: r[4] ?? '', ex: r[5] ?? [], rel: r[6] ?? [] }] : []; });
 }
 export const vocab = (lv: string) => get<Word[]>(`vocab/${lv}.json`);
 /** 읽기가 둘 이상인 말 → 모든 읽기 */
 export const readings = () => get<Record<string, string[]>>('readings.json');
 export const yojis = () => get<Yoji[]>('yoji.json');
+/** 사전에는 없지만 실제로 있는 사자성어 */
+export const oldYojis = () => get<string[]>('yoji-old.json');
 export const taigis = () => get<Taigi[]>('taigirui.json');
 export const radicals = () => get<Radical[]>('radicals.json');
 const picIndex = () => get<{ n: number; p: string; b: Book['b']; same: string[] }>('pictures.json');
@@ -96,7 +99,8 @@ export async function pictures(cs: string[]): Promise<Book> {
 }
 export const homePictures = () => get<Book['p']>('pictures-home.json');
 export const gen = (lv: string) => get<Gen>(`gen/${lv}.json`);
-export const wordIndex = (lang: 'ko' | 'ja') => Promise.all([get<{ s: string[]; r: string[]; c: string; j: string }>('words/base.json'), get<string[]>(`words/${lang}.json`)]);
+export type WordBase = { i: number[]; s: string[]; r: string[]; j: string };
+export const wordIndex = (lang: 'ko' | 'ja') => Promise.all([get<WordBase>('words/base.json'), get<string[]>(`words/${lang}.json`)]);
 
 /* ---------- 문제 은행 ---------- */
 export type Bank = { row: BankRow; kk: string };

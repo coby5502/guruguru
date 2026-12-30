@@ -1,12 +1,12 @@
 import { Accordion, Button, Buttons, Empty, Field, Icon, List, Main, PageHead, Row, Section, Select, Stack, tr } from '@gg';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Ja, lang, Lines, Loaded, lvName } from '../components/Bits';
 import { passNote, Prompt, Run, secName } from '../components/Run';
 import { useLoad } from '../data';
 import { isJlpt, isLevel, LEVELS, PAPERS, passRatio, SECTIONS, sectionsOf, weakSections } from '../lib/exam';
 import { shuffled, type Q } from '../lib/gen';
 import { miniQuestions, noteQuestions, questions } from '../lib/questions';
-import { dropNote, dueNotes, notesOf, useStore } from '../store';
+import { dropNote, dropNotes, dueNotes, notesOf, useStore } from '../store';
 
 type Go = { id: string; load: () => Promise<Q[]>; exam?: boolean };
 export function ExamPage({ preset }: { preset: string | null }) {
@@ -43,7 +43,8 @@ export function NotesPage() {
   const levels = LEVELS.filter((l) => notesOf(d, l).length), at = levels.includes(lv) ? lv : '';
   const all = notesOf(d, at || undefined).sort((a, b) => b.n[0] - a.n[0]), due = dueNotes(d, at || undefined), shown = all.slice(0, max);
   const st = useLoad(`notes/${shown.map((x) => x.id).join()}`, () => noteQuestions(shown, lang()));
-  if (run) return <Run id={`notes/${run.ids.map((x) => x.id).join()}`} lv={at} notes load={async () => shuffled(await noteQuestions(run.ids, lang()))} onExit={() => setRun(null)} />;
+  useEffect(() => { if (st.data) dropNotes(st.data.gone); }, [st.data]);
+  if (run) return <Run id={`notes/${run.ids.map((x) => x.id).join()}`} lv={at} notes load={async () => { const { qs, gone } = await noteQuestions(run.ids, lang()); dropNotes(gone); return shuffled(qs); }} onExit={() => setRun(null)} />;
   const pool = (due.length ? due : all).slice(0, 50);
   return (
     <Main read>
@@ -52,7 +53,7 @@ export function NotesPage() {
         <Stack>
           {levels.length > 1 && <Field label={tr('급수', '級')}>{(x) => <Select {...x} value={at} onChange={(e) => { setLv(e.target.value); setMax(SHOW); }}><option value="">{tr('모두', 'すべて')}</option>{levels.map((l) => <option key={l} value={l}>{lvName(l)}</option>)}</Select>}</Field>}
           <Button variant="primary" block onClick={() => setRun({ ids: pool })}>{due.length ? tr(`오늘 다시 볼 ${pool.length}문제 풀기`, `今日の復習 ${pool.length}問を解く`) : tr(`${pool.length}문제 미리 풀기`, `${pool.length}問を先に解く`)}</Button>
-          <Loaded of={st}>{(qs) => <Accordion items={qs.map((q) => ({
+          <Loaded of={st}>{({ qs }) => <Accordion items={qs.map((q) => ({
             id: q.id, title: <Prompt q={q} />, sub: `${lvName((d.n[q.id] as unknown as string[] | undefined)?.[3] ?? '10')} ${secName(q.sec)}`,
             body: <Stack gap="s"><p><strong>{tr('정답', '正解')}</strong> {q.local ? q.options[q.answer] : <Ja>{q.options[q.answer]}</Ja>}</p>{q.explain && <p><Lines text={q.explain} /></p>}<Buttons><Button size="sm" onClick={() => dropNote(q.id)}>{tr('노트에서 빼기', 'ノートから外す')}</Button></Buttons></Stack>,
           }))} />}</Loaded>

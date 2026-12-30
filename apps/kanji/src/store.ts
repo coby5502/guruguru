@@ -94,4 +94,5 @@ export function answered(rs: { q: Q; ok: boolean }[], lv: string, notes = false)
 export const addPaper = (lv: string, earned: number, max: number, pass: number) => store.set((d) => ({ papers: [...d.papers, [Date.now(), lv, earned, max, pass] as PaperLog].slice(-50) }));
 /** 쓰기 연습에서 쓴 글자 수 */
 export const wrote = (n: number) => store.set((d) => ({ log: tally(d.log, [0, 0, 0, 0, n]) }), true);
-export const dropNote = (id: string) => store.set((d) => ({ n: { ...d.n, [id]: today() } }));
+export const dropNote = (id: string) => dropNotes([id]);
+export const dropNotes = (ids: string[]) => { if (ids.length) store.set((d) => ({ n: { ...d.n, ...Object.fromEntries(ids.map((id) => [id, today()])) } })); };

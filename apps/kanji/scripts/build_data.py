@@ -58,14 +58,18 @@ for wid, lang, text in q("select word_id, lang, text from word_gloss where lang 
     wg[wid][lang] = text
 W = {wid: [wid, s, r, wg[wid].get('ko', ''), wg[wid].get('ja', '')] for wid, s, r in q('select id, surface, reading_kana from word')}
 WX = {wid: (c, (j or '').lower()) for wid, c, j in q('select id, is_common, jlpt_level from word')}
-assert sorted(W) == list(range(1, len(W) + 1)), '단어 id 가 1부터 이어지지 않음'
+# 새 사전에 없는 단어. 전에 단어장에 넣어 둔 사람만 다시 볼 수 있게 따로 둠
+OLD = {i: [s, r, ko or '', ja or ''] for i, s, r, ko, ja in q('select id, surface, reading_kana, ko, ja from retired_word')}
+assert not W.keys() & OLD.keys(), '빠진 단어와 남은 단어의 id 가 겹침'
+TOP = max([*W, *OLD])
 sko = dict(q("select sentence_id, text from sentence_translation where lang = 'ko'"))
 S = {sid: [t, sko.get(sid, '')] for sid, t in q('select id, text_ja from sentence')}
 ks, ws = defaultdict(list), defaultdict(list)
-for sid, kid in q('select sentence_id, kanji_id from sentence_kanji order by sentence_id'): ks[kid].append(sid)
 for sid, wid in q('select sw.sentence_id, sw.word_id from sentence_word sw join sentence s on s.id = sw.sentence_id order by length(s.text_ja), s.id'): ws[wid].append(sid)
-kw = defaultdict(list)
-for kid, wid in q('select wk.kanji_id, w.id from word_kanji wk join word w on w.id = wk.word_id order by w.is_common desc, w.id'): kw[kid].append(wid)
+# 한자마다 먼저 볼 단어(원본이 고른 순서, 8개까지)와 그 단어들의 예문
+kw, kn = defaultdict(list), dict(q('select kanji_id, count(*) from word_kanji group by 1'))
+for kid, wid in q('select kanji_id, word_id from kanji_word order by kanji_id, rank'): kw[kid].append(wid)
+for kid, wids in kw.items(): ks[kid] = list(dict.fromkeys(s for w in wids for s in ws[w]))
 rel = defaultdict(lambda: {'antonym': [], 'related': []})
 for kid, typ, wid, s in q('select distinct wk.kanji_id, r.type, wb.id, wb.surface from word_kanji wk join relation r on r.word_id_a = wk.word_id join word wb on wb.id = r.word_id_b order by r.type, wb.surface'):
     rel[kid][typ].append([wid, s])
@@ -77,31 +81,35 @@ for kid, sid in q('select kanji_id, similar_id from kanji_similar order by kanji
 
 for c in range(0, len(master), CHUNK):
     part = master[c:c + CHUNK]
-    put(f'detail/{c // CHUNK}.json', {k['lit']: dict(w=[W[i] for i in kw[k['id']][:12]], wn=len(kw[k['id']]), s=[S[i] for i in ks[k['id']]],
+    put(f'detail/{c // CHUNK}.json', {k['lit']: dict(w=[W[i] for i in kw[k['id']]], wn=kn.get(k['id'], 0), s=[S[i] for i in ks[k['id']]],
         a=rel[k['id']]['antonym'][:8], r=rel[k['id']]['related'][:8], m=sim[k['id']][:8]) for k in part})
     put(f'stroke/{c // CHUNK}.json', {k['lit']: strokes[k['id']] for k in part if strokes[k['id']]})
-for c in range(1, len(W) + 1, WCHUNK):
-    put(f'word/{(c - 1) // WCHUNK}.json', [W[i][1:] + [WX[i][1], [S[s] for s in ws[i]], wrel[i]] for i in range(c, min(c + WCHUNK, len(W) + 1))])
-ids = range(1, len(W) + 1)
-put('words/base.json', dict(s=[W[i][1] for i in ids], r=[W[i][2] for i in ids], c=''.join(str(WX[i][0]) for i in ids), j=''.join(str(WX[i][1][1:] or 0) for i in ids)))
+for c in range(0, TOP, WCHUNK):   # id 가 띄엄띄엄이라 id 를 열쇠로
+    ids = range(c + 1, c + WCHUNK + 1)
+    put(f'word/{c // WCHUNK}.json', {i: W[i][1:] + [WX[i][1], [S[s] for s in ws[i]], wrel[i]] for i in ids if i in W})
+    put(f'word-old/{c // WCHUNK}.json', {i: OLD[i] for i in ids if i in OLD})
+ids = sorted(W)
+put('words/base.json', dict(i=ids, s=[W[i][1] for i in ids], r=[W[i][2] for i in ids], j=''.join(str(WX[i][1][1:] or 0) for i in ids)))
 put('words/ko.json', [W[i][3] for i in ids])
 put('words/ja.json', [W[i][4] for i in ids])
 
 # 급별 단어(쓰기 연습): 漢検 은 원본 quizWords(그 급 한자 + 나머지는 그 급 이하), JLPT 는 그 급의 어휘
+# 뜻이 학습에 맞지 않는 말은 사전에만 두고 퀴즈와 쓰기에는 내지 않음(원본이 뺀 문제와 같은 기준)
+fit = lambda w: not re.search('[淫猥娼]', w[1])
 rank = {kid: KKS.index(k['kk']) for kid, k in K.items()}
 wk = defaultdict(list)
 for wid, kid in q('select word_id, kanji_id from word_kanji'): wk[wid].append(kid)
 for i, lv in enumerate(KKS):
-    ok = [w for w in W.values() if len(w[1]) <= 18 and len(w[1]) >= 2 and any(rank[k] == i for k in wk[w[0]]) and all(rank[k] <= i for k in wk[w[0]])]
-    ok.sort(key=lambda w: (WX[w[0]][1] == '', -WX[w[0]][0], len(w[1]) < 6, w[0]))
+    ok = [w for w in W.values() if fit(w) and 2 <= len(w[1]) <= 7 and any(rank[k] == i for k in wk[w[0]]) and all(rank[k] <= i for k in wk[w[0]])]
+    ok.sort(key=lambda w: (-int(WX[w[0]][1][1:] or 0), w[0]))   # 쉬운 말(N5)부터, JLPT 에 없는 말은 끝에
     put(f'vocab/{lv}.json', ok[:400])
-for lv in JLS: put(f'vocab/{lv}.json', [w for w in W.values() if WX[w[0]][1] == lv and len(w[1]) >= 2])
+for lv in JLS: put(f'vocab/{lv}.json', sorted((w for w in W.values() if fit(w) and WX[w[0]][1] == lv and len(w[1]) >= 2), key=lambda w: (w[2], w[0])))
 
 # 스피드 퀴즈: 급별 단어에 있는 말의 읽기가 사전에 둘 이상이면 모두 적어 둠(다른 읽기를 오답으로 내지 않게)
 asked = {w[1] for lv in KKS + JLS for w in json.load(open(os.path.join(OUT, f'vocab/{lv}.json'), encoding='utf-8'))}
 says = defaultdict(set)
-for w in W.values():
-    if w[1] in asked: says[w[1]].add(w[2])
+for s, r in [(w[1], w[2]) for w in W.values()] + [(w[0], w[1]) for w in OLD.values()]:   # 사전에서 빠진 읽기도 읽기로는 맞음
+    if s in asked: says[s].add(r)
 put('readings.json', {s: sorted(r) for s, r in sorted(says.items()) if len(r) > 1})
 
 # ---------- 만들어 내는 문제의 재료 ----------
@@ -111,9 +119,10 @@ for lv in KKS:
     for (wid,) in q("""select distinct w.id from word w join word_kanji wk on wk.word_id = w.id join kanken_membership m on m.kanji_id = wk.kanji_id
                        where m.level_label = ? and w.is_common = 1 and w.surface glob '[一-龠][ぁ-ん]*' and length(w.surface) <= 5 order by w.id""", next(a for a, b in KK.items() if b == lv)):
         _, s, r, *_ = w = W[wid]
-        if stem.match(s[0]) and hira.match(s[1:]) and s[-1] in 'うくぐすつぬぶむるいか' and len(r) - len(s) + 1 >= 1: okuri.append(w)
+        if stem.match(s[0]) and hira.match(s[1:]) and s[-1] in 'うくぐすつぬぶむるいか' and len(r) - len(s) + 1 >= 1: okuri.append(w) if fit(w) else None
     put(f'gen/{lv}.json', dict(okuri=okuri, radical=[[k['lit'], k['form'], [p for p in k['parts'] if len(p) == 1]] for k in order[lv] if k['rad']]))
-put('yoji.json', [[i, y, r, ko, ja, KK[lv]] for i, y, r, ko, ja, lv in sorted(q('select id, yoji, reading, meaning_ko, meaning_ja, kanken_level from yojijukugo'), key=lambda y: (KKS.index(KK[y[5]]), y[0]))])
+put('yoji.json', [[i, y, r, ko, ja, KK[lv], ej, ek] for i, y, r, ko, ja, lv, ej, ek in sorted(q('select id, yoji, reading, meaning_ko, meaning_ja, kanken_level, example_ja, example_ko from yojijukugo'), key=lambda y: (KKS.index(KK[y[5]]), y[0]))])
+put('yoji-old.json', [x for x in open(os.path.join(HERE, 'yoji_retired.txt'), encoding='utf-8').read().split('\n') if x and x[0] != '#'])
 put('taigirui.json', [[i, w, wr, a, ar, int(t == '対義'), KK[lv]] for i, w, wr, a, ar, t, lv in q('select id, word, word_reading, answer, answer_reading, relation, kanken_level from taigirui order by id')])
 rc = dict(q('select radical, count(*) from kanji where radical is not null group by 1'))
 put('radicals.json', [[n, g, s, nj, mk, mj, rc.get(n, 0)] for n, g, s, nj, mk, mj in q('select number, glyph, strokes, name_ja, meaning_ko, meaning_ja from radical_reference order by number')])
@@ -150,12 +159,12 @@ for c in drawn: alike[art[c]['ko']].append(c); alike[art[c]['ja']].append(c)
 put('pictures.json', dict(n=PCHUNK, p=''.join(drawn), b=book['builds'], same=sorted({''.join(v) for v in alike.values() if len(v) > 1})))
 put('pictures-home.json', {c: art[c] for c in '山犬木出魚火王花'})   # 홈에 띄우는 몇 장만
 
-put('index.json', dict(chunk=CHUNK, wchunk=WCHUNK, order={lv: ''.join(k['lit'] for k in v) for lv, v in order.items()}, q=qi))
+put('index.json', dict(chunk=CHUNK, wchunk=WCHUNK, wtop=TOP, order={lv: ''.join(k['lit'] for k in v) for lv, v in order.items()}, q=qi))
 put('meta.json', dict(source=dict(
     kanji=one('select count(*) from kanji'), levels={KK[a]: b for a, b in q('select level_label, count(*) from kanken_membership group by 1')},
     jlpt={a.lower(): b for a, b in q('select jlpt_level, count(*) from kanji where jlpt_level is not null group by 1')},
     readings=one("select count(*) from reading where lang_axis in ('on','kun')"), strokes=one('select count(*) from stroke_order'), strokeKanji=one('select count(distinct kanji_id) from stroke_order'),
-    words=one('select count(*) from word'), jlptWords=one('select count(*) from word where jlpt_level is not null'), sentences=one('select count(*) from sentence'),
+    words=one('select count(*) from word'), oldWords=one('select count(*) from retired_word'), jlptWords=one('select count(*) from word where jlpt_level is not null'), sentences=one('select count(*) from sentence'),
     questions=one('select count(*) from jlpt_question'), kinds=dict(q('select kind, count(*) from jlpt_question group by 1')),
     yoji=one('select count(*) from yojijukugo'), taigirui=one('select count(*) from taigirui'), radicals=one('select count(*) from radical_reference'), pictures=len(art), builds=len(book['builds']))))
 linked = {i for v in ks.values() for i in v} | {i for v in ws.values() for i in v}
