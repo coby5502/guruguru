@@ -2,9 +2,10 @@ import { ActionBar, Button, FlashDeck, go, IconButton, Main, QuizHead, Result, s
 import { useMemo, useState } from 'react';
 import { Ja, lang, Loaded, mean, reading } from '../components/Bits';
 import { KanjiView } from '../components/KanjiView';
+import { Hint } from '../components/Picture';
 import { Recall } from '../components/Recall';
 import { Run } from '../components/Run';
-import { details, kankenOf, kanjis, orders, pictures, strokes, useLoad, words } from '../data';
+import { details, kankenOf, kanjis, orders, pictures, strokes, useLoad, words, type Book } from '../data';
 import { bare } from '../lib/gen';
 import { checkQuestions } from '../lib/questions';
 import { alive, decode, today } from '../lib/record';
@@ -19,7 +20,7 @@ const nearby = (cs: string[], lv: string) => { const o = orders[lv], at = o.inde
 export function StudyPage({ ahead }: { ahead: boolean }) {
   const [cs] = useState(() => { const d = getState(), p = d.plan; return p ? todays(d.k, orders[p.lv], today(), p.per, p.start, ahead).fresh : []; });
   const [i, setI] = useState(0), [quiz, setQuiz] = useState(false), [missed, setMissed] = useState<string[] | null>(null), lv = getState().plan?.lv ?? '10';
-  const st = useLoad(`study/${cs.join('')}`, async () => { const [k, d, s, book, near] = await Promise.all([kanjis(cs), details(cs), strokes(cs), pictures(), kanjis(nearby(cs, lv))]); return { k, d, s, book, near }; });
+  const st = useLoad(`study/${cs.join('')}`, async () => { const [k, d, s, book, near] = await Promise.all([kanjis(cs), details(cs), strokes(cs), pictures(cs), kanjis(nearby(cs, lv))]); return { k, d, s, book, near }; });
   if (!cs.length) return <Main read><Empty icon="calendar" title={tr('오늘 배울 새 한자가 없어요', '今日の新しい漢字はありません')} action={<Button href="#/">{tr('홈으로', 'ホームへ')}</Button>}>{tr('계획을 세우거나 하루 한자 수를 늘려 보세요.', '計画を立てるか、1日の字数を増やしてみましょう。')}</Empty></Main>;
   if (quiz) return <Run id={`check/${cs.join('')}`} lv={lv} load={() => checkQuestions(cs, lv, lang())} onExit={home} />;
   if (i >= cs.length && cs.length > 1 && !missed) return <Main read><Loaded of={st}>{({ k, near, book }) => <Recall ks={k} near={near} book={book} onExit={home} onDone={setMissed} />}</Loaded></Main>;
@@ -57,11 +58,11 @@ export function ReviewPage() {
   const [seen] = useState(() => new Set<string>());
   const st = useLoad(`review/${round}`, async (): Promise<FlashItem[]> => {
     const key = (t: string) => base.ids.filter((x) => x[0] === t).map((x) => x.slice(1));
-    const [ks, ds, ws] = await Promise.all([kanjis(key('k')), details(key('k')), words(key('w').map(Number))]);
+    const [ks, ds, ws, book] = await Promise.all([kanjis(key('k')), details(key('k')), words(key('w').map(Number)), pictures(key('k')).catch((): Book => ({ p: {}, b: {} }))]);   // 그림을 못 받아도 복습은 할 수 있게
     const cards = new Map<string, FlashItem>();
     for (const k of ks) cards.set(`k${k.c}`, {
       id: `k${k.c}`, front: <span lang="ja" className="gg-big gg-kanji">{k.c}</span>, speak: () => speak(bare([...k.kun, ...k.on][0] ?? k.c)),
-      back: <><span className="gg-mean">{mean(k)}</span>{k.on.length > 0 && <Ja>{k.on.slice(0, 4).map(reading).join('、')}</Ja>}{k.kun.length > 0 && <Ja>{k.kun.slice(0, 4).map(reading).join('、')}</Ja>}{ds[k.c].w.slice(0, 2).map(([id, s, r]) => <span key={id} className="gg-small gg-muted"><Ja>{s} {r}</Ja></span>)}</>,
+      back: <div className="kanji-back"><span className="gg-mean">{mean(k)}</span>{k.on.length > 0 && <Ja>{k.on.slice(0, 4).map(reading).join('、')}</Ja>}{k.kun.length > 0 && <Ja>{k.kun.slice(0, 3).map(reading).join('、')}</Ja>}{ds[k.c].w.slice(0, 1).map(([id, s, r]) => <span key={id} className="gg-small gg-muted"><Ja>{s} {r}</Ja></span>)}<Hint c={k.c} book={book} /></div>,
     });
     for (const w of ws) cards.set(`w${w.id}`, { id: `w${w.id}`, front: <span lang="ja" className="gg-big">{w.s}</span>, speak: () => speak(w.r), back: <><span className="gg-mean">{mean(w)}</span><Ja>{w.r}</Ja></> });
     return base.ids.map((x) => cards.get(x)).filter((x): x is FlashItem => !!x);

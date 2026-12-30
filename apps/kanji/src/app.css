@@ -47,8 +47,10 @@ div.kanji-fig { margin-bottom: var(--gg-4); }
 .kanji-pics > a { border: var(--gg-bd); border-radius: var(--gg-r-l); box-shadow: var(--gg-stick-s); overflow: hidden; content-visibility: auto; contain-intrinsic-size: calc(var(--gg-16) * 1.5); }
 .kanji-pics > a:active { transform: translate(2px, 2px); box-shadow: none; }
 .kanji-pics .kanji-pic { border-radius: 0; }
-.kanji-ask { max-width: calc(var(--gg-16) * 3); margin: 0 auto var(--gg-4); }
-.kanji-ask .kanji-pic { border: var(--gg-bd); }
+.kanji-pics > .kanji-pics-ng { grid-column: 1 / -1; }
+.kanji-pics + .gg-btns { margin-top: var(--gg-6); }
+.kanji-ask { margin-bottom: var(--gg-4); text-align: center; }
+.kanji-ask .kanji-pic { max-width: calc(var(--gg-16) * 3); margin: 0 auto var(--gg-3); border: var(--gg-bd); }
 /* 홈의 그림 띠: 몇 장이 오른쪽으로 이어짐 */
 .kanji-strip { display: grid; gap: var(--gg-1); margin-bottom: var(--gg-4); padding: var(--gg-4); border: var(--gg-bd); border-radius: var(--gg-r-l); background: var(--gg-pink-s); box-shadow: var(--gg-stick); overflow: hidden; }
 .kanji-strip > b { font: 700 var(--gg-t-lg)/var(--gg-lh-tight) var(--gg-d); }
@@ -63,3 +65,9 @@ div.kanji-fig { margin-bottom: var(--gg-4); }
 .kanji-opt { font-family: var(--gg-f-kanji); font-size: var(--gg-t-2xl); }
 .kanji-score { display: flex; align-items: center; gap: var(--gg-3); min-height: var(--gg-8); margin-bottom: var(--gg-3); font-variant-numeric: tabular-nums; }
 .kanji-score > b { font: 700 var(--gg-t-xl)/1.2 var(--gg-d); }
+/* 복습 카드 뒷면: 카드 높이가 정해져 있어 그림을 작게. 낮은 화면에서는 단어를 빼고, 그래도 넘치면 위에서부터 스크롤 */
+.gg-face:has(> .kanji-back) { padding-block: var(--gg-5); }
+.kanji-back { display: grid; gap: var(--gg-1); justify-items: center; margin-block: auto; }
+.kanji-back .kanji-tip { grid-template-columns: var(--gg-16) minmax(0, auto); text-align: left; font-size: var(--gg-t-sm); }
+.kanji-back .kanji-tip p { margin: 0; }
+@media (max-height: 700px) { .kanji-back > .gg-small { display: none; } }

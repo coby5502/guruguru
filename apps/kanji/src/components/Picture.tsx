@@ -6,6 +6,9 @@ import { lang } from './Bits';
 const hex = (c?: string) => (c ? `#${c}` : 'none');
 export const story = (p: Pic) => (lang() === 'ja' ? p.ja : p.ko);
 
+/** 문제에 보여 줄 이야기: 정답 한자는 가림 */
+export const riddle = (c: string, p: Pic) => story(p).replaceAll(c, '○');
+
 /** 한자로 변하는 그림. kanji 를 켜면 그림 위에 한 획씩 써짐 */
 export function Picture({ p, kanji, label }: { p: Pic; kanji?: boolean; label?: string }) {
   return (
