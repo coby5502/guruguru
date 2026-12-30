@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { entryAt, loadDict, Lookup as Find } from '@gg';
 
 const RUBY = /\{([^{}|]+)\|([^{}]+)\}/g;
 
@@ -41,6 +42,10 @@ export function Rich({ text }: { text: string }) {
     </>
   );
 }
+
+/** 글 속 낱말을 누르면 뜻과 한자 풀이를 보여 줌 (JLPT 앱의 사전) */
+const find = async (t: string, i: number, ruby?: string) => { const e = entryAt(t, i, await loadDict(), ruby); return e && { w: e[0], r: e[1], m: e[2] }; };
+export const Lookup = ({ children }: { children: ReactNode }) => <Find find={find}>{children}</Find>;
 
 /** 마크업 제거 (한자만 남김) */
 export const plain = (text: string) => text.replace(RUBY, '$1').replace(/\*\*/g, '');

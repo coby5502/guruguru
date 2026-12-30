@@ -1,4 +1,4 @@
-import { Button, Callout, Empty, Example, go, IconButton, isJa, List, Main, Row, Skeleton, speak, Stack, tr, type Lang } from '@gg';
+import { Button, Callout, Empty, entryAt, Example, go, IconButton, isJa, List, loadDict, Lookup, Main, Row, Skeleton, speak, Stack, tr, type Lang } from '@gg';
 import { Fragment, type ReactNode } from 'react';
 import type { Load, Sentence } from '../data';
 import { levelName } from '../lib/exam';
@@ -42,7 +42,10 @@ export function WordList({ items }: { items: { id: number; s: string; r: string;
   return <List>{items.map((w) => <Row key={w.id} href={`#/word/${w.id}`} title={<Ja>{w.s}</Ja>} sub={<>{w.s !== w.r && <><Ja>{w.r}</Ja><br /></>}{mean(w)}</>} />)}</List>;
 }
 /** 예문. 번역은 설정에서 끌 수 있음. 원본에 일본어 화면용 번역은 없음 */
+/** 한국어 화면에서 글 속 낱말을 누르면 뜻과 한자 풀이가 나옴 (사전의 뜻이 한국어뿐이라 일본어 화면에서는 쓰지 않음) */
+const find = async (t: string, i: number, ruby?: string) => { const e = entryAt(t, i, await loadDict(), ruby); return e && { w: e[0], r: e[1], m: e[2] }; };
+export const Tap = ({ children }: { children: ReactNode }) => (isJa() ? <>{children}</> : <Lookup find={find}>{children}</Lookup>);
 export function Sentences({ items }: { items: Sentence[] }) {
   const { set } = useStore();
-  return <List>{items.map(([ja, ko]) => <Example key={ja} src={<Ja>{ja}</Ja>} tr={!isJa() && set.tr ? ko : undefined} onSpeak={() => speak(ja)} />)}</List>;
+  return <Tap><List>{items.map(([ja, ko]) => <Example key={ja} src={<Ja>{ja}</Ja>} tr={!isJa() && set.tr ? ko : undefined} onSpeak={() => speak(ja)} />)}</List></Tap>;
 }

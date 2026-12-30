@@ -1,6 +1,7 @@
-import { AudioPlayer, Callout, Card, Stack, shuffle, type QuizItem } from '@gg';
+import { AudioPlayer, Callout, Card, KanjiList, Stack, shuffle, type QuizItem } from '@gg';
 import { examFile, load, type Item, type Listening, type Reading, type StudyQ } from './data';
 import { PARTS, itemId, paperOf, partFull, ranges, type Group, type Kind, type Lv } from './parts';
+import { QWords } from '../components/Bits';
 import { Explain, Jp, Lookup, More, Paragraphs } from './text';
 
 /* ---------- 기출 ---------- */
@@ -33,7 +34,7 @@ export async function examItems(sel: Sel[], { test = false, mixed = sel.length >
             id: qid(paper, q.i), source: `${mixed ? `${p.t}, ` : ''}${PARTS[s.c][1]}`, prompt: `${name} ${k + 1}번`,
             context: <Listen au={s.au} label={`${p.t} ${name}`} intro={s.in} />,
             choices: q.o.map((o) => <Jp text={o} />), answer: [q.a],
-            explain: <Lookup><Stack><Explain text={q.e} /><More items={[{ title: s.sc.length > 1 ? '스크립트' : '이 구역 전체 스크립트', body: <Paragraphs text={s.sc[q.s]} /> }]} /></Stack></Lookup>,
+            explain: <Stack><Lookup><Stack><Explain text={q.e} /><More items={[{ title: s.sc.length > 1 ? '스크립트' : '이 구역 전체 스크립트', body: <Paragraphs text={s.sc[q.s]} /> }]} /></Stack></Lookup><QWords text={[...q.o, s.sc.length > 1 ? s.sc[q.s] : ''].join('\n')} /></Stack>,
           });
         });
         return;
@@ -47,7 +48,7 @@ export async function examItems(sel: Sel[], { test = false, mixed = sel.length >
           prompt: <Lookup off={test}>{q.s ? <Jp text={q.s} u={q.u} /> : q.n ? `빈칸 ${q.n}에 들어갈 말은?` : '질문이 없는 문항이에요'}</Lookup>,
           context: pas || q.x ? <Passage text={pas?.ja} now={q.n} lost={!!q.x} tap={!test} /> : undefined,
           choices: q.o.map((o) => <Jp text={o} />), answer: [q.a],
-          explain: <Lookup><Stack><Explain text={q.e} />{pas?.ko && <More items={[{ title: '지문 번역', body: <Paragraphs text={pas.ko} lang="ko" /> }]} />}</Stack></Lookup>,
+          explain: <Stack><Lookup><Stack><Explain text={q.e} />{pas?.ko && <More items={[{ title: '지문 번역', body: <Paragraphs text={pas.ko} lang="ko" /> }]} />}</Stack></Lookup><QWords text={[q.s ?? '', ...q.o].join('\n')} /></Stack>,
         });
       }
     }));
@@ -59,7 +60,7 @@ export async function examItems(sel: Sel[], { test = false, mixed = sel.length >
 /* ---------- 한자·문법 문제 ---------- */
 const ASK: Record<string, string> = { reading: PARTS['v-yomi'][1], orthography: PARTS['v-hyoki'][1], context: PARTS['v-bunmyaku'][1], youhou: PARTS['v-yoho'][1], iikae: PARTS['v-iikae'][1], gokeisei: PARTS['v-gokei'][1] };
 export const studyItems = (lv: Lv, k: Kind, u: number, quiz: StudyQ[]): QuizItem[] => quiz.map((q, i) => ({
-  id: itemId(lv, k, u, i), source: ASK[q.t ?? 'context'], prompt: <Jp text={q.q} u={q.u} />, choices: q.o.map((o) => <Jp text={o} />), answer: [q.a], explain: <Explain text={q.e} />,
+  id: itemId(lv, k, u, i), source: ASK[q.t ?? 'context'], prompt: <Jp text={q.q} u={q.u} />, choices: q.o.map((o) => <Jp text={o} />), answer: [q.a], explain: <Stack><Lookup><Explain text={q.e} /></Lookup><QWords text={[q.q, ...q.o].join('\n')} /></Stack>,
 }));
 
 /* ---------- 단어·표현: 그때그때 만드는 문제 ---------- */
@@ -92,7 +93,7 @@ export function wordItems(items: Item[], id: (i: number) => string): QuizItem[] 
     return {
       id: id(i), source: { mean: '뜻을 고르세요', word: '이 뜻을 가진 말을 고르세요', yomi: '어떻게 읽나요?' }[kind],
       prompt: kind === 'word' ? it.ko : <span lang="ja">{it.w}</span>, choices: opts.map((o) => (ja ? <span lang="ja">{o}</span> : o)), answer: [opts.indexOf(right)],
-      explain: <Stack gap="s"><p><span lang="ja">{it.w}{it.r && `（${it.r}）`}</span> {it.ko}</p>{ex && <p><Jp text={ex[0]} /><br /><span className="gg-muted">{ex[1]}</span></p>}</Stack>,
+      explain: <Lookup><Stack gap="s"><p><span lang="ja">{it.w}{it.r && `（${it.r}）`}</span> {it.ko}</p><KanjiList word={it.w} />{ex && <p><Jp text={ex[0]} /><br /><span className="gg-muted">{ex[1]}</span></p>}</Stack></Lookup>,
     };
   }));
 }

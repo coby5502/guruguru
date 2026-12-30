@@ -6,3 +6,5 @@ export * from './study';
 export * from './media';
 export * from './overlay';
 export * from './store';
+export * from './dict';
+export * from './words';

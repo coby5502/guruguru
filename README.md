@@ -23,6 +23,7 @@ hub/            허브 (/): template.html · hub.js · categories.json · sw.js(
 shared/gg.css   디자인 시스템: 토큰(--gg-*)과 부품(.gg-*). 모든 앱과 허브가 이 파일 하나를 씀 → /shared/gg.css
 shared/ui.js    React 를 쓰지 않는 앱용 공통 마크업(GGUI) → /shared/ui.js
 shared/gg.js    공통 계정·학습 기록 동기화 클라이언트 → /shared/gg.js
+shared/kanji.json, words.json   낱말 풀이 자료. 한자 앱의 자료가 바뀌면 node scripts/kanji-notes.mjs 로 다시 만듦
 design/         같은 부품의 React 버전과 Storybook
 apps/<id>/      앱 하나 = 폴더 하나. app.json 으로 등록, /<id>/ 에서 동작
 server/         API (Google 로그인 · 계정 · 앱별 학습 기록 · 한국어 수업 매칭)

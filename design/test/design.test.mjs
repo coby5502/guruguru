@@ -73,3 +73,21 @@ test('글자색은 4.5:1, 테두리는 3:1 이상이고 밝은·어두운 토큰
   }
   assert.deepEqual(low, []);
 });
+
+test('일본어 앱에 나오는 한자는 모두 뜻과 음이 있다', () => {
+  const notes = JSON.parse(read('shared/kanji.json')), dir = (d) => fs.readdirSync(path.join(root, d), { recursive: true }).filter((f) => /\.(json|ts)$/.test(f) && !/strokes|manifest/.test(f)).map((f) => read(path.join(d, f)));
+  for (const n of Object.values(notes)) assert.ok(n.length === 3 && n[0]);
+  // 한자 앱의 자료가 바뀌면 node scripts/kanji-notes.mjs 를 다시 돌림
+  for (const f of fs.readdirSync(path.join(root, 'apps/kanji/public/data/kanji'))) for (const r of JSON.parse(read(`apps/kanji/public/data/kanji/${f}`))) assert.equal(notes[r[0]]?.[0], r[7], `${r[0]}: shared/kanji.json 이 오래됨`);
+  const used = new Set([...dir('apps/jlpt/public/data'), ...dir('apps/bjt/public/data'), ...dir('apps/japanese/src/data')].join('').match(/[一-龯㐀-䶿]/g));
+  assert.deepEqual([...used].filter((c) => !notes[c]), []);
+});
+test('낱말 찾기: 활용형과 가장 긴 말', async () => {
+  const out = path.join(root, 'design/node_modules/.cache/dict.mjs');
+  await build({ entryPoints: [path.join(root, 'design/src/dict.ts')], bundle: true, format: 'esm', outfile: out, logLevel: 'error' });
+  const { entryAt, makeDict } = await import(out), d = makeDict(JSON.parse(read('apps/jlpt/public/data/dict.json')), JSON.parse(read('shared/words.json')));
+  const at = (t, i) => entryAt(t, i, d)?.[0];
+  assert.equal(entryAt('私は学生です', 0, d)[1], 'わたし'); assert.equal(entryAt('手を洗う', 0, d)[1], 'て');
+  assert.equal(entryAt('上手に話す', 0, d, 'じょうず')[1], 'じょうず'); assert.equal(entryAt('市場の動き', 0, d, 'しじょう')[1], 'しじょう');
+  for (const [t, i, w] of [['毎日朝ご飯を食べています', 6, '食べる'], ['手紙を書いた', 3, '書く'], ['経済学部の学生', 0, '経済'], ['友達と話しました', 3, '話す'], ['とても高かったです', 3, '高い'], ['本を読んでいる', 2, '読む'], ['学校に行った', 3, '行く'], ['会議を行った', 3, '行'], ['そう言われた', 2, '言う'], ['理由を述べ、', 3, '述べる'], ['写真を見ながら', 3, '見る'], ['荷物を受け取った', 3, '受け取る'], ['話が長い', 0, '話'], ['話される', 0, '話す'], ['高校に通う', 0, '高校']]) assert.ok(at(t, i)?.startsWith(w), `${t}[${i}] → ${at(t, i)}`);
+});

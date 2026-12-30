@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Badge, Button, Buttons, Callout, Card, Checkbox, Example, IconButton, KeyValue, List, Main, PageHead, Prose, Row, Section, Stack, StrokeOrder, Switch, Tabs, WritePad, speak, type Stroke } from '@gg';
+import { Badge, Button, Buttons, Callout, Card, Checkbox, Example, IconButton, KanjiList, KeyValue, List, Main, PageHead, Prose, Row, Section, Stack, StrokeOrder, Switch, Tabs, WritePad, speak, type Stroke } from '@gg';
 import { Load, Say, Word } from '../components/Bits';
 import { unitFile, useFile, type Item, type Kanji, type Unit, type WordRef } from '../lib/data';
 import { itemId, kindOf, lvOf, LV, paperOf, unitTitle, type Kind, type Lv } from '../lib/parts';
 import { hasWord, know, toggleWord, useData, wordKey } from '../lib/store';
 import { judge, type Verdict } from '../lib/strokes';
-import { Jp, Mix, plain } from '../lib/text';
+import { Jp, Lookup, Mix, plain } from '../lib/text';
 
 type P = { lv: Lv; kind: Kind; unit: number; i: number };
 export function ItemPage({ mode, ...p }: P & { mode: string | null }) {
@@ -17,7 +17,7 @@ export function ItemPage({ mode, ...p }: P & { mode: string | null }) {
   return (
     <Main read>
       <PageHead back={`#${here}`} title={<span lang="ja">{x.w}</span>} sub={kind !== 'kanji' && it.r ? <span lang="ja">{it.r}</span> : `${LV(lv)} ${kindOf(kind)!.name}`} end={<><Say text={kind === 'kanji' ? (x as Kanji).ex[0]?.w ?? x.w : it.r || x.w} /><IconButton name="bookmark" label="단어장에 담기" pressed={hasWord(d, key)} onClick={() => toggleWord(key, x.ko, `${here}/${i}`)} /></>} />
-      {kind === 'kanji' ? <KanjiBody k={x as Kanji} {...p} /> : <Body it={it} kind={kind} />}
+      <Lookup key={i}>{kind === 'kanji' ? <KanjiBody k={x as Kanji} {...p} /> : <Body it={it} kind={kind} />}</Lookup>
       <Section title="마무리"><Stack>
         <Card><Checkbox label="외웠어요" checked={(d.k[id] ?? 0) > 0} onChange={(v) => know(id, v)} /></Card>
         <List>
@@ -32,8 +32,8 @@ export function ItemPage({ mode, ...p }: P & { mode: string | null }) {
 const Refs = ({ title, items }: { title: string; items?: WordRef[] }) => (items?.length ? <Section title={title}><List>{items.map((w) => <Row key={w.w} title={<Word w={w.w} r={w.r} />} sub={w.ko} end={<Say text={w.r || w.w} />} />)}</List></Section> : null);
 function Body({ it, kind }: { it: Item; kind: Kind }) {
   return <>
-    <Stack><p className="gg-h2">{it.ko}</p>{it.tip && <Callout tone="tip" title={kind === 'gram' ? '접속과 쓰임' : '포인트'}><Mix text={it.tip} /></Callout>}{it.note && <Callout tone="warn" title="비슷한 말과 다른 점"><Mix text={it.note} /></Callout>}</Stack>
-    <Section title="예문"><List>{it.ex?.map(([ja, ko]) => <Example key={ja} src={<Jp text={ja} />} tr={ko} onSpeak={() => speak(plain(ja))} />)}</List></Section>
+    <Stack><p className="gg-h2">{it.ko}</p>{kind !== 'gram' && <KanjiList word={it.w} />}{it.tip && <Callout tone="tip" title={kind === 'gram' ? '접속과 쓰임' : '포인트'}><Mix text={it.tip} /></Callout>}{it.note && <Callout tone="warn" title="비슷한 말과 다른 점"><Mix text={it.note} /></Callout>}</Stack>
+    <Section title="예문" note="낱말을 누르면 뜻이 나와요"><List>{it.ex?.map(([ja, ko]) => <Example key={ja} src={<Jp text={ja} />} tr={ko} onSpeak={() => speak(plain(ja))} />)}</List></Section>
     {it.cmp && <Section title="헷갈리는 문법"><Stack>{it.cmp.map(([t, ko]) => <Card key={t}><h3 className="gg-h3" lang="ja">{t}</h3><Prose><p><Mix text={ko} /></p></Prose></Card>)}</Stack></Section>}
     {it.col && <Section title="함께 쓰는 말"><List>{it.col.map(([ja, ko]) => <Row key={ja} title={<span lang="ja">{ja}</span>} sub={ko} end={<Say text={ja} />} />)}</List></Section>}
     <Refs title="비슷한 말" items={it.syn} /><Refs title="반대말" items={it.ant} />

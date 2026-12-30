@@ -3,7 +3,7 @@ import { LevelChips, Load } from '../components/Bits';
 import { useFile } from '../lib/data';
 import { index, KINDS, kindOf, LV, unitSizes, unitTitle, type Kind, type Lv } from '../lib/parts';
 import { kindDone, unitDone, useData } from '../lib/store';
-import { Mix } from '../lib/text';
+import { Lookup, Mix } from '../lib/text';
 
 export function StudyPage() {
   const d = useData(), { lv } = d;
@@ -34,5 +34,5 @@ export function KindPage({ lv, kind }: { lv: Lv; kind: Kind }) {
 
 export function TipsPage({ lv }: { lv: Lv }) {
   const tips = useFile<[string, string][]>(`${lv}/tips.json`);
-  return <Main read><PageHead back="#/study" title="공부 요령" sub={`${LV(lv)} 영역별로 점수를 올리는 방법`} /><Load from={tips}>{(ts) => <Accordion items={ts.map(([t, body], i) => ({ id: t, title: <Mix text={t} />, body: <p><Mix text={body} /></p>, open: !i }))} />}</Load></Main>;
+  return <Main read><PageHead back="#/study" title="공부 요령" sub={`${LV(lv)} 영역별로 점수를 올리는 방법`} /><Load from={tips}>{(ts) => <Lookup><Accordion items={ts.map(([t, body], i) => ({ id: t, title: <Mix text={t} />, body: <p><Mix text={body} /></p>, open: !i }))} /></Lookup>}</Load></Main>;
 }

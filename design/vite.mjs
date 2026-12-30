@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const TYPE = { '.js': 'text/javascript', '.css': 'text/css' };
+const TYPE = { '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css' };
 export function ggApp(id, ...plugins) {
   return {
     plugins: [...plugins, {

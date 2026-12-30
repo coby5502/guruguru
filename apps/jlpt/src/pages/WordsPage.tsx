@@ -7,7 +7,7 @@ import { WordCards } from './PaperPage';
 
 export function WordsPage({ cards }: { cards: boolean }) {
   const all = words(useData()), [sort, setSort] = useState<'new' | 'kana'>('new');
-  const list = sort === 'new' ? all : [...all].sort((a, b) => (a.r || a.w).localeCompare(b.r || b.w, 'ja')), items = list.map((x): Entry => [x.w, x.r, x.m, 0 as 1]);
+  const list = sort === 'new' ? all : [...all].sort((a, b) => (a.r || a.w).localeCompare(b.r || b.w, 'ja')), items = list.map((x): Entry => [x.w, x.r, x.m, 0 as 0]);
   const [deck] = useState(() => shuffle(items).slice(0, 50));
   if (cards) return <Main read><WordCards items={deck} onExit={() => go('/words')} /></Main>;
   return (

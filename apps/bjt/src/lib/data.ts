@@ -26,7 +26,6 @@ export const loadBooks = () => load<Books>(`${LIB}books.json`);
 export const audioSrc = (f: string) => `${LIB}audio/${f}`;
 export const imageSrc = (f: string) => `${LIB}images/${f}`;
 export const loadExpr = () => load<Expr[]>('data/expr.json');
-export const loadHanja = () => load<Record<string, string>>('data/hanja.json');
 let vocab: Promise<Vocab> | null = null;
 export function loadVocab() {
   vocab ??= load<Entry[]>('data/vocab.json').then((all) => {
